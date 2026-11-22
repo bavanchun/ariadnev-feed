@@ -33,3 +33,5 @@ The `ak` skill set has no .NET skill. Backend work leans on the backend rules an
 ## Limit of the agent guard
 
 `.policy/hooks/agent-guard.sh` is wired into `.claude/settings.json` and asks or denies on risky commands (merge into `main`, force push, hook bypass, edits to `.policy/`, edits to an existing workflow). It works only in Claude Code. A command written so that the guard's patterns do not see it, or a different tool, is not stopped by it; CI and the conformance gate still catch the result afterwards. This limit is a recorded residual risk.
+
+The guard denies ad-hoc pushes to `main` and `develop`. Agents may verify server-side refusal only through the [script approved in ADR 0021](../adr/0021-allow-scripted-direct-push-refusal-probe.md).
