@@ -23,12 +23,12 @@ hotfix/x.y.z                       --merge commit-->  main  --merge commit (back
 
 ## CI contract
 
-Every repo has `.github/workflows/ci.yml` that satisfies `check-ci-contract.sh <workflow file> <repo kind>`:
+Every repo has `.github/workflows/ci.yml` that satisfies `check-ci-contract.sh <workflow file> <repo kind>`. The shared policy job runs it as `check-ci-contract.sh .github/workflows/ci.yml --repo <owner/name>` and reads the repo kind from `.policy/repos.txt` by the calling repository's name, so a caller cannot pick a weaker kind. The rules:
 
-- Triggers: `pull_request` and `push`, both with `branches` containing `develop` and `main`, and no `paths` or `paths-ignore` filter on either trigger.
+- Triggers: `pull_request` and `push`, both with `branches` containing `develop` and `main`, and no `paths` or `paths-ignore` filter on either trigger. A `types` list on `pull_request` includes `opened`, `synchronize` and `reopened`.
 - Jobs: every job that `.policy/ci-required-jobs.txt` lists for the repo kind (`dotnet`, `node`, `opentofu`, `workspace`) exists.
-- Job `policy` uses `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<40-character SHA>`. In the workspace repo it uses `./.github/workflows/policy.yml`, because workflow and bundle live in the same repo. The calling job grants `contents: read` and passes `with: repo-kind: <kind>` (plus `ci-file` when the CI workflow is not `.github/workflows/ci.yml`).
-- Job `required` has `if: always()`, a `needs` list holding every other job in the file, and a step that fails unless every `needs.*.result` is `success`:
+- Job `policy` uses `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<40-character SHA>`. In the workspace repo it uses `./.github/workflows/policy.yml`, because workflow and bundle live in the same repo. The calling job grants `contents: read`. The shared workflow still accepts the `repo-kind` input from existing callers and ignores it.
+- Job `required` has `if: always()`, a `needs` list holding every other job in the file, and exactly one step with only `name`, `env` and `run` keys. The step runs `echo "$VAR" | jq -e 'all(. == "success")'` (or the same with `printf '%s\n' "$VAR"`), with `VAR` set to `${{ toJSON(needs.*.result) }}` and as the only entry in `env`, so it fails unless every result is `success`:
 
 ```yaml
 required:
@@ -44,6 +44,7 @@ required:
 ```
 
 - No job other than `required` has an `if:` at job level.
+- `continue-on-error` appears nowhere in the workflow, and neither the workflow nor the `required` job sets `defaults.run.shell`.
 
 The ruleset requires the check `required`. Because the pull request itself defines its workflow, GitHub cannot stop a pull request that deletes the `policy` job; the contract check, the agent guard and the conformance gate detect it instead (accepted residual risk, recorded in the decision records).
 

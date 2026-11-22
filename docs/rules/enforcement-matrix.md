@@ -14,7 +14,7 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 |---|---|---|---|---|
 | CORE-01 | `licences` CI job with licence and package-name lists | `backend/tools/check-packages.sh`, `backend/tools/check-licences.sh`, `frontend/scripts/check-packages.sh`, `.policy/licences-*.txt`, `.policy/packages-denied.txt` | prevent | Images, binaries, providers and actions have no machine-readable licence source (DEP-04). |
 | CORE-02 | `hook` pre-push; `policy job` branch step | `.policy/hooks/check-branch-name.sh`, `.policy/lefthook-base.yml` | prevent | |
-| CORE-03 | `hook` commit-msg; `policy job` commit and title steps | `.policy/hooks/check-commit-msg.sh` | prevent | |
+| CORE-03 | `hook` commit-msg; `policy job` commit and title steps | `.policy/hooks/check-commit-msg.sh` | prevent | Only the subject git itself writes for a merge (for example `Merge branch 'main' into develop`) skips the format check in the commit-msg hook; pull request titles get no exemption. |
 | CORE-04 | `ruleset`; `hook` pre-push; `agent guard` deny; `policy job` push-event merge check | `infra/stacks/github`, `.policy/lefthook-base.yml`, `.policy/hooks/agent-guard.sh`, `.github/workflows/policy.yml` | prevent | Agents verify GitHub's refusal only through the [script approved in ADR 0021](../adr/0021-allow-scripted-direct-push-refusal-probe.md). |
 | CORE-05 | `agent guard` ask on `gh pr merge` into `main` | `.policy/hooks/agent-guard.sh` | review | The account is shared and approvals are 0, so GitHub cannot tell the owner's agreement from anyone's; the guard works in Claude Code only. |
 | CORE-06 | gitleaks in `hook` pre-commit and in `policy job`; dotenv patterns in `.gitignore` | `.policy/gitleaks.toml`, `.gitignore` | prevent | |

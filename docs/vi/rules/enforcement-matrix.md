@@ -1,6 +1,6 @@
 ---
 source: docs/rules/enforcement-matrix.md
-source_sha256: 931940ca5c1b8a06ea88f088931ed81fd6abcf21ea185b227267a0a56ff33a3b
+source_sha256: 33b429cf87953a9aa4a78f872aa15fbde49db917755660d927e34172cab4b54d
 ---
 # Ma trận cưỡng chế
 
@@ -18,7 +18,7 @@ Tên cơ chế: `hook` là git hook của lefthook trong `.policy/lefthook-base.
 |---|---|---|---|---|
 | CORE-01 | Job CI `licences` với danh sách giấy phép và tên gói | `backend/tools/check-packages.sh`, `backend/tools/check-licences.sh`, `frontend/scripts/check-packages.sh`, `.policy/licences-*.txt`, `.policy/packages-denied.txt` | chặn trước | Ảnh, binary, provider và action không có nguồn giấy phép máy đọc được (DEP-04). |
 | CORE-02 | `hook` pre-push; bước nhánh của `policy job` | `.policy/hooks/check-branch-name.sh`, `.policy/lefthook-base.yml` | chặn trước | |
-| CORE-03 | `hook` commit-msg; các bước commit và tiêu đề của `policy job` | `.policy/hooks/check-commit-msg.sh` | chặn trước | |
+| CORE-03 | `hook` commit-msg; các bước commit và tiêu đề của `policy job` | `.policy/hooks/check-commit-msg.sh` | chặn trước | Chỉ tiêu đề do chính git viết cho một merge (ví dụ `Merge branch 'main' into develop`) mới bỏ qua kiểm định dạng ở hook commit-msg; tiêu đề pull request không được miễn. |
 | CORE-04 | `ruleset`; `hook` pre-push; `agent guard` từ chối; kiểm merge trên sự kiện push của `policy job` | `infra/stacks/github`, `.policy/lefthook-base.yml`, `.policy/hooks/agent-guard.sh`, `.github/workflows/policy.yml` | chặn trước | Agent chỉ dùng [script được chấp thuận trong ADR 0021](../adr/0021-allow-scripted-direct-push-refusal-probe.md) để xác minh GitHub từ chối push trực tiếp. |
 | CORE-05 | `agent guard` hỏi với `gh pr merge` vào `main` | `.policy/hooks/agent-guard.sh` | chỉ review | Tài khoản dùng chung và số duyệt là 0, nên GitHub không phân biệt được sự đồng ý của chủ dự án với của người khác; hook chỉ chạy trong Claude Code. |
 | CORE-06 | gitleaks ở `hook` pre-commit và ở `policy job`; mẫu dotenv trong `.gitignore` | `.policy/gitleaks.toml`, `.gitignore` | chặn trước | |

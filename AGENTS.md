@@ -67,8 +67,13 @@ Run what applies to your change, and fix failures; never weaken a check.
 ```bash
 bash .policy/check-docs-parity.sh .          # translations present and current
 lefthook run pre-commit                      # secret scan on staged files
-shellcheck policy/*.sh policy/hooks/*.sh     # shell sources
+shellcheck policy/*.sh policy/hooks/*.sh policy/hooks/pre-push/*.sh scripts/*.sh   # shell sources
+bash scripts/doctor.sh                       # tools and checkouts the workspace needs
+bash scripts/check-conformance.sh            # rule-by-rule conformance of all four repos
+bash scripts/check-docs.sh                   # document links and length
 ```
+
+After a change to a policy hook or to `scripts/check-conformance.sh`, also run `bash scripts/test-policy-hooks.sh` and `bash scripts/test-conformance-rulesets.sh`.
 
 After a change under `policy/` or `docs/rules/00-core.md`: commit, run `bash policy/sync.sh .`, then update `POLICY_BUNDLE_SHA256` in `.github/workflows/policy.yml` (see GIT-06).
 
