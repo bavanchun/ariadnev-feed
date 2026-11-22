@@ -168,10 +168,15 @@ check_branches() {
 }
 
 check_rulesets() {
-  local branch types missing=''
+  local branch types rule lacking gaps=''
+  # The branch rules endpoint lists only rules of active rulesets. A required_status_checks rule
+  # counts only when it requires the check named required.
+  local rules_filter='.[] | if .type == "required_status_checks"
+    then select(any(.parameters.required_status_checks[]?; .context == "required")) | .type
+    else .type end'
   require_tool gh || return $?
   for branch in main develop; do
-    if ! types=$(gh api --paginate "repos/$repo_name/rules/branches/$branch?per_page=100" --jq '.[].type' 2>&1); then
+    if ! types=$(gh api --paginate "repos/$repo_name/rules/branches/$branch?per_page=100" --jq "$rules_filter" 2>&1); then
       case "$types" in
         *'HTTP 403'*) printf 'GitHub rules for %s are inaccessible (HTTP 403). Check gh permissions.\n' "$branch" ;;
         *'HTTP 404'*) printf 'GitHub rules for %s are unavailable (HTTP 404). Check repository access.\n' "$branch" ;;
@@ -179,12 +184,15 @@ check_rulesets() {
       esac
       return 2
     fi
-    if ! grep -Fxq non_fast_forward <<< "$types" || ! grep -Fxq deletion <<< "$types"; then
-      missing="${missing:+$missing, }$branch"
-    fi
+    lacking=''
+    for rule in 'non_fast_forward|force-push block' 'deletion|deletion block' 'pull_request|pull request rule' \
+      'required_status_checks|required status check named required'; do
+      if ! grep -Fxq "${rule%%|*}" <<< "$types"; then lacking="${lacking:+$lacking, }${rule#*|}"; fi
+    done
+    if [[ -n $lacking ]]; then gaps="${gaps:+$gaps; }$branch lacks $lacking"; fi
   done
-  if [[ -n $missing ]]; then
-    printf 'Enable rulesets blocking force pushes and deletion on %s through the infrastructure repo.\n' "$missing"
+  if [[ -n $gaps ]]; then
+    printf 'Enable the missing active rulesets through the infrastructure repo (%s).\n' "$gaps"
     return 1
   fi
 }
