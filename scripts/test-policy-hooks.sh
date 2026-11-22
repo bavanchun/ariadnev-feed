@@ -102,6 +102,8 @@ expect 'contract: a required step ending in || true is rejected' 1 \
   "$(V="$strong_step || true" status_of contract_check '.jobs.required.steps[0].run = strenv(V)')"
 expect 'contract: a required step reading a fixed value is rejected' 1 \
   "$(status_of contract_check '.jobs.required.steps[0].env.RESULTS = "success"')"
+expect 'contract: a required step with an extra env key is rejected' 1 \
+  "$(status_of contract_check '.jobs.required.steps[0].env.PATH = "/nonexistent"')"
 expect 'contract: a required step with a condition is rejected' 1 \
   "$(status_of contract_check '.jobs.required.steps[0].if = "false"')"
 expect 'contract: a required step with a custom shell is rejected' 1 \
