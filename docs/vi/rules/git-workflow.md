@@ -1,6 +1,6 @@
 ---
 source: docs/rules/git-workflow.md
-source_sha256: 07a212cf644b12646975c293ba2cdf338e2af2f6f0ef1f2bc906e41fed2e8d04
+source_sha256: d54170dd48fd7f46174e65038f6508b6eaf4549ff1f27a0b2f49732c001b570b
 ---
 # Luật quy trình Git
 
@@ -32,7 +32,7 @@ Mỗi repo có `.github/workflows/ci.yml` thoả `check-ci-contract.sh <file wor
 - Sự kiện kích hoạt: `pull_request` và `push`, cả hai có `branches` chứa `develop` và `main`, và không có bộ lọc `paths` hay `paths-ignore` trên cả hai sự kiện. Danh sách `types` trên `pull_request`, nếu có, gồm `opened`, `synchronize` và `reopened`.
 - Job: mọi job mà `.policy/ci-required-jobs.txt` liệt kê cho loại repo (`dotnet`, `node`, `opentofu`, `workspace`) đều tồn tại.
 - Job `policy` dùng `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<SHA 40 ký tự>`. Ở repo workspace thì dùng `./.github/workflows/policy.yml`, vì workflow và gói nằm cùng repo. Job gọi cấp quyền `contents: read`. Workflow dùng chung vẫn nhận input `repo-kind` từ các bên gọi cũ và bỏ qua nó.
-- Job `required` có `if: always()`, danh sách `needs` chứa mọi job khác trong file, và đúng một bước chỉ có các khoá `name`, `env` và `run`. Bước đó chạy `echo "$VAR" | jq -e 'all(. == "success")'` (hoặc cùng lệnh với `printf '%s\n' "$VAR"`), với `VAR` đặt là `${{ toJSON(needs.*.result) }}`, nên đỏ trừ khi mọi kết quả đều là `success`:
+- Job `required` có `if: always()`, danh sách `needs` chứa mọi job khác trong file, và đúng một bước chỉ có các khoá `name`, `env` và `run`. Bước đó chạy `echo "$VAR" | jq -e 'all(. == "success")'` (hoặc cùng lệnh với `printf '%s\n' "$VAR"`), với `VAR` đặt là `${{ toJSON(needs.*.result) }}` và là mục duy nhất trong `env`, nên đỏ trừ khi mọi kết quả đều là `success`:
 
 ```yaml
 required:

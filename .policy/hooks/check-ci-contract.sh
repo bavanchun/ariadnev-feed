@@ -95,8 +95,8 @@ if [ "$(yq '.jobs | has("required")' "$workflow")" = "true" ]; then
   # The gate is one step, in one of two accepted forms, reading the needs results through an env var:
   #   echo "$VAR" | jq -e 'all(. == "success")'
   #   printf '%s\n' "$VAR" | jq -e 'all(. == "success")'
-  # with VAR set to ${{ toJSON(needs.*.result) }}. The step has only name, env and run keys, so it
-  # has no condition, no shell override and no continue-on-error.
+  # with VAR set to ${{ toJSON(needs.*.result) }}. The step has only name, env and run keys and VAR is
+  # its only env entry, so it has no condition, no shell override, no continue-on-error and no changed PATH.
   read -r gate_form_echo <<'PATTERN'
 ^echo "\$([A-Za-z_][A-Za-z0-9_]*)" \| jq -e 'all\(\. == "success"\)'$
 PATTERN
@@ -108,7 +108,8 @@ ${{ toJSON(needs.*.result) }}
 VALUE
   gate_ok=false
   if [ "$(yq '.jobs.required.steps | length' "$workflow")" = 1 ] &&
-    [ "$(yq '.jobs.required.steps[0] | keys | map(select(. != "name" and . != "env" and . != "run")) | length' "$workflow")" = 0 ]; then
+    [ "$(yq '.jobs.required.steps[0] | keys | map(select(. != "name" and . != "env" and . != "run")) | length' "$workflow")" = 0 ] &&
+    [ "$(yq '.jobs.required.steps[0].env | keys | length' "$workflow")" = 1 ]; then
     gate_run=$(yq -r '.jobs.required.steps[0].run // ""' "$workflow")
     gate_var=''
     if [[ $gate_run =~ $gate_form_echo ]] || [[ $gate_run =~ $gate_form_printf ]]; then
