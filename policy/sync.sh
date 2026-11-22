@@ -20,6 +20,8 @@ hooks/check-commit-msg.sh|policy/hooks/check-commit-msg.sh
 hooks/check-branch-name.sh|policy/hooks/check-branch-name.sh
 hooks/check-ci-contract.sh|policy/hooks/check-ci-contract.sh
 hooks/agent-guard.sh|policy/hooks/agent-guard.sh
+hooks/pre-push/branch-name.sh|policy/hooks/pre-push/branch-name.sh
+hooks/pre-push/protected-branches.sh|policy/hooks/pre-push/protected-branches.sh
 check-docs-parity.sh|policy/check-docs-parity.sh
 lefthook-base.yml|policy/lefthook-base.yml
 gitleaks.toml|policy/gitleaks.toml

@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: ca3462340279714bc48d1bd0f167a21562a7381b5d0125d1b23bda815268ca74
+source_sha256: 68e8ef73a3a3d6a4ff6c63b77736adbc04159facfae12ce2bcbef0c10c86ea47
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -16,7 +16,7 @@ Nhóm DEP. Xây trên CORE-01 (giấy phép hai tầng) và CORE-09 (ghim phiên
 
 ## Danh sách giấy phép
 
-Tầng thư viện (liên kết vào code của ta): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, PostgreSQL, MPL-2.0, Unlicense, Python-2.0, CC-BY-4.0. Tầng độc lập (dịch vụ và công cụ chạy riêng, không sửa): mọi giấy phép được OSI công nhận, cộng thêm BlueOak-1.0.0, CC0-1.0 và CC-BY-4.0. Cấm ở cả hai tầng: thương mại, BUSL-1.1, SSPL-1.0, RSAL, SSAL và mọi giấy phép cấm dùng thương mại. `licences-allowed.txt` có phần `[library]` và phần `[standalone]`; một biểu thức có `OR` chỉ đạt khi có một vế thuộc tầng thư viện.
+Tầng thư viện (liên kết vào code của ta): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, PostgreSQL, MPL-2.0, Unlicense, Python-2.0, CC-BY-4.0, và cặp Apache-2.0 WITH LLVM-exception. Tầng độc lập (dịch vụ và công cụ chạy riêng, không sửa): mọi giấy phép được OSI công nhận, cộng thêm BlueOak-1.0.0, CC0-1.0, CC-BY-4.0 và cặp Apache-2.0 WITH LLVM-exception. Cấm ở cả hai tầng: thương mại, BUSL-1.1, SSPL-1.0, RSAL, SSAL và mọi giấy phép cấm dùng thương mại. `licences-allowed.txt` có phần `[library]` và phần `[standalone]`; một biểu thức có `OR` chỉ đạt khi có một vế thuộc tầng thư viện. Một giấy phép kèm ngoại lệ (`X WITH Y`) chỉ đạt khi chính cặp đó có một dòng riêng trong tầng; `Apache-2.0` đơn lẻ không cho phép `Apache-2.0 WITH Made-Up-Exception`, và cặp đó cũng không cho phép `Apache-2.0` đơn lẻ. Cặp `Apache-2.0 WITH LLVM-exception` đã được chủ dự án duyệt (2026-11-23) cho các gói toolchain WebAssembly của Bytecode Alliance mà bản build frontend dùng.
 
 Danh sách cấm theo tên có một mục NuGet và một mục npm. Nó gồm MediatR, MassTransit, AutoMapper, FluentAssertions, SonarAnalyzer.CSharp và các gói cùng họ. File có mỗi dòng một tên dưới tiêu đề `[nuget]` hoặc `[npm]`; so khớp không phân biệt hoa thường; tên kết thúc bằng `*` khớp mọi gói có tên bắt đầu bằng phần văn bản trước dấu `*` (ví dụ `@syncfusion/*` khớp mọi gói trong scope đó), còn tên không có `*` phải khớp toàn bộ tên gói.
 
