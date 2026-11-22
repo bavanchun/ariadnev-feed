@@ -1,6 +1,6 @@
 ---
 source: docs/rules/agent-workflow.md
-source_sha256: ad543cd2c2ee6fa9656988a5d4d6c433f567715fd88f056cb72f4d387c49065e
+source_sha256: 57b44633eac28ddc5d794c47330cce7fbd4a5fe1ce45bc51da84aa032f47f02c
 ---
 # Luật quy trình cho agent
 
@@ -37,3 +37,5 @@ Bộ `ak` không có skill cho .NET. Việc backend dựa vào các luật backe
 ## Giới hạn của hook agent
 
 `.policy/hooks/agent-guard.sh` được nối vào `.claude/settings.json` và hỏi hoặc từ chối với các lệnh rủi ro (merge vào `main`, push ép, bỏ qua hook, sửa `.policy/`, sửa một workflow đã tồn tại). Nó chỉ có tác dụng trong Claude Code. Một lệnh viết sao cho mẫu của hook không nhìn thấy, hoặc một công cụ khác, thì không bị nó chặn; CI và cổng tuân thủ vẫn bắt kết quả sau đó. Giới hạn này là một rủi ro còn lại đã ghi nhận.
+
+Agent guard từ chối các lệnh push trực tiếp tự soạn vào `main` và `develop`. Agent chỉ được xác minh việc từ chối trên máy chủ bằng [script được chấp thuận trong ADR 0021](../adr/0021-allow-scripted-direct-push-refusal-probe.md).
