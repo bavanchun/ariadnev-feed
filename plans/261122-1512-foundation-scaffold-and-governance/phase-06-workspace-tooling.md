@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Phase 6: Workspace tooling"
-status: todo
+status: complete
 priority: P2
 effort: 1d
 dependencies: [1]
@@ -28,12 +28,12 @@ Viết các script để một worker mới dựng được toàn bộ workspace
 
 ## Requirements
 
-- [ ] Script viết bằng Bash, bắt đầu bằng `set -euo pipefail`, qua được `shellcheck`.
-- [ ] Mọi script lặp theo `.policy/repos.txt`; không ghi cứng tên repo.
-- [ ] Thư mục gốc của workspace lấy từ biến `WORKSPACE_ROOT`, mặc định là thư mục chứa script, để chạy được từ worktree.
-- [ ] Ba mã thoát: 0 là đạt, 1 là vi phạm, 2 là chưa đủ điều kiện để kiểm (repo con chưa có file tương ứng).
-- [ ] Mỗi vi phạm in ra: repo nào, mã luật lấy từ `docs/rules/enforcement-matrix.md`, cách sửa.
-- [ ] Không script nào tự sửa lỗi nó phát hiện, và không script nào in giá trị secret.
+- [x] Script viết bằng Bash, bắt đầu bằng `set -euo pipefail`, qua được `shellcheck`.
+- [x] Mọi script lặp theo `.policy/repos.txt`; không ghi cứng tên repo.
+- [x] Thư mục gốc của workspace lấy từ biến `WORKSPACE_ROOT`, mặc định là thư mục chứa script, để chạy được từ worktree.
+- [x] Ba mã thoát: 0 là đạt, 1 là vi phạm, 2 là chưa đủ điều kiện để kiểm (repo con chưa có file tương ứng).
+- [x] Mỗi vi phạm in ra: repo nào, mã luật lấy từ `docs/rules/enforcement-matrix.md`, cách sửa.
+- [x] Không script nào tự sửa lỗi nó phát hiện, và không script nào in giá trị secret.
 
 ## Scripts
 
@@ -89,14 +89,14 @@ Mỗi mục áp dụng cho cả bốn repo trừ khi cột "Phạm vi" ghi khác
 
 ## Todo
 
-- [ ] Tạo worktree và nhánh làm việc
-- [ ] Viết `doctor.sh` với ba mã thoát
-- [ ] Viết `bootstrap.sh`, bỏ qua repo chưa có `lefthook.yml`
-- [ ] Viết `check-conformance.sh` với đủ mười hai mục và cột phạm vi
-- [ ] Viết `lefthook.yml` và `cliff.toml` của workspace
-- [ ] Viết `ci.yml` đạt hợp đồng CI và mẫu PR
-- [ ] Viết `README.md`, `docs/README.md` và bản dịch
-- [ ] `shellcheck` sạch, PR vào `develop`, merge
+- [x] Tạo worktree và nhánh làm việc
+- [x] Viết `doctor.sh` với ba mã thoát
+- [x] Viết `bootstrap.sh`, bỏ qua repo chưa có `lefthook.yml`
+- [x] Viết `check-conformance.sh` với đủ mười hai mục và cột phạm vi
+- [x] Viết `lefthook.yml` và `cliff.toml` của workspace
+- [x] Viết `ci.yml` đạt hợp đồng CI và mẫu PR
+- [x] Viết `README.md`, `docs/README.md` và bản dịch
+- [x] `shellcheck` sạch, PR vào `develop`, merge
 
 ## Success Criteria
 

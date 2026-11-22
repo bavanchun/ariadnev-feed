@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Phase 3: Backend scaffold"
-status: todo
+status: complete
 priority: P1
 effort: 4d
 dependencies: [1]
@@ -152,23 +152,23 @@ Test kiến trúc không thấy được một gói chưa dùng tới, và bản
 
 ## Todo
 
-- [ ] Nhận `.policy/` từ `POLICY_SHA` và tạo nhánh làm việc
-- [ ] Cài Aspire CLI có ghi checksum script
-- [ ] Thử build AppHost trên môi trường sạch và ghi kết quả
-- [ ] Tạo file cấu hình gốc và solution với mười bốn project
-- [ ] Viết `ServiceDefaults` và `AppHost`, mọi tài nguyên khoẻ
-- [ ] Viết lớp HAL-FORMS và `GET /v1`
-- [ ] Sinh và commit `api/openapi/v1.json`
-- [ ] Viết dispatcher và decorator
-- [ ] Viết outbox, publisher, consumer, inbox và migration
-- [ ] Viết `status.proto`, dịch vụ gRPC, query `GetStatus`
-- [ ] Viết sáu project test
-- [ ] Viết kịch bản k6 và chạy thử
-- [ ] Viết script kiểm gói và giấy phép
-- [ ] Viết hook, git-cliff, `.claude/settings.json`
-- [ ] Viết CI đạt hợp đồng CI
-- [ ] Viết `AGENTS.md`, `CLAUDE.md`, `README.md` và bản dịch
-- [ ] PR vào `develop`, CI xanh, merge
+- [x] Nhận `.policy/` từ `POLICY_SHA` và tạo nhánh làm việc
+- [x] Cài Aspire CLI có ghi checksum script
+- [x] Thử build AppHost trên môi trường sạch và ghi kết quả
+- [x] Tạo file cấu hình gốc và solution với mười bốn project
+- [x] Viết `ServiceDefaults` và `AppHost`, mọi tài nguyên khoẻ
+- [x] Viết lớp HAL-FORMS và `GET /v1`
+- [x] Sinh và commit `api/openapi/v1.json`
+- [x] Viết dispatcher và decorator
+- [x] Viết outbox, publisher, consumer, inbox và migration
+- [x] Viết `status.proto`, dịch vụ gRPC, query `GetStatus`
+- [x] Viết sáu project test
+- [x] Viết kịch bản k6 và chạy thử
+- [x] Viết script kiểm gói và giấy phép
+- [x] Viết hook, git-cliff, `.claude/settings.json`
+- [x] Viết CI đạt hợp đồng CI
+- [x] Viết `AGENTS.md`, `CLAUDE.md`, `README.md` và bản dịch
+- [x] PR vào `develop`, CI xanh, merge
 
 ## Success Criteria
 

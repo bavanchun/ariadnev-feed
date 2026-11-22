@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Phase 2: Decision records and roadmap"
-status: todo
+status: complete
 priority: P1
 effort: 1d
 dependencies: []
@@ -26,11 +26,11 @@ Ghi mọi quyết định đã chốt thành hồ sơ quyết định (ADR) và 
 
 ## Requirements
 
-- [ ] Mỗi ADR theo một khuôn: Trạng thái, Bối cảnh, Quyết định, Hệ quả, Phương án đã loại, Nguồn.
-- [ ] Tên file `docs/adr/NNNN-<kebab-case>.md`, đánh số từ `0001`, không tái sử dụng số.
-- [ ] Bản dịch tiếng Việt ở `docs/vi/adr/` cùng tên file, có `source` và `source_sha256`.
-- [ ] Số liệu phiên bản lấy từ báo cáo nghiên cứu, ghi kèm ngày kiểm chứng 2026-11-22.
-- [ ] Lộ trình ghi rõ điều kiện vào và điều kiện xong của từng giai đoạn.
+- [x] Mỗi ADR theo một khuôn: Trạng thái, Bối cảnh, Quyết định, Hệ quả, Phương án đã loại, Nguồn.
+- [x] Tên file `docs/adr/NNNN-<kebab-case>.md`, đánh số từ `0001`, không tái sử dụng số.
+- [x] Bản dịch tiếng Việt ở `docs/vi/adr/` cùng tên file, có `source` và `source_sha256`.
+- [x] Số liệu phiên bản lấy từ báo cáo nghiên cứu, ghi kèm ngày kiểm chứng 2026-11-22.
+- [x] Lộ trình ghi rõ điều kiện vào và điều kiện xong của từng giai đoạn.
 
 ## ADR list
 
@@ -97,13 +97,13 @@ File `docs/architecture/overview.md` gồm ba sơ đồ Mermaid: bối cảnh h�
 
 ## Todo
 
-- [ ] Viết ADR 0001 đến 0020 theo khuôn
-- [ ] Viết `roadmap.md` với đủ mười hai dòng giai đoạn và bảng lớp kiểm thử theo giai đoạn
-- [ ] Viết `cost-and-limits.md`, đánh dấu số ước lượng
-- [ ] Viết `overview.md` với ba sơ đồ Mermaid
-- [ ] Dịch tiếng Việt và điền `source_sha256`
-- [ ] Kiểm liên kết và merge vào `develop`
-- [ ] Lượt hai: ghi kết quả thử nghiệm vào ADR 0013, 0015, 0016
+- [x] Viết ADR 0001 đến 0020 theo khuôn
+- [x] Viết `roadmap.md` với đủ mười hai dòng giai đoạn và bảng lớp kiểm thử theo giai đoạn
+- [x] Viết `cost-and-limits.md`, đánh dấu số ước lượng
+- [x] Viết `overview.md` với ba sơ đồ Mermaid
+- [x] Dịch tiếng Việt và điền `source_sha256`
+- [x] Kiểm liên kết và merge vào `develop`
+- [x] Lượt hai: ghi kết quả thử nghiệm vào ADR 0013, 0015, 0016
 
 ## Success Criteria
 
