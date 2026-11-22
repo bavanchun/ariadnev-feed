@@ -1,0 +1,19 @@
+# Child repositories are independent git repos, not part of the workspace repo
+/backend/
+/frontend/
+/infra/
+
+# OS and editor noise
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local-only state and secrets
+.env
+.env.*
+!.env.example
+*.local
+plans.db
+plans.db-*
+.run/
