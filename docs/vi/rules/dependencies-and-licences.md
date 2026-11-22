@@ -1,0 +1,38 @@
+---
+source: docs/rules/dependencies-and-licences.md
+source_sha256: 29ade4f509a1fadd47c6dea30d55ddd95ccf6da510b320ba186c13ed726b9c4f
+---
+# Luật phụ thuộc và giấy phép
+
+Nhóm DEP. Xây trên CORE-01 (giấy phép hai tầng) và CORE-09 (ghim phiên bản chính xác). Các danh sách bên dưới được gửi vào mỗi repo dưới `.policy/`: `licences-allowed.txt`, `licences-denied.txt`, `packages-denied.txt`.
+
+| Mã | Luật | Lý do | Cưỡng chế bằng |
+|---|---|---|---|
+| DEP-01 | Kiểm mọi phụ thuộc theo danh sách cho phép và danh sách cấm, cả theo giấy phép (mã SPDX) lẫn theo tên gói. Gói nằm trong danh sách cấm theo tên bị từ chối ở mọi phiên bản, kể cả khi một bản cũ mang giấy phép dễ dãi. | Giấy phép của một bản cũ không làm nhánh còn được bảo trì trở nên dùng được. | Job CI `licences` ở `backend` và `frontend` (`check-packages.sh`, `check-licences.sh`). |
+| DEP-02 | .NET: Central Package Management kèm lock file, và không có `VersionOverride` trong bất kỳ file project nào. | Mỗi gói một phiên bản, và restore không thể trôi. | `check-packages.sh` đỏ khi có `VersionOverride`; `dotnet restore --locked-mode` trong CI. |
+| DEP-03 | pnpm được ghim qua trường `packageManager` và cài đặt chạy với lock file đóng băng. | Cùng một lần cài ở mọi máy và trong CI. | `pnpm install --frozen-lockfile` ở job CI `verify`. |
+| DEP-04 | Giữ bảng bên dưới luôn mới cho các phụ thuộc không phải gói: ảnh container, công cụ dòng lệnh, provider và action, mỗi thứ kèm giấy phép. | Công cụ kiểm gói không thấy những thứ này, nên không gì khác sẽ phát hiện vấn đề giấy phép. | Review. Không có nguồn giấy phép máy đọc được cho ảnh, binary hay provider. |
+| DEP-05 | Cho tới khi có Renovate (giai đoạn 1A của lộ trình), cập nhật phụ thuộc bằng tay, mỗi lần một pull request, và áp CORE-09 cho mọi lần nâng. | Bot cập nhật là quyết định sau; cập nhật thủ công vẫn cần cùng các bước kiểm. | Review. |
+
+## Danh sách giấy phép
+
+Tầng thư viện (liên kết vào code của ta): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, PostgreSQL, MPL-2.0. Tầng độc lập (dịch vụ và công cụ chạy riêng, không sửa): mọi giấy phép được OSI công nhận. Cấm ở cả hai tầng: thương mại, BUSL-1.1, SSPL-1.0, RSAL, SSAL và mọi giấy phép cấm dùng thương mại. `licences-allowed.txt` có phần `[library]` và phần `[standalone]`; một biểu thức có `OR` chỉ đạt khi có một vế thuộc tầng thư viện.
+
+Danh sách cấm theo tên có một mục NuGet và một mục npm. Nó gồm MediatR, MassTransit, AutoMapper, FluentAssertions, SonarAnalyzer.CSharp và các gói cùng họ. File có mỗi dòng một tên dưới tiêu đề `[nuget]` hoặc `[npm]`; so khớp không phân biệt hoa thường; tên kết thúc bằng `*` khớp mọi gói có tên bắt đầu bằng phần văn bản trước dấu `*` (ví dụ `@syncfusion/*` khớp mọi gói trong scope đó), còn tên không có `*` phải khớp toàn bộ tên gói.
+
+## Công cụ policy (không phải gói)
+
+Phiên bản và checksum được tra ngày 2026-11-22 từ trang phát hành chính thức. Binary tải về được kiểm theo checksum ghi ở đây trước khi chạy.
+
+| Mục | Phiên bản | Giấy phép | Dùng cho | Ghim |
+|---|---|---|---|---|
+| lefthook | 2.2.2 | MIT | git hook | Phiên bản formula Homebrew |
+| gitleaks | 8.30.1 | MIT | quét secret | CI: `gitleaks_8.30.1_linux_x64.tar.gz` sha256 `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb` |
+| actionlint | 1.7.12 | MIT | lint workflow | CI: `actionlint_1.7.12_linux_amd64.tar.gz` sha256 `8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8` |
+| zizmor | 1.32.0 | MIT | lint bảo mật workflow | CI: `zizmor-x86_64-unknown-linux-gnu.tar.gz` sha256 `bb110cc765eca9cd7efb2e284a956be5974c60027b0970f16397d86208a9957b` |
+| yq (mikefarah) | 4.54.3 | MIT | đọc YAML của workflow | CI: `yq_linux_amd64` sha256 `129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973` |
+| jq | 1.8.2 | MIT | JSON trong hook và các bước kiểm | cài sẵn trên runner và trên máy làm việc |
+| git-cliff | 2.14.2 | MIT OR Apache-2.0 | changelog | ghim tại nơi công cụ phát hành được thêm vào |
+| actions/checkout | v7.0.1 | MIT | checkout trong CI | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+
+Workflow `policy.yml` tự cài bốn binary CI từ URL và checksum đã ghim ở trên; nó không dùng script cài đặt.

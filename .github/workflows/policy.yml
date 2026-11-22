@@ -1,0 +1,142 @@
+name: policy
+
+# Shared policy checks. Every repo calls this workflow from a job named `policy` in its ci.yml,
+# at a pinned commit SHA. The caller job grants `contents: read`.
+on:
+  workflow_call:
+    inputs:
+      repo-kind:
+        description: Repo kind listed in .policy/ci-required-jobs.txt (dotnet, node, opentofu, workspace)
+        required: true
+        type: string
+      ci-file:
+        description: Path of the calling repo's CI workflow
+        required: false
+        type: string
+        default: .github/workflows/ci.yml
+
+permissions: {}
+
+env:
+  # SHA-256 of the CHECKSUMS file that policy/sync.sh writes. Change it in the same pull request
+  # as any change to policy/ or docs/rules/00-core.md.
+  POLICY_BUNDLE_SHA256: 143ff41373800da0748f51bff8f41cf5ff23a06447da745945c625995d6be59f
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Runs before any script from .policy/ is used, so a tampered bundle cannot vouch for itself.
+      - name: Verify the policy bundle hash
+        run: |
+          set -euo pipefail
+          if [ ! -d .policy ]; then
+            echo "::error::.policy/ is missing; create it with policy/sync.sh"
+            exit 1
+          fi
+          listing=$(
+            cd .policy
+            find . -type f ! -name CHECKSUMS ! -name SOURCE | sed 's|^\./||' | LC_ALL=C sort |
+              while IFS= read -r file; do
+                printf '%s  %s\n' "$(sha256sum "$file" | cut -d' ' -f1)" "$file"
+              done
+          )
+          actual=$(printf '%s\n' "$listing" | sha256sum | cut -d' ' -f1)
+          if [ "$actual" != "$POLICY_BUNDLE_SHA256" ]; then
+            echo "::error::CORE-15: .policy/ does not match the pinned bundle (expected ${POLICY_BUNDLE_SHA256}, got ${actual}). Regenerate it with policy/sync.sh; never edit it by hand."
+            exit 1
+          fi
+
+      - name: Install pinned tools
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/bin"
+          downloads="$RUNNER_TEMP/downloads"
+          mkdir -p "$bin" "$downloads"
+          fetch() {
+            curl -fsSL --retry 3 -o "$3" "$1"
+            echo "$2  $3" | sha256sum -c -
+          }
+          fetch https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64 \
+            129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973 "$bin/yq"
+          chmod +x "$bin/yq"
+          fetch https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$downloads/gitleaks.tar.gz"
+          tar -xzf "$downloads/gitleaks.tar.gz" -C "$bin" gitleaks
+          fetch https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 "$downloads/actionlint.tar.gz"
+          tar -xzf "$downloads/actionlint.tar.gz" -C "$bin" actionlint
+          fetch https://github.com/zizmorcore/zizmor/releases/download/v1.32.0/zizmor-x86_64-unknown-linux-gnu.tar.gz \
+            bb110cc765eca9cd7efb2e284a956be5974c60027b0970f16397d86208a9957b "$downloads/zizmor.tar.gz"
+          tar -xzf "$downloads/zizmor.tar.gz" -C "$bin" zizmor
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Check commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          status=0
+          for sha in $(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}"); do
+            if ! git log -1 --format=%B "$sha" | bash .policy/hooks/check-commit-msg.sh; then
+              echo "::error::commit ${sha} breaks the commit message rules"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Check pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s' "$PR_TITLE" | bash .policy/hooks/check-commit-msg.sh
+
+      - name: Check branch names
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: bash .policy/hooks/check-branch-name.sh "$HEAD_REF" "$BASE_REF"
+
+      - name: Reject a merge commit on develop whose second parent is not in main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          read -r -a parts <<< "$(git rev-list --parents -n 1 "$COMMIT_SHA")"
+          if [ "${#parts[@]}" -ge 3 ]; then
+            if ! git merge-base --is-ancestor "${parts[2]}" origin/main; then
+              echo "::error::CORE-04: ${COMMIT_SHA} is a merge commit whose second parent is not in main. Squash working branches into develop; only main is merged back with a merge commit."
+              exit 1
+            fi
+          fi
+
+      - name: Scan for secrets
+        run: gitleaks git --config .policy/gitleaks.toml --redact --no-banner .
+
+      - name: Check the CI contract
+        env:
+          CI_FILE: ${{ inputs.ci-file }}
+          REPO_KIND: ${{ inputs.repo-kind }}
+        run: bash .policy/hooks/check-ci-contract.sh "$CI_FILE" "$REPO_KIND"
+
+      - name: Check document translations
+        run: bash .policy/check-docs-parity.sh .
+
+      - name: Lint workflows
+        run: actionlint
+
+      - name: Audit workflow security
+        run: zizmor --offline --min-severity medium .github/workflows

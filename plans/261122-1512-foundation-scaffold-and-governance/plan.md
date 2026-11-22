@@ -34,7 +34,7 @@ Nguồn quyết định: [hợp đồng brainstorm](../reports/brainstorm-261122
 
 | # | Phase | Repo sở hữu | Phụ thuộc | Status |
 |---|---|---|---|---|
-| 1 | [Bộ luật workspace và gói policy dùng chung](./phase-01-workspace-rulebook.md) | workspace | không | Pending |
+| 1 | [Bộ luật workspace và gói policy dùng chung](./phase-01-workspace-rulebook.md) | workspace | không | Complete |
 | 2 | [Hồ sơ quyết định và lộ trình](./phase-02-decision-records-and-roadmap.md) | workspace | không | Pending |
 | 3 | [Khung backend](./phase-03-backend-scaffold.md) | backend | 1 | Pending |
 | 4 | [Khung frontend](./phase-04-frontend-scaffold.md) | frontend | 1 | Pending |

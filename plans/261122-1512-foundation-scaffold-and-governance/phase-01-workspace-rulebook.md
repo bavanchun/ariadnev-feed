@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Phase 1: Workspace rulebook and shared policy assets"
-status: todo
+status: complete
 priority: P1
 effort: 2d
 dependencies: []
@@ -29,11 +29,11 @@ Phase 1, 2 và 6 cùng thuộc repo workspace và có thể chạy cùng lúc, n
 
 ## Requirements
 
-- [ ] Mỗi luật có bốn phần: mã, phát biểu một câu dạng mệnh lệnh, lý do, cơ chế cưỡng chế.
-- [ ] Bản gốc tiếng Anh ở `docs/rules/`; bản dịch tiếng Việt ở `docs/vi/rules/` cùng tên file, đầu file ghi `source` và `source_sha256`.
-- [ ] `AGENTS.md` dưới 200 dòng, liệt kê đủ mười sáu luật CORE; `CLAUDE.md` có dòng đầu là `@AGENTS.md`.
-- [ ] Mọi luật cứng trỏ tới một cơ chế máy kiểm được. Luật chỉ kiểm bằng review phải ghi rõ vì sao chưa tự động hoá được.
-- [ ] Mã luật chỉ xuất hiện trong tài liệu và thông báo lỗi của công cụ, không xuất hiện trong tên file code, tên test, comment code hay commit.
+- [x] Mỗi luật có bốn phần: mã, phát biểu một câu dạng mệnh lệnh, lý do, cơ chế cưỡng chế.
+- [x] Bản gốc tiếng Anh ở `docs/rules/`; bản dịch tiếng Việt ở `docs/vi/rules/` cùng tên file, đầu file ghi `source` và `source_sha256`.
+- [x] `AGENTS.md` dưới 200 dòng, liệt kê đủ mười sáu luật CORE; `CLAUDE.md` có dòng đầu là `@AGENTS.md`.
+- [x] Mọi luật cứng trỏ tới một cơ chế máy kiểm được. Luật chỉ kiểm bằng review phải ghi rõ vì sao chưa tự động hoá được.
+- [x] Mã luật chỉ xuất hiện trong tài liệu và thông báo lỗi của công cụ, không xuất hiện trong tên file code, tên test, comment code hay commit.
 
 ## Rule catalogue
 
@@ -148,20 +148,20 @@ Hook này chỉ có tác dụng với Claude Code. Giới hạn đó được gh
 
 ## Todo
 
-- [ ] Tạo worktree và nhánh làm việc
-- [ ] Viết `00-core.md` với đủ CORE-01 đến CORE-16
-- [ ] Viết mười một file luật chuyên đề
-- [ ] Viết `enforcement-matrix.md`, không sót mã luật, có cột mức độ
-- [ ] Viết `AGENTS.md` dưới 200 dòng và `CLAUDE.md`
-- [ ] Viết nguồn trong `policy/` và `sync.sh`
-- [ ] Viết bốn script hook và `check-docs-parity.sh`
-- [ ] Viết `openapi-seed-v1.json`
-- [ ] Viết `policy.yml` với action ghim SHA và `POLICY_BUNDLE_SHA256`
-- [ ] Tạo `.policy/` của workspace bằng `sync.sh`
-- [ ] Viết `.claude/settings.json`
-- [ ] Dịch tiếng Việt, điền `source_sha256`, kiểm bằng script
-- [ ] Bật quyền truy cập workflow cho repo cùng chủ
-- [ ] Merge vào `develop` và báo SHA cho điều phối viên
+- [x] Tạo worktree và nhánh làm việc
+- [x] Viết `00-core.md` với đủ CORE-01 đến CORE-16
+- [x] Viết mười một file luật chuyên đề
+- [x] Viết `enforcement-matrix.md`, không sót mã luật, có cột mức độ
+- [x] Viết `AGENTS.md` dưới 200 dòng và `CLAUDE.md`
+- [x] Viết nguồn trong `policy/` và `sync.sh`
+- [x] Viết bốn script hook và `check-docs-parity.sh`
+- [x] Viết `openapi-seed-v1.json`
+- [x] Viết `policy.yml` với action ghim SHA và `POLICY_BUNDLE_SHA256`
+- [x] Tạo `.policy/` của workspace bằng `sync.sh`
+- [x] Viết `.claude/settings.json`
+- [x] Dịch tiếng Việt, điền `source_sha256`, kiểm bằng script
+- [x] Bật quyền truy cập workflow cho repo cùng chủ
+- [x] Merge vào `develop` và báo SHA cho điều phối viên
 
 ## Success Criteria
 
