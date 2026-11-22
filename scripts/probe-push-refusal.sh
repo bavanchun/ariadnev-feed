@@ -36,10 +36,11 @@ if [[ $(git -C "$checkout" symbolic-ref -q HEAD 2>/dev/null) != "$target_ref" ||
   probe_error 'The checkout or push destination does not match the requested branch and repository.'
 fi
 
-if ! git -C "$checkout" -c user.name='Push Refusal Probe' \
+if ! base_commit_and_tree=$(git -C "$checkout" log -1 --format='%H %T' HEAD 2>/dev/null) ||
+  ! git -C "$checkout" -c user.name='Push Refusal Probe' \
   -c user.email=push-refusal-probe@example.invalid \
   commit --allow-empty --only -m 'test: direct push must be refused' >/dev/null 2>&1 ||
-  ! git -C "$checkout" diff --quiet HEAD^ HEAD >/dev/null 2>&1; then
+  [[ $(git -C "$checkout" log -1 --format='%P %T' HEAD 2>/dev/null) != "$base_commit_and_tree" ]]; then
   probe_error 'Could not create and verify an empty probe commit.'
 fi
 
