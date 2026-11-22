@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0016-use-opentofu-with-r2-state.md
-source_sha256: b2d4aa37da441a37437b27f5228c231132f74cd3788f5cfe0d5be3ad5e298625
+source_sha256: 3832268b8522c859000e293963b130e0a69e83c9572aad95c4645f53880966a2
 ---
 
 # 0016 Dùng OpenTofu với state mã hoá trên R2
@@ -19,7 +19,20 @@ Dùng OpenTofu với backend Cloudflare R2 tương thích S3 và `use_lockfile =
 
 ## Hệ quả
 
-Giữ state và plan ngoài Git. Tài liệu OpenTofu và R2 đều mô tả cơ chế ghi có điều kiện dùng để khoá, nhưng chưa kiểm chứng cạnh tranh khoá trên R2 từ đầu đến cuối. Ghi cả lệnh và kết quả của hai phiên thử, gồm việc phiên thứ hai có bị từ chối không, object khoá có xuất hiện và được dọn không, cùng loại token GitHub chủ dự án chọn. Chỉ ghi loại và phạm vi token, không ghi giá trị.
+Giữ state và plan ngoài Git. Ngày 2026-11-22, khung hạ tầng đã kiểm chứng cơ chế khoá khi hai phiên truy cập R2 đồng thời. Phiên đầu giữ khoá ở lời nhắc xác nhận của `tofu apply`. Phiên thứ hai chạy `tofu plan -lock-timeout=0` và nhận lỗi `412 PreconditionFailed` từ R2 kèm thông tin phiên giữ khoá. Phiên đầu sau đó huỷ lệnh apply và không thay đổi tài nguyên.
+
+Khoá object dự kiến của `use_lockfile` là `github/terraform.tfstate.tflock`. Lần liệt kê bucket sau các lượt apply chỉ trả về `github/terraform.tfstate`. Kết quả này xác nhận không còn object khoá sau khi các thao tác kết thúc. Lỗi cạnh tranh khoá của OpenTofu là bằng chứng về phiên giữ khoá trong lúc thử. Object state tải về có trường `encrypted_data` và không có tên tài nguyên ở dạng văn bản rõ.
+
+Chủ dự án phê duyệt từng lượt áp dụng cấu hình cho từng repo. Cả bốn repo đều private, có nhánh mặc định `develop` và ruleset đang hoạt động trên `main` và `develop`. GitHub chấp nhận ruleset trên các repo private. Chủ dự án đã kiểm chứng GitHub từ chối push thẳng vào `develop` với lỗi `GH013` và yêu cầu pull request.
+
+Chủ dự án chấp nhận các lựa chọn về quyền truy cập và cưỡng chế sau đây cho giai đoạn nền móng.
+
+| Mục | Lựa chọn đã chấp nhận |
+|---|---|
+| Token truy cập cá nhân GitHub | Token fine-grained có phạm vi toàn bộ repo của tài khoản để dùng lại cho tự động hoá sau này, rộng hơn bốn repo do stack này quản lý. Token hết hạn ngày 2027-11-23. |
+| Token R2 | Chỉ có quyền đọc và ghi object trong bucket state. Token hết hạn ngày 2027-11-22. |
+| Quyền vault exec | Quyền cho `tofu` không hết hạn và được gắn với đường dẫn đến tệp thực thi. Đường dẫn mới cần cấp quyền lại. |
+| Bypass ruleset | Danh sách bypass để trống. Yêu cầu pull request áp dụng cả với chủ dự án. |
 
 ## Phương án đã loại
 
@@ -30,4 +43,5 @@ Giữ state và plan ngoài Git. Tài liệu OpenTofu và R2 đều mô tả cơ
 
 - [Nghiên cứu frontend và quản trị](../../../plans/reports/researcher-261122-2159-frontend-infra-governance.md)
 - [Phase hạ tầng và quản trị](../../../plans/261122-1512-foundation-scaffold-and-governance/phase-05-infra-scaffold-and-github-governance.md)
+- [PR khung hạ tầng và kết quả kiểm chứng](https://github.com/bavanchun/ariadnev-feed-infra/pull/1)
 - [ADR 0004](0004-apply-two-licence-tiers.md)
