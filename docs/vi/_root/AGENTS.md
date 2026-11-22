@@ -1,6 +1,6 @@
 ---
 source: AGENTS.md
-source_sha256: b5051273eff8ee46e905687727f0d0f4663f01ab64b393f7fa26fd1c475ad8c7
+source_sha256: 9a6fdb271e7ad0c78a8e49265c24539ae7311f3b556d8d3015e9c792c7a38e0d
 ---
 # Workspace AriadnevFeed
 
@@ -71,8 +71,13 @@ Chạy những gì áp dụng cho thay đổi của bạn, và sửa lỗi nếu
 ```bash
 bash .policy/check-docs-parity.sh .          # bản dịch có đủ và còn mới
 lefthook run pre-commit                      # quét secret trên file staged
-shellcheck policy/*.sh policy/hooks/*.sh     # nguồn shell
+shellcheck policy/*.sh policy/hooks/*.sh policy/hooks/pre-push/*.sh scripts/*.sh   # nguồn shell
+bash scripts/doctor.sh                       # công cụ và checkout mà workspace cần
+bash scripts/check-conformance.sh            # tuân thủ từng luật của cả bốn repo
+bash scripts/check-docs.sh                   # liên kết và độ dài tài liệu
 ```
+
+Sau khi đổi một hook của policy hoặc `scripts/check-conformance.sh`, chạy thêm `bash scripts/test-policy-hooks.sh` và `bash scripts/test-conformance-rulesets.sh`.
 
 Sau khi đổi dưới `policy/` hoặc `docs/rules/00-core.md`: commit, chạy `bash policy/sync.sh .`, rồi cập nhật `POLICY_BUNDLE_SHA256` trong `.github/workflows/policy.yml` (xem GIT-06).
 
