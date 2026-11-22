@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Phase 5: Infra scaffold and GitHub governance"
-status: todo
+status: complete
 priority: P1
 effort: 1.5d
 dependencies: [1]
@@ -106,19 +106,19 @@ Danh sách repo trong `stacks/github` phải trùng `.policy/repos.txt`; một t
 
 ## Todo
 
-- [ ] Nhận `.policy/` từ `POLICY_SHA` và tạo nhánh làm việc
-- [ ] Viết năm runbook trước khi áp
-- [ ] Viết module `github-repository`, stack `github`, `review-plan.sh`
-- [ ] Khởi tạo backend R2 có mã hoá state và plan
-- [ ] Thử khoá state bằng cách giữ khoá có chủ đích
-- [ ] Import bốn repo
-- [ ] `review-plan.sh` đạt: không tạo, không xoá, không đổi hiển thị
-- [ ] Áp cho repo infra sau khi chủ dự án đồng ý
-- [ ] Áp lần lượt ba repo còn lại sau khi chủ dự án đồng ý
-- [ ] `tofu plan` toàn stack không còn thay đổi
-- [ ] Viết CI đạt hợp đồng CI, không giữ khoá cloud
-- [ ] Viết hook, git-cliff, `.claude/settings.json`, tài liệu và bản dịch
-- [ ] PR vào `develop`, CI xanh, merge
+- [x] Nhận `.policy/` từ `POLICY_SHA` và tạo nhánh làm việc
+- [x] Viết năm runbook trước khi áp
+- [x] Viết module `github-repository`, stack `github`, `review-plan.sh`
+- [x] Khởi tạo backend R2 có mã hoá state và plan
+- [x] Thử khoá state bằng cách giữ khoá có chủ đích
+- [x] Import bốn repo
+- [x] `review-plan.sh` đạt: không tạo, không xoá, không đổi hiển thị
+- [x] Áp cho repo infra sau khi chủ dự án đồng ý
+- [x] Áp lần lượt ba repo còn lại sau khi chủ dự án đồng ý
+- [x] `tofu plan` toàn stack không còn thay đổi
+- [x] Viết CI đạt hợp đồng CI, không giữ khoá cloud
+- [x] Viết hook, git-cliff, `.claude/settings.json`, tài liệu và bản dịch
+- [x] PR vào `develop`, CI xanh, merge
 
 ## Success Criteria
 

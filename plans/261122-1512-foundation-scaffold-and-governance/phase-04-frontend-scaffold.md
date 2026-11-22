@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Phase 4: Frontend scaffold"
-status: todo
+status: complete
 priority: P1
 effort: 1.5d
 dependencies: [1]
@@ -116,18 +116,18 @@ Trang trạng thái hiển thị tên ứng dụng, phiên bản build, locale h
 
 ## Todo
 
-- [ ] Nhận `.policy/` từ `POLICY_SHA` và tạo nhánh làm việc
-- [ ] Khởi tạo TanStack Start cho Workers với công cụ đã ghim
-- [ ] Thử chuỗi công cụ với TypeScript 7 và ghi kết quả
-- [ ] Quyết định `nodejs_compat` có bằng chứng
-- [ ] Cấu hình Biome và cơ chế cấm import từ `prototypes/`
-- [ ] Cấu hình Orval, sinh client, viết `api-sync.sh` và `SOURCE`
-- [ ] Cấu hình Paraglide và viết trang trạng thái
-- [ ] Viết test đơn vị và e2e
-- [ ] Viết `check-packages.sh`
-- [ ] Viết hook, git-cliff, `.claude/settings.json`, CI đạt hợp đồng CI
-- [ ] Viết `AGENTS.md`, `CLAUDE.md`, `README.md` và bản dịch
-- [ ] PR vào `develop`, CI xanh, merge
+- [x] Nhận `.policy/` từ `POLICY_SHA` và tạo nhánh làm việc
+- [x] Khởi tạo TanStack Start cho Workers với công cụ đã ghim
+- [x] Thử chuỗi công cụ với TypeScript 7 và ghi kết quả
+- [x] Quyết định `nodejs_compat` có bằng chứng
+- [x] Cấu hình Biome và cơ chế cấm import từ `prototypes/`
+- [x] Cấu hình Orval, sinh client, viết `api-sync.sh` và `SOURCE`
+- [x] Cấu hình Paraglide và viết trang trạng thái
+- [x] Viết test đơn vị và e2e
+- [x] Viết `check-packages.sh`
+- [x] Viết hook, git-cliff, `.claude/settings.json`, CI đạt hợp đồng CI
+- [x] Viết `AGENTS.md`, `CLAUDE.md`, `README.md` và bản dịch
+- [x] PR vào `develop`, CI xanh, merge
 
 ## Success Criteria
 

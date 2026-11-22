@@ -35,11 +35,11 @@ Nguồn quyết định: [hợp đồng brainstorm](../reports/brainstorm-261122
 | # | Phase | Repo sở hữu | Phụ thuộc | Status |
 |---|---|---|---|---|
 | 1 | [Bộ luật workspace và gói policy dùng chung](./phase-01-workspace-rulebook.md) | workspace | không | Complete |
-| 2 | [Hồ sơ quyết định và lộ trình](./phase-02-decision-records-and-roadmap.md) | workspace | không | Pending |
-| 3 | [Khung backend](./phase-03-backend-scaffold.md) | backend | 1 | Pending |
-| 4 | [Khung frontend](./phase-04-frontend-scaffold.md) | frontend | 1 | Pending |
-| 5 | [Khung infra và quản trị GitHub](./phase-05-infra-scaffold-and-github-governance.md) | infra | 1 | Pending |
-| 6 | [Công cụ workspace](./phase-06-workspace-tooling.md) | workspace | 1 | Pending |
+| 2 | [Hồ sơ quyết định và lộ trình](./phase-02-decision-records-and-roadmap.md) | workspace | không | Complete |
+| 3 | [Khung backend](./phase-03-backend-scaffold.md) | backend | 1 | Complete |
+| 4 | [Khung frontend](./phase-04-frontend-scaffold.md) | frontend | 1 | Complete |
+| 5 | [Khung infra và quản trị GitHub](./phase-05-infra-scaffold-and-github-governance.md) | infra | 1 | Complete |
+| 6 | [Công cụ workspace](./phase-06-workspace-tooling.md) | workspace | 1 | Complete |
 | 7 | [Cổng tuân thủ và duyệt mốc](./phase-07-conformance-gate-and-milestone-review.md) | chỉ `plans/` | 2, 3, 4, 5, 6 | Pending |
 
 Thứ tự chạy song song: đợt A gồm phase 1 và 2; đợt B gồm phase 3, 4, 5, 6 sau khi phase 1 đã merge vào `develop` của workspace; đợt C là phase 7. Phase 2 có thêm một lượt ngắn sau đợt B để ghi kết quả thử nghiệm vào ba ADR.
