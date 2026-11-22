@@ -10,7 +10,7 @@
 #
 # It reads the command text only. It is a seatbelt for Claude Code, not a sandbox: a command built
 # so that these patterns do not see it gets through, and other tools never run this hook.
-# Works with bash 3.2 (macOS default). Needs jq.
+# Works with bash 3.2 (macOS default). Needs jq, perl and awk.
 set -uo pipefail
 
 input=$(cat)
@@ -20,10 +20,12 @@ emit() {
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: $decision, permissionDecisionReason: $reason}}'
 }
 
-if ! command -v jq >/dev/null 2>&1; then
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"agent guard needs jq on PATH"}}\n'
-  exit 0
-fi
+for needed in jq perl awk; do
+  if ! command -v "$needed" >/dev/null 2>&1; then
+    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"agent guard needs %s on PATH"}}\n' "$needed"
+    exit 0
+  fi
+done
 
 tool=$(jq -r '.tool_name // ""' <<<"$input")
 cwd=$(jq -r '.cwd // ""' <<<"$input")
@@ -60,11 +62,28 @@ check_file_tool() {
 }
 
 # --- shell commands ---------------------------------------------------------------------------
-# Drop quoted text that holds spaces (commit messages, bodies) so words inside it are not read as
-# flags; keep single-word quoted values such as "main".
+# Make the command safe to read as words: drop heredoc bodies and quoted text that holds spaces or
+# newlines (commit messages, bodies) so words inside them are not read as commands or flags, and
+# keep single-word quoted values such as "main".
 sanitize() {
-  printf '%s' "$1" |
-    sed -E "s/\"([^\" ]*)\"/\\1/g; s/'([^' ]*)'/\\1/g; s/\"[^\"]*\"/Q/g; s/'[^']*'/Q/g"
+  printf '%s\n' "$1" |
+    awk '
+      skip {
+        line = $0
+        gsub(/^[ \t]+|[ \t]+$/, "", line)
+        if (line == delimiter) skip = 0
+        next
+      }
+      {
+        print
+        if (match($0, /<<-?[ \t]*["\047]?[A-Za-z_][A-Za-z0-9_]*["\047]?/) && substr($0, RSTART - 1, 1) != "<") {
+          delimiter = substr($0, RSTART, RLENGTH)
+          sub(/^<<-?[ \t]*["\047]?/, "", delimiter)
+          sub(/["\047]$/, "", delimiter)
+          skip = 1
+        }
+      }' |
+    perl -0777 -pe 's/"([^"\s]*)"/$1/g; s/\x27([^\x27\s]*)\x27/$1/g; s/"[^"]*"/Q/g; s/\x27[^\x27]*\x27/Q/g'
 }
 
 # One simple command per line.
