@@ -61,7 +61,8 @@ if [ "$(yq '.jobs | has("required")' "$workflow")" = "true" ]; then
     *) violation "job 'required' must have 'if: always()' (found '${condition}')" ;;
   esac
 
-  needs=$(yq -r '.jobs.required.needs | (select(tag == "!!seq") | .[]), (select(tag == "!!str"))' "$workflow" | sort -u)
+  # needs is a list, or a single job name written as a string
+  needs=$(yq -r '.jobs.required.needs | ((select(tag == "!!seq") | .[]) // .) | select(. != null)' "$workflow" | sort -u)
   others=$(yq -r '.jobs | keys | .[]' "$workflow" | grep -vx 'required' | sort -u || true)
   if [ "$needs" != "$others" ]; then
     violation "job 'required' needs [$(echo "$needs" | paste -sd, -)] but the other jobs are [$(echo "$others" | paste -sd, -)]"
