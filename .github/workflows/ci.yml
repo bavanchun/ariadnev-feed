@@ -1,0 +1,76 @@
+name: workspace
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions: {}
+
+jobs:
+  policy:
+    uses: ./.github/workflows/policy.yml
+    permissions:
+      contents: read
+    with:
+      repo-kind: workspace
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check document translations
+        run: bash .policy/check-docs-parity.sh .
+      - name: Check document links and length
+        run: bash scripts/check-docs.sh
+
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint Bash scripts
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/shellcheck.tar.xz"
+          curl -fsSL --retry 3 -o "$archive" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz
+          printf '%s  %s\n' 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 "$archive" | sha256sum -c -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/shellcheck-v0.11.0/shellcheck" scripts/*.sh policy/*.sh policy/hooks/*.sh
+      - name: Check the generated policy bundle
+        run: |
+          set -euo pipefail
+          source scripts/workspace-common.sh
+          bundle_target=$(mktemp -d)
+          trap 'rm -rf -- "$bundle_target"' EXIT
+          bash policy/sync.sh "$bundle_target"
+          expected=$(policy_constant < .github/workflows/policy.yml)
+          actual=$(bundle_hash "$bundle_target/.policy")
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::The generated policy bundle does not match POLICY_BUNDLE_SHA256."
+            exit 1
+          fi
+          diff -qr "$bundle_target/.policy" .policy
+
+  required:
+    if: always()
+    needs: [policy, docs, scripts]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: printf '%s\n' "$RESULTS" | jq -e 'all(. == "success")'
