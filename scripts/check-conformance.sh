@@ -8,7 +8,7 @@ workspace_init
 
 require_file() {
   if [[ ! -f $1 ]]; then
-    printf 'Missing %s. Restore it or complete the repository scaffold.\n' "${1#"$workspace_root/"}"
+    printf 'Missing %s. %s\n' "${1#"$workspace_root/"}" "${2:-Restore it or complete the repository scaffold.}"
     return 2
   fi
 }
@@ -244,14 +244,33 @@ check_docs_parity() {
   fi
 }
 
+require_dotnet_assets() {
+  local project assets
+  require_checkout "$repo_path" && require_file "$repo_path/AriadnevFeed.slnx" || return $?
+  while IFS= read -r -d '' project; do
+    assets="$repo_path/$(dirname "$project")/obj/project.assets.json"
+    require_file "$assets" 'Run dotnet restore --locked-mode in this repo.' || return $?
+  done < <(git -C "$repo_path" ls-files -z --cached --others --exclude-standard -- '*.csproj')
+}
+
 check_denied_packages() {
-  local checker tool
+  local checker
   case "$kind" in
-    dotnet) checker=tools/check-packages.sh; tool=dotnet ;;
-    node) checker=scripts/check-packages.sh; tool=pnpm ;;
+    dotnet) checker=tools/check-packages.sh ;;
+    node) checker=scripts/check-packages.sh ;;
   esac
-  require_file "$repo_path/$checker" && require_file "$repo_path/.policy/packages-denied.txt" &&
-    require_tool "$tool" || return $?
+  require_file "$repo_path/$checker" && require_file "$repo_path/.policy/packages-denied.txt" || return $?
+  case "$kind" in
+    dotnet)
+      require_tool dotnet && require_tool python3 && require_file "$repo_path/tools/check-nuget.py" &&
+        require_dotnet_assets || return $? ;;
+    node)
+      require_tool pnpm && require_tool jq && require_file "$repo_path/package.json" &&
+        require_file "$repo_path/pnpm-lock.yaml" && require_file "$repo_path/.policy/licences-allowed.txt" &&
+        require_file "$repo_path/node_modules/.modules.yaml" 'Run pnpm install --frozen-lockfile in this repo.' ||
+        return $? ;;
+  esac
+  require_verified_bundle || return $?
   if ! (cd "$repo_path" && bash "$checker") >/dev/null 2>&1; then
     printf 'Run bash %s in this repo and resolve the reported package failures.\n' "$checker"
     return 1

@@ -1,6 +1,6 @@
 ---
 source: README.md
-source_sha256: d82d8632649327a5a5e6f1050214f9b729bbec5e34f98854fb531122d3d94f25
+source_sha256: d94aeb9cfb267e2f8f17e4e894de547d6089656cfd3b0a9eaa423270d8dcd6d3
 ---
 
 # AriadnevFeed
@@ -38,7 +38,7 @@ bash scripts/doctor.sh
 bash scripts/check-conformance.sh
 ```
 
-Cả hai lệnh trả mã `0` khi đạt, `1` khi có vi phạm, và `2` khi thiếu điều kiện kiểm tra và không có vi phạm. Mỗi dòng kiểm tra tuân thủ có kết quả riêng. Hãy fetch `origin` trong từng bản checkout trước khi kiểm tra để các mục lịch sử và API dùng tham chiếu nhánh từ xa mới nhất. Cổng kiểm tra cũng đọc thông tin nhánh và ruleset từ GitHub qua `gh`.
+Cả hai lệnh trả mã `0` khi đạt, `1` khi có vi phạm, và `2` khi thiếu điều kiện kiểm tra và không có vi phạm. Mỗi dòng kiểm tra tuân thủ có kết quả riêng. Hãy cài các phụ thuộc của kho con theo hướng dẫn thiết lập của từng kho. Hãy fetch `origin` trong từng bản checkout trước khi kiểm tra để các mục lịch sử và API dùng tham chiếu nhánh từ xa mới nhất. Cổng kiểm tra cũng đọc thông tin nhánh và ruleset từ GitHub qua `gh`.
 
 Theo mặc định, các script dùng workspace chứa chúng. Khi chạy từ bản checkout khác, hãy đặt `WORKSPACE_ROOT` trỏ tới workspace cần kiểm tra.
 

@@ -33,7 +33,7 @@ bash scripts/doctor.sh
 bash scripts/check-conformance.sh
 ```
 
-Both commands return `0` when checks pass, `1` when there is a violation, and `2` when a prerequisite is missing and there are no violations. Each conformance row has its own result. Fetch `origin` in each checkout before running conformance so the history and API checks use current remote-tracking refs. The gate also reads GitHub branch and ruleset metadata through `gh`.
+Both commands return `0` when checks pass, `1` when there is a violation, and `2` when a prerequisite is missing and there are no violations. Each conformance row has its own result. Restore child dependencies using their setup instructions. Fetch `origin` in each checkout before running conformance so the history and API checks use current remote-tracking refs. The gate also reads GitHub branch and ruleset metadata through `gh`.
 
 The scripts default to the workspace containing them. From another checkout, set `WORKSPACE_ROOT` to the workspace you want to check.
 
