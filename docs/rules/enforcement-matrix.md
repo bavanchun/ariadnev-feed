@@ -25,7 +25,7 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 | CORE-11 | File ownership table in the plan | `plans/*/plan.md` | review | Scope belongs to the task, which only the task text defines. |
 | CORE-12 | `required` CI check; `check-docs-parity.sh` | each repo's `ci.yml` | detect | Whether every affected document was found and updated needs a reader. |
 | CORE-13 | `agent guard` deny on hook bypass; contract check on removed jobs | `.policy/hooks/agent-guard.sh`, `.policy/hooks/check-ci-contract.sh` | detect | Loosening a test or an analyzer setting has no fixed signature. |
-| CORE-14 | pin check and zizmor in `policy job` | `.github/workflows/policy.yml` | prevent | |
+| CORE-14 | zizmor `unpinned-uses` audit in `policy job` | `.github/workflows/policy.yml` | prevent | |
 | CORE-15 | bundle hash in `policy job`; `agent guard` deny on writes; `gate` | `.github/workflows/policy.yml`, `.policy/hooks/agent-guard.sh` | prevent | |
 | CORE-16 | `check-ci-contract.sh` in `policy job`; `agent guard` ask; `gate` | `.policy/hooks/check-ci-contract.sh`, `.policy/ci-required-jobs.txt` | detect | A pull request defines its own workflow, so it can drop the `policy` job; only the gate notices afterwards. |
 | GIT-01 | `ruleset`; branch-name check | `infra/stacks/github`, `.policy/hooks/check-branch-name.sh` | prevent | |
