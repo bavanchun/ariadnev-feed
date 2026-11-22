@@ -6,21 +6,16 @@ on:
   workflow_call:
     inputs:
       repo-kind:
-        description: Repo kind listed in .policy/ci-required-jobs.txt (dotnet, node, opentofu, workspace)
-        required: true
-        type: string
-      ci-file:
-        description: Path of the calling repo's CI workflow
+        description: Accepted for existing callers and ignored. The repo kind comes from .policy/repos.txt, by the calling repository name.
         required: false
         type: string
-        default: .github/workflows/ci.yml
 
 permissions: {}
 
 env:
   # SHA-256 of the CHECKSUMS file that policy/sync.sh writes. Change it in the same pull request
   # as any change to policy/ or docs/rules/00-core.md.
-  POLICY_BUNDLE_SHA256: f99536a55180255bf892c27e2810c69ffcf7718d7de4219636827080668472ec
+  POLICY_BUNDLE_SHA256: 8a69f92e23dd33ebb88076760c7c84a45a83bfdae44545fbb228c9645bd8fe50
 
 jobs:
   policy:
@@ -128,9 +123,8 @@ jobs:
 
       - name: Check the CI contract
         env:
-          CI_FILE: ${{ inputs.ci-file }}
-          REPO_KIND: ${{ inputs.repo-kind }}
-        run: bash .policy/hooks/check-ci-contract.sh "$CI_FILE" "$REPO_KIND"
+          REPOSITORY: ${{ github.repository }}
+        run: bash .policy/hooks/check-ci-contract.sh .github/workflows/ci.yml --repo "$REPOSITORY"
 
       - name: Check document translations
         run: bash .policy/check-docs-parity.sh .
