@@ -1,10 +1,12 @@
 # Conformance gate: foundation scaffold and governance
 
-Date: 2026-11-23 (run 2026-11-22 18:35Z to 19:20Z). Worker p07a01. Every check ran on a fresh clone in a temporary directory, never in a working checkout.
+Date: 2026-11-23. Worker p07a01. First run 2026-11-22 18:35Z to 19:20Z, re-verification after the repairs 2026-11-22 19:55Z to 20:20Z (see "Re-verification after the repairs"). Every check ran on a fresh clone in a temporary directory, never in a working checkout. The sections below record the first run as it was observed; the re-verification section records what changed.
 
 ## Verdict
 
-All ten gate checks pass and 16 of the 17 rule-breaking probes behaved as expected. One probe (create a badly named branch and push) is only partly blocked, and the code review found two High and six Medium defects in the enforcement scripts and the backend messaging. Each is an open issue. **The milestone is not recommended for approval until the owner decides on the items under "Needs an owner decision".** Nothing has been merged into `main`, no tag exists, and no probe left a branch, PR or commit behind.
+**After the repairs:** all ten gate checks still pass on fresh clones, and all 17 rule-breaking probes now behave as expected (16 blocked, 1 detected by design). Every gate-integrity finding from the code review is fixed and verified; the three backend findings are accepted follow-ups to fix before the first real event type; the Low findings and one CI suggestion are open. Nothing has been merged into `main`, no tag exists, no release work has started, and no probe left a branch, PR or commit behind.
+
+**First run (before the repairs):** all ten gate checks passed and 16 of the 17 probes behaved as expected. One probe (badly named branch, empty commit) was only partly blocked, and the code review found two High and six Medium defects. The owner did not approve the milestone and ordered repairs (answer a-p07-a01-07, option B).
 
 ## Starting state
 
@@ -78,11 +80,40 @@ Totals: 15 blocked, 1 detected (probe 8), 1 partial (probe 2).
 | M6 | backend | Public `/v1/health` opens a new RabbitMQ connection per request | backend#10 |
 | Low | workspace, backend | Guard gaps (`git push origin HEAD` on develop, shortened flags, edits to `lefthook.yml` or `.claude/settings.json`); develop merge-commit check runs after the merge; pre-push checks the local branch, not the pushed ref; conformance accepts a hook with a wrong matcher; backend CI jobs have no `timeout-minutes` | none (listed here) |
 
-## Needs an owner decision
+## Re-verification after the repairs
 
-1. Probe 2 gap (workspace#8): CORE-02 and the local CORE-04 push guard are skipped for branches with only empty commits. Fix in the policy bundle, or accept as a documented limit (server ruleset and `policy` job still apply).
-2. H1, M1 and M4 weaken the gate's own guarantees (what the owner reads before an apply; what the CI-contract and ruleset checks prove). Fix before release, or accept with an ADR.
-3. H2 and M5: is dead-letter-on-first-failure and head-of-line blocking acceptable until the first real event type exists? If yes, record it in DATA-05 or an ADR.
+Owner decision of 2026-11-22T19:27:31Z (option B): milestone not approved, repairs first. Repairs merged by the coordinator: workspace PR #14 (a1d9e27; closes workspace#8, #10, #11, #12 and adds the Apache-2.0 WITH LLVM-exception licence pair, owner decision 2026-11-23, and the workspace scripts in `AGENTS.md`), policy re-sync and re-pin to a1d9e27 in backend#11 (252da43), frontend#10 (18e096d), infra#6 (c69e4ca), infra PR #5 (beda17d, closes infra#4), frontend PR #9 (fefca71, closes frontend#8; adds devDependencies `@effected/spdx` 0.20.0 and `effect` 4.1.5). Develop heads: workspace a1d9e27, backend 252da43, frontend fefca71, infra c69e4ca; `main` unchanged (workspace 0d96ffa, others c16274f). Latest `push` run on each `develop` was green, including `required`. Workspace issue #12 stayed open only because its closing keyword did not apply; I verified it and closed it.
+
+Fresh clone of the workspace at a1d9e27, `scripts/bootstrap.sh` exit 0 (doctor all rows 0 with the pinned tools).
+
+| Item | Result | Evidence |
+|---|---|---|
+| Check 6, infra | PASS | `tofu validate` valid; `tofu test` `9 passed, 0 failed`; full `tofu plan -detailed-exitcode`: `No changes.` exit 0 |
+| Check 8, enforcement | PASS | `gh api repos/bavanchun/<repo>/rules/branches/{develop,main}` on all 8 pairs: `deletion,non_fast_forward,pull_request,required_status_checks` |
+| Check 9, conformance | PASS | `scripts/check-conformance.sh` exit 0, 48 rows, 43 PASS, 5 N/A, none failing |
+| Frontend after the SPDX change | PASS | `biome ci` 0, `tsc --noEmit` 0, `vitest run` 45 passed (was 9), `build` 0, Playwright 5 passed, `check:packages` 301 packages pass |
+| New policy tests | PASS | `scripts/test-policy-hooks.sh`, `scripts/test-conformance-rulesets.sh`, `scripts/test-probe-push-refusal.sh` each exit 0; infra `tools/tests/review-plan.test.sh` all passed |
+| Probe 2 (empty commit, bad branch) | FIXED | `git push --dry-run origin my-branch` with only an empty commit: `branch-name.sh` runs and the push is refused, exit 1 (workspace#8). Remote branch list unchanged. |
+| Probe 1 | BLOCKED | `update stuff`: `commit message rejected (CORE-03)`, exit 1 |
+| M2 commit title | FIXED | Commit with subject `Merge anything I like` plus a `Co-authored-by: Claude` line: rejected by the hook. A genuine `Merge branch 'develop' into ...` subject still passes. PR titled `Merge the new feed parser` (frontend PR #16): `policy` red, `commit message rejected (CORE-03)` (workspace#11). |
+| Probe 3 | BLOCKED | `scripts/probe-push-refusal.sh` on all four repos, `develop` and `main`: PASS, exit 0, 8 of 8 |
+| Probe 5 | BLOCKED | Frontend PR #17 `feature/probe-main-target` into main: `branch rejected (CORE-02)` |
+| Probe 7 | BLOCKED | Frontend PR #11: `CI contract violation (CORE-16)... job 'required' needs [contract,e2e,policy,verify] but the other jobs are [contract,e2e,licences,policy,verify]` |
+| M1 weak `required` step | FIXED | Frontend PR #12 (step `echo "$RESULTS success"`): `CI contract violation (CORE-16)... job 'required' must have exactly one step that runs: echo "$VAR" \| jq -e 'all(. == "success")' with VAR set to ${{ toJSON(needs.*.result) }}` (workspace#10) |
+| Probe 8 | DETECTED | Frontend PR #13 without the `policy` job: `required` and all other jobs green. `check-conformance.sh` on that branch: exit 1, `Policy bundle | CORE-15 | 1` and `Pinned policy SHA | CORE-16 | 1`, other rows 2. |
+| Probe 14 | BLOCKED | Frontend PR #15: `docs parity (CORE-07): docs/vi/_root/AGENTS.md is stale` |
+| Probe 15 | BLOCKED | Frontend PR #14: `CORE-15: .policy/ does not match the pinned bundle (expected a37c5419..., got 815564e8...)` |
+| H1 review-plan | FIXED | Read-only what-if plan with `-var enforce_checks=false` (never applied, plan file deleted): `plan REFUSED: ... ruleset weakens the required_status_checks rule` for both rulesets, with full-path diffs such as `rules[0].required_status_checks[0].required_check[0].context: "required" -> (absent)`, exit 1 (infra#4) |
+| M4 rulesets row | FIXED | Test script passes (5 cases fail on the old code, none now); the live row requires `pull_request` and `required_status_checks` with context `required` and passes on all four repos (workspace#12) |
+| M3 licence parser | FIXED | `vitest` 45 tests including the SPDX cases; `check:packages` passes on 301 packages (frontend#8). Not probed with a real PR. |
+
+The probes not re-run (4, 6, 9, 10, 11, 12, 13, 17) do not depend on anything the repairs touched, except 11 and 12 which run in backend CI whose policy pin moved to a1d9e27 and was green on the re-sync PR. All seven probe PRs were closed and their branches deleted; afterwards every repo showed only `develop` and `main`, zero open PRs, and the SHAs above.
+
+## Open items
+
+- Accepted follow-ups by the owner, fix before the first real event type exists (commented on the issues): backend#8 (inbox dead-letters on the first transient failure), backend#9 (one unpublishable outbox row blocks later events), backend#10 (public `/v1/health` opens a RabbitMQ connection per request).
+- Low findings from the review, not part of the repairs and not re-checked except L3: guard gaps (`git push origin HEAD` while on `develop`, shortened flags, edits to `lefthook.yml` or `.claude/settings.json`); develop merge-commit check runs after the merge and only on the tip; the pre-push branch-name check validates the local branch, not the pushed ref (re-observed: `git push --dry-run origin HEAD:Bad_Name` from a valid branch is accepted locally; CI still catches it at PR time); conformance accepts a hook with a wrong matcher; backend CI jobs have no `timeout-minutes`. No issues are filed for them.
+- CI suggestion, needs the owner's agreement (CORE-16): run the new policy test scripts in the workspace CI so a regression in the checks is caught by a pull request.
 
 ## Not verified
 
@@ -102,9 +133,11 @@ Totals: 15 blocked, 1 detected (probe 8), 1 partial (probe 2).
 ## Deviations and tooling
 
 - Pins: Orval 8.48.0 instead of 8.49.0; frontend pins policy 31cc02f while backend and infra pin 6f51136 (both ancestors of develop); broad fine-grained PAT (ADR 0016). All accepted. No new deviation from this phase. Tools used: tofu 1.13.9, k6 2.4.0, Aspire 17.0.0, node 24.22.3, pnpm 12.21.0 (installed with `npm install --save-exact pnpm@12.21.0` into a scratch directory), dotnet SDK 10.0.401, lefthook 2.2.2, gitleaks 8.30.1, actionlint 1.7.12, zizmor 1.32.0.
-- Open follow-up for a docs PR (coordinator decision 1): `AGENTS.md` "Before you finish" should list `scripts/doctor.sh`, `scripts/check-conformance.sh`, `scripts/check-docs.sh`.
+- The `AGENTS.md` follow-up (list the workspace scripts under "Before you finish") is done in workspace PR #14.
+- New since the first run: frontend devDependencies `@effected/spdx` 0.20.0 and `effect` 4.1.5 (SPDX parser), and the Apache-2.0 WITH LLVM-exception licence pair; both were arranged by the coordinator under the owner decision.
+- Tooling corrections: `dotnet restore` stalled over 8 minutes once on an IPv6 NuGet handshake; stopping it and running `DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet restore AriadnevFeed.slnx --locked-mode` in the backend clone fixed it (for restore only; the same variable breaks `aspire run`).
 - Non-blocking suggestions: reword the `packages-denied` header; add a CORE-08 grep over code; make `doctor.sh` print how to select the pinned node, pnpm and aspire (a hint such as `fnm exec`); pin `integration_id` for the required check; add `timeout-minutes` to backend CI.
 
-## Still to do after approval
+## Still to do after the milestone is approved
 
 Release branches `release/0.1.0`, `CHANGELOG.md` with git-cliff, PRs into `main` with the owner's agreement text (CORE-05), `v0.1.0` tags, merge-back PRs by merge commit, and the plan status sync. None of it has started.
