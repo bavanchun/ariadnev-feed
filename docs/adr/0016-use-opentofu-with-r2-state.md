@@ -14,7 +14,20 @@ Use OpenTofu with an S3-compatible Cloudflare R2 backend and `use_lockfile = tru
 
 ## Consequences
 
-Keep state and plans out of Git. OpenTofu and R2 each document the conditional write used for locking, but end-to-end contention on R2 is unverified. Record both commands and outcomes from the two-session test, including whether the second session is refused, whether the lock object appears and clears, and which GitHub token type the owner chose. Record token type and scope with no credential value.
+Keep state and plans out of Git. The infrastructure scaffold verified R2 lock contention on 2026-11-22. One session held the lock at the `tofu apply` confirmation prompt. A second session ran `tofu plan -lock-timeout=0` and received `412 PreconditionFailed` from R2 with details of the lock holder. The first session then cancelled the apply without making changes.
+
+The expected lock key for `use_lockfile` is `github/terraform.tfstate.tflock`. A bucket listing after the applies returned only `github/terraform.tfstate`. The listing establishes that no lock object remained after the operations. The held-lock observation came from OpenTofu's contention response. The fetched state object contained an `encrypted_data` field and no plaintext resource names.
+
+The configuration was applied one repository at a time with the owner's approval for each apply. All four repositories are private, default to `develop` and have active rulesets on `main` and `develop`. GitHub accepted the rulesets on the private repositories. The owner verified that GitHub rejects a direct push to `develop` with `GH013` and requires a pull request.
+
+The owner accepted these access and enforcement choices for the foundation.
+
+| Item | Accepted choice |
+|---|---|
+| GitHub personal access token | The fine-grained token covers all repositories in the account for reuse in later automation, beyond the four repositories managed by this stack. It expires on 2027-11-23. |
+| R2 token | Read and write access to objects in the state bucket only. It expires on 2027-11-22. |
+| Vault exec grants | Grants for `tofu` have no expiry and are tied to the binary path. A new binary path requires new grants. |
+| Ruleset bypass | The bypass lists are empty. The pull request requirement applies to the owner as well. |
 
 ## Rejected alternatives
 
@@ -25,4 +38,5 @@ Keep state and plans out of Git. OpenTofu and R2 each document the conditional w
 
 - [Frontend and governance research](../../plans/reports/researcher-261122-2159-frontend-infra-governance.md)
 - [Infrastructure and governance phase](../../plans/261122-1512-foundation-scaffold-and-governance/phase-05-infra-scaffold-and-github-governance.md)
+- [Infrastructure scaffold PR and verification](https://github.com/bavanchun/ariadnev-feed-infra/pull/1)
 - [ADR 0004](0004-apply-two-licence-tiers.md)
