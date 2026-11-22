@@ -1,6 +1,6 @@
 ---
 source: docs/rules/git-workflow.md
-source_sha256: 29ca627a052e0cde8a05921a2f60dc24b07e267e4f1116ee8e8ef78b42e44ec6
+source_sha256: 0b310daccd9ab8155540e6309cf37a14ed0f7138653253e843a42b333af88986
 ---
 # Luật quy trình Git
 
@@ -31,7 +31,7 @@ Mỗi repo có `.github/workflows/ci.yml` thoả `check-ci-contract.sh <file wor
 
 - Sự kiện kích hoạt: `pull_request` và `push`, cả hai có `branches` chứa `develop` và `main`, và không có bộ lọc `paths` hay `paths-ignore` trên cả hai sự kiện.
 - Job: mọi job mà `.policy/ci-required-jobs.txt` liệt kê cho loại repo (`dotnet`, `node`, `opentofu`, `workspace`) đều tồn tại.
-- Job `policy` dùng `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<SHA 40 ký tự>`. Ở repo workspace thì dùng `./.github/workflows/policy.yml`, vì workflow và gói nằm cùng repo. Job gọi cấp quyền `contents: read`.
+- Job `policy` dùng `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<SHA 40 ký tự>`. Ở repo workspace thì dùng `./.github/workflows/policy.yml`, vì workflow và gói nằm cùng repo. Job gọi cấp quyền `contents: read` và truyền `with: repo-kind: <loại>` (thêm `ci-file` khi workflow CI không phải `.github/workflows/ci.yml`).
 - Job `required` có `if: always()`, danh sách `needs` chứa mọi job khác trong file, và một bước đỏ trừ khi mọi `needs.*.result` đều là `success`:
 
 ```yaml

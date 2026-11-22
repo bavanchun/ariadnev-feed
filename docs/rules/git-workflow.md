@@ -27,7 +27,7 @@ Every repo has `.github/workflows/ci.yml` that satisfies `check-ci-contract.sh <
 
 - Triggers: `pull_request` and `push`, both with `branches` containing `develop` and `main`, and no `paths` or `paths-ignore` filter on either trigger.
 - Jobs: every job that `.policy/ci-required-jobs.txt` lists for the repo kind (`dotnet`, `node`, `opentofu`, `workspace`) exists.
-- Job `policy` uses `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<40-character SHA>`. In the workspace repo it uses `./.github/workflows/policy.yml`, because workflow and bundle live in the same repo. The calling job grants `contents: read`.
+- Job `policy` uses `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<40-character SHA>`. In the workspace repo it uses `./.github/workflows/policy.yml`, because workflow and bundle live in the same repo. The calling job grants `contents: read` and passes `with: repo-kind: <kind>` (plus `ci-file` when the CI workflow is not `.github/workflows/ci.yml`).
 - Job `required` has `if: always()`, a `needs` list holding every other job in the file, and a step that fails unless every `needs.*.result` is `success`:
 
 ```yaml
