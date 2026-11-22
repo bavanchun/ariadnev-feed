@@ -1,6 +1,6 @@
 ---
 source: docs/rules/00-core.md
-source_sha256: 4dd8829620c3a94ac771c61a9d2a7b2f4d9a0b21922e4fff18e135f5473c7ba8
+source_sha256: 616609bbec735843d12df867c8504c8e53a8c76576a23987b531419140f95f3d
 ---
 # Luật lõi
 
@@ -12,7 +12,7 @@ Mã luật chỉ xuất hiện trong tài liệu và thông báo lỗi của cô
 
 | Mã | Luật | Lý do | Cưỡng chế bằng |
 |---|---|---|---|
-| CORE-01 | Dùng giấy phép hai tầng. Thư viện liên kết vào code: MIT, Apache-2.0, BSD, ISC, PostgreSQL, MPL-2.0, Unlicense, Python-2.0, CC-BY-4.0. Dịch vụ và công cụ chạy độc lập, không sửa mã: mọi giấy phép được OSI công nhận, cộng thêm BlueOak-1.0.0 và CC0-1.0. Cấm ở cả hai tầng: thương mại, BSL, SSPL, RSAL, SSAL và mọi giấy phép chỉ cho dùng phi thương mại. Gói có tên trong danh sách cấm bị cấm ở mọi phiên bản. | Thư viện liên kết vào code kéo giấy phép của nó sang code của ta; dịch vụ chạy độc lập thì không. Các gói đã chuyển sang điều khoản thương mại (ví dụ thư viện mediator và messaging) vẫn còn bản cũ giấy phép dễ dãi, không được để chúng lọt lại. | Kiểm giấy phép và tên gói trong CI (backend và frontend), danh sách cho phép và cấm trong `.policy/`; phụ thuộc không phải gói thì kiểm bằng review. |
+| CORE-01 | Dùng giấy phép hai tầng. Thư viện liên kết vào code: MIT, Apache-2.0, BSD, ISC, PostgreSQL, MPL-2.0, Unlicense, Python-2.0, CC-BY-4.0. Dịch vụ và công cụ chạy độc lập, không sửa mã: mọi giấy phép được OSI công nhận, cộng thêm BlueOak-1.0.0, CC0-1.0 và CC-BY-4.0. Cấm ở cả hai tầng: thương mại, BSL, SSPL, RSAL, SSAL và mọi giấy phép chỉ cho dùng phi thương mại. Gói có tên trong danh sách cấm bị cấm ở mọi phiên bản. | Thư viện liên kết vào code kéo giấy phép của nó sang code của ta; dịch vụ chạy độc lập thì không. Các gói đã chuyển sang điều khoản thương mại (ví dụ thư viện mediator và messaging) vẫn còn bản cũ giấy phép dễ dãi, không được để chúng lọt lại. | Kiểm giấy phép và tên gói trong CI (backend và frontend), danh sách cho phép và cấm trong `.policy/`; phụ thuộc không phải gói thì kiểm bằng review. |
 | CORE-02 | Đặt tên nhánh theo GitFlow: `main`, `develop`, `feature/*`, `bugfix/*`, `chore/*`, `docs/*`, `release/x.y.z`, `hotfix/x.y.z`. Phần sau tiền tố viết kebab-case. PR vào `main` chỉ đi từ `release/*` hoặc `hotfix/*`. | Tên nhánh đoán được giúp công cụ suy ra số phiên bản và đích merge hợp lệ. | `check-branch-name.sh` ở hook pre-push và ở job policy dùng chung. |
 | CORE-03 | Viết commit và tiêu đề PR theo Conventional Commits, bằng tiếng Anh, không nhắc tới công cụ AI. | Sinh changelog và lịch sử dễ đọc đều dựa vào định dạng này; quyền tác giả thuộc về người chịu trách nhiệm cho thay đổi. | `check-commit-msg.sh` ở hook commit-msg và ở job policy dùng chung. |
 | CORE-04 | Không bao giờ push thẳng vào `main` hay `develop`. Nhánh làm việc vào `develop` bằng squash merge. `release/*` và `hotfix/*` vào `main` bằng merge commit. Merge ngược `main` về `develop` bằng merge commit, không squash. | Push thẳng bỏ qua CI; squash một lần merge ngược sẽ làm `main` lạc khỏi lịch sử của `develop`. | Ruleset của repo, hook pre-push, hook của agent (từ chối), kiểm merge commit trên sự kiện push. |

@@ -12,7 +12,7 @@ Group DEP. Builds on CORE-01 (two-tier licences) and CORE-09 (exact pins). The l
 
 ## Licence lists
 
-Library tier (linked into our code): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, PostgreSQL, MPL-2.0, Unlicense, Python-2.0, CC-BY-4.0. Standalone tier (services and tools that run on their own, unmodified): any OSI-approved licence, plus BlueOak-1.0.0 and CC0-1.0. Denied in both tiers: commercial, BUSL-1.1, SSPL-1.0, RSAL, SSAL and any licence that forbids commercial use. `licences-allowed.txt` carries a `[library]` and a `[standalone]` section; an `OR` expression passes only when one alternative is in the library tier.
+Library tier (linked into our code): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, PostgreSQL, MPL-2.0, Unlicense, Python-2.0, CC-BY-4.0. Standalone tier (services and tools that run on their own, unmodified): any OSI-approved licence, plus BlueOak-1.0.0, CC0-1.0 and CC-BY-4.0. Denied in both tiers: commercial, BUSL-1.1, SSPL-1.0, RSAL, SSAL and any licence that forbids commercial use. `licences-allowed.txt` carries a `[library]` and a `[standalone]` section; an `OR` expression passes only when one alternative is in the library tier.
 
 The name deny list has a NuGet section and an npm section. It holds MediatR, MassTransit, AutoMapper, FluentAssertions, SonarAnalyzer.CSharp and packages of the same family. The file has one name per line under a `[nuget]` or `[npm]` header; matching is case-insensitive; a name ending in `*` matches every package whose name starts with the text before the `*` (for example `@syncfusion/*` matches every package in that scope), and a name without `*` must match the whole package name.
 
