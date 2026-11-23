@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Phase 3: Split public and internal health checks"
-status: pending
+status: complete
 priority: P1
 effort: 0.75d
 dependencies: []

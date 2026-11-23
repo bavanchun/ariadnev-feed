@@ -1,7 +1,7 @@
 ---
 title: "Backend first slice and GitHub sign-in"
 description: "Stage 1A: one approved RSS item flows through the outbox, RabbitMQ and Ingestion into PostgreSQL and out of the HAL-FORMS API, with a trace in Grafana, GitHub sign-in through OpenIddict, Renovate enabled, and backend release v0.2.0."
-status: pending
+status: in-progress
 priority: P1
 effort: 15.5d
 branch: develop
@@ -63,18 +63,18 @@ The owner delegated full authority for this stage to the project lead. These dec
 
 | # | Phase | Repo | Group | Depends on | Branch | Status |
 |---|---|---|---|---|---|---|
-| 1 | [Harden outbox and inbox delivery](./phase-01-harden-outbox-and-inbox-delivery.md) | backend | A | none | `feature/harden-outbox-and-inbox-delivery` | Pending |
-| 2 | [Generalise the HAL-FORMS resource layer](./phase-02-hal-forms-resource-layer.md) | backend | A | none | `feature/hal-forms-resource-layer` | Pending |
-| 3 | [Split public and internal health checks](./phase-03-split-health-checks.md) | backend | A | none | `bugfix/cheap-public-health-endpoint` | Pending |
-| 4 | [Module databases and shared transactions](./phase-04-module-databases-and-shared-transactions.md) | backend | B | 1, 3 | `feature/module-databases-and-shared-transactions` | Pending |
-| 5 | [RSS ingestion into the outbox](./phase-05-rss-ingestion.md) | backend | C | 4 | `feature/rss-ingestion` | Pending |
-| 6 | [GitHub sign-in through OpenIddict](./phase-06-github-sign-in-through-openiddict.md) | backend | C | 4 | `feature/github-sign-in` | Pending |
-| 7 | [Feed read model](./phase-07-feed-read-model.md) | backend | D | 5 | `feature/feed-read-model` | Pending |
-| 8 | [Feed items and current-user API](./phase-08-feed-and-current-user-api.md) | backend | E | 2, 6, 7 | `feature/feed-and-current-user-api` | Pending |
-| 9 | [Renovate](./phase-09-renovate.md) | workspace, backend, infra | A | none (owner install only for its last check) | `chore/renovate` in each repo | Pending |
-| 10 | [Slice verification and documentation](./phase-10-slice-verification-and-docs.md) | workspace (+ evidence runs in backend) | F | 1–9, 11 | `docs/first-backend-slice` | Pending |
-| 11 | [Policy bundle re-sync](./phase-11-policy-bundle-resync.md) | backend, infra | C | 4, and the frontend plan's phase 2 merged in the workspace | `chore/policy-bundle-font-licence` in each repo | Pending |
-| 12 | [Release v0.2.0](./phase-12-release-v0-2-0.md) | backend | G | 10 | `release/0.2.0` | Pending |
+| 1 | [Harden outbox and inbox delivery](./phase-01-harden-outbox-and-inbox-delivery.md) | backend | A | none | `feature/harden-outbox-and-inbox-delivery` | Complete |
+| 2 | [Generalise the HAL-FORMS resource layer](./phase-02-hal-forms-resource-layer.md) | backend | A | none | `feature/hal-forms-resource-layer` | Complete |
+| 3 | [Split public and internal health checks](./phase-03-split-health-checks.md) | backend | A | none | `bugfix/cheap-public-health-endpoint` | Complete |
+| 4 | [Module databases and shared transactions](./phase-04-module-databases-and-shared-transactions.md) | backend | B | 1, 3 | `feature/module-databases-and-shared-transactions` | Complete |
+| 5 | [RSS ingestion into the outbox](./phase-05-rss-ingestion.md) | backend | C | 4 | `feature/rss-ingestion` | Complete |
+| 6 | [GitHub sign-in through OpenIddict](./phase-06-github-sign-in-through-openiddict.md) | backend | C | 4 | `feature/github-sign-in` | Complete |
+| 7 | [Feed read model](./phase-07-feed-read-model.md) | backend | D | 5 | `feature/feed-read-model` | Complete |
+| 8 | [Feed items and current-user API](./phase-08-feed-and-current-user-api.md) | backend | E | 2, 6, 7 | `feature/feed-and-current-user-api` | Complete |
+| 9 | [Renovate](./phase-09-renovate.md) | workspace, backend, infra | A | none (owner install only for its last check) | `chore/renovate` in each repo | Complete |
+| 10 | [Slice verification and documentation](./phase-10-slice-verification-and-docs.md) | workspace (+ evidence runs in backend) | F | 1–9, 11 | `docs/first-backend-slice` | Complete |
+| 11 | [Policy bundle re-sync](./phase-11-policy-bundle-resync.md) | backend, infra | C | 4, and the frontend plan's phase 2 merged in the workspace | `chore/policy-bundle-font-licence` in each repo | Complete |
+| 12 | [Release v0.2.0](./phase-12-release-v0-2-0.md) | backend | G | 10 | `release/0.2.0` | Complete |
 
 Every phase file states its `branch` and `pr_title` in its front matter and repeats them under "Roles and hand-off".
 
@@ -222,20 +222,20 @@ Every phase lists its skills. Shared: `ak-cook` to execute the phase file, `ak-w
 
 ## Acceptance criteria
 
-- [ ] Issues #8, #9, #10 and #12 closed by merged PRs, each with the test the issue asks for.
-- [ ] Integration test: a feed entry fetched from a real HTTP server is written to `ingestion` state and the outbox in one transaction, published with confirms, consumed exactly once under redelivery, and stored in `feed.items`; the consumer span shares the trace ID of the poll span.
-- [ ] `GET /v1/feed/items` and `GET /v1/feed/items/{id}` return HAL-FORMS and HAL with `_links.self`, cursor pagination, strong `ETag` and `304` on `If-None-Match`; errors are Problem Details.
-- [ ] Integration test: authorization code + PKCE through `/v1/connect/*` with a GitHub stand-in server issues tokens; `/v1/me` returns the linked user; refresh rotates; revocation works.
-- [ ] Architecture tests: layer direction, module internals, proto types, and each module `DbContext` maps only its own schema.
-- [ ] `api/openapi/v1.json` regenerated, `oasdiff breaking` against the previous `develop` contract reports no error, Spectral lint clean.
-- [ ] `aspire run` brings up the whole system; within one poll interval an item from the approved source is listed by the API; the trace (poll, outbox write, send, process, feed write) is visible in Grafana Tempo.
-- [ ] The development sign-in (GitHub stand-in) issues tokens to `ariadnev-feed-web` on the local stack and `/v1/me` answers; it cannot be enabled outside Development.
-- [ ] The owner signs in with GitHub through the local stack and obtains `/v1/me` through a token issued to `ariadnev-feed-web`.
-- [ ] k6 smoke passes on the root and feed item list.
-- [ ] Renovate's dry run proposes only `chore/renovate-*` kebab-case branches and passing commit messages; after the owner installs the app, its first PR targets `develop` and passes the `policy` job in each configured repo.
-- [ ] ADRs 0025–0027 approved by the project lead; affected docs updated in English and Vietnamese; `check-docs-parity.sh`, `check-docs.sh` and `check-conformance.sh` green (CORE-12).
-- [ ] Backend and infra carry the current policy bundle (`check-conformance.sh` reports no repo behind).
-- [ ] Backend `v0.2.0` is tagged on `main`, `main` is merged back into `develop` with a merge commit, and the release PR quotes the pre-granted agreement.
+- [x] Issues #8, #9, #10 and #12 closed by merged PRs, each with the test the issue asks for.
+- [x] Integration test: a feed entry fetched from a real HTTP server is written to `ingestion` state and the outbox in one transaction, published with confirms, consumed exactly once under redelivery, and stored in `feed.items`; the consumer span shares the trace ID of the poll span.
+- [x] `GET /v1/feed/items` and `GET /v1/feed/items/{id}` return HAL-FORMS and HAL with `_links.self`, cursor pagination, strong `ETag` and `304` on `If-None-Match`; errors are Problem Details.
+- [x] Integration test: authorization code + PKCE through `/v1/connect/*` with a GitHub stand-in server issues tokens; `/v1/me` returns the linked user; refresh rotates; revocation works.
+- [x] Architecture tests: layer direction, module internals, proto types, and each module `DbContext` maps only its own schema.
+- [x] `api/openapi/v1.json` regenerated, `oasdiff breaking` against the previous `develop` contract reports no error, Spectral lint clean.
+- [x] `aspire run` brings up the whole system; within one poll interval an item from the approved source is listed by the API; the trace (poll, outbox write, send, process, feed write) is visible in Grafana Tempo.
+- [x] The development sign-in (GitHub stand-in) issues tokens to `ariadnev-feed-web` on the local stack and `/v1/me` answers; it cannot be enabled outside Development.
+- [x] The owner signs in with GitHub through the local stack and obtains `/v1/me` through a token issued to `ariadnev-feed-web`.
+- [x] k6 smoke passes on the root and feed item list.
+- [x] Renovate's dry run proposes only `chore/renovate-*` kebab-case branches and passing commit messages; after the owner installs the app, its first PR targets `develop` and passes the `policy` job in each configured repo.
+- [ ] ADRs 0025–0027 approved by the project lead; affected docs updated in English and Vietnamese; `check-docs-parity.sh`, `check-docs.sh` and `check-conformance.sh` green (CORE-12). (ADRs 0025–0027 approved, EN/VI docs, check-docs-parity.sh, and check-docs.sh are done; check-conformance.sh API-09 remains open pending frontend api:sync per Gate 3 Q4)
+- [x] Backend and infra carry the current policy bundle (`check-conformance.sh` reports no repo behind).
+- [x] Backend `v0.2.0` is tagged on `main`, `main` is merged back into `develop` with a merge commit, and the release PR quotes the pre-granted agreement.
 
 ## Residual risks and open questions
 

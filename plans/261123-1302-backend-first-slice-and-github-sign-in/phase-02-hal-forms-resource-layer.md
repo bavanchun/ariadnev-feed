@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Phase 2: Generalise the HAL-FORMS resource layer"
-status: pending
+status: complete
 priority: P1
 effort: 1d
 dependencies: []

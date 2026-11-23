@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Phase 7: Feed read model"
-status: pending
+status: complete
 priority: P1
 effort: 1.25d
 dependencies: [5]

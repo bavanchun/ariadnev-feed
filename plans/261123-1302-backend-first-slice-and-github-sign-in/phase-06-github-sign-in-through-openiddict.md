@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Phase 6: GitHub sign-in through OpenIddict"
-status: pending
+status: complete
 priority: P1
 effort: 3d
 dependencies: [4]

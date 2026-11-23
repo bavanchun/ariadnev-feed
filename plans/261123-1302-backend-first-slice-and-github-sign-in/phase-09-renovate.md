@@ -1,7 +1,7 @@
 ---
 phase: 9
 title: "Phase 9: Renovate"
-status: pending
+status: complete
 priority: P2
 effort: 1.25d
 dependencies: []

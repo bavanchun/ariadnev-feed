@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Phase 5: RSS ingestion into the outbox"
-status: pending
+status: complete
 priority: P1
 effort: 2d
 dependencies: [4]
