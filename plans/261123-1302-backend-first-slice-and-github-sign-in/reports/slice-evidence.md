@@ -1,11 +1,9 @@
 # Stage 1A Exit Evidence Report
 
-- **Date (UTC):** `2026-11-23`
-- **Backend revision verified:** `ae9ce24cee8da3478b1d620a6454297f286f0c2a` (`bavanchun/ariadnev-feed-backend` `develop`)
-- **Workspace revision verified:** `998a153c188c1212abdde6175b054926df2bf8e0` (`bavanchun/ariadnev-feed` `develop`)
-- **Overall status:** Core backend slice, live RSS ingestion, outbox/RabbitMQ delivery, Grafana Tempo distributed trace, development stand-in OIDC sign-in, and k6 smoke load test all **passed** on post-hardening `develop` (`ae9ce24c`). Two items remain **pending**:
-  1. **Step 7b — Real GitHub OAuth sign-in:** **pending the owner (Owner Prerequisites 1 & 3)** (`GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` are not yet in `ak secrets`, and one real GitHub sign-in has not yet been completed).
-  2. **Step 9 — Renovate Dependency Dashboards & first PRs:** **pending (Mend queue)** (the owner installed the Renovate GitHub App for All repositories around `19:0x +07`; as of `2026-11-23T14:25:36Z` / `21:25 +07`, Mend's queue has not yet opened Dependency Dashboard issues across the four repositories; zero `renovate/configure` onboarding PRs exist).
+- **Date:** `2026-11-24` (+07; `2026-11-23T20:47Z`–`20:57Z` UTC)
+- **Backend revision verified:** `20acfc8cf9afdea10c803956dfacf16f4c3377db` (`bavanchun/ariadnev-feed-backend` `develop`; code unchanged since `ae9ce24c` except `ba9b3e74` test/transport hardening `#28` and `20acfc8c` `AGENTS.md` docs `#27`)
+- **Workspace revision verified:** `3b6c4502bd21a7c3b52d0731b286aea8a0273f07` (`bavanchun/ariadnev-feed` `develop`)
+- **Overall status:** **Exit evidence complete (`2026-11-24`); backend release `v0.2.0` in progress** — Core backend slice, live RSS ingestion, outbox/RabbitMQ delivery, Grafana Tempo distributed traces, development stand-in OIDC sign-in (and post-cleanup `SecretParameterAliases` env-var proof), real GitHub OAuth sign-in (`Step 7b`), Renovate Dependency Dashboards and triggered `policy`-verified PRs (`Step 9`), and k6 smoke load test all **passed**. Zero owner prerequisites or Stage 1A verification items remain incomplete.
 
 ## Merged Pull Requests Covered
 
@@ -23,8 +21,11 @@
 | `bavanchun/ariadnev-feed-backend` | [#24](https://github.com/bavanchun/ariadnev-feed-backend/pull/24) | `724076d6311edc090f31b0fc4a8eaab101109a4c` | Harden inbox retry/replay reset, single-span messaging telemetry, parked outbox index, HAL ETag, management listener |
 | `bavanchun/ariadnev-feed-backend` | [#25](https://github.com/bavanchun/ariadnev-feed-backend/pull/25) | `e8e7f42b942bb40537235f89ffe7f3bd11cdaf35` | Serve `GET /v1/feed/items`, `GET /v1/feed/items/{id}`, `GET /v1/me`, updated `GET /v1`, regenerated OpenAPI 3.1 |
 | `bavanchun/ariadnev-feed-backend` | [#26](https://github.com/bavanchun/ariadnev-feed-backend/pull/26) | `ae9ce24cee8da3478b1d620a6454297f286f0c2a` | Harden feed fetching (`UseProxy = false`, `FeedEntryLimits`, `192.88.99.0/24`, batch claim lease, transport backoff), identity startup/session/concurrency, POSIX AppHost secret aliases, and OpenAPI `304`/cache-header/`language` enum metadata |
+| `bavanchun/ariadnev-feed-backend` | [#27](https://github.com/bavanchun/ariadnev-feed-backend/pull/27) | `20acfc8cf9afdea10c803956dfacf16f4c3377db` | Record Stage 1A backend agent instructions (`AGENTS.md` + `docs/vi/_root/AGENTS.md`) |
+| `bavanchun/ariadnev-feed-backend` | [#28](https://github.com/bavanchun/ariadnev-feed-backend/pull/28) | `ba9b3e74e2e4236da6a925c8908441c8b99adb5b` | Classify statusless HTTP request errors and socket failures as transport failures |
 | `bavanchun/ariadnev-feed` | [#26](https://github.com/bavanchun/ariadnev-feed/pull/26) | `10e8eb7a1851018c5a233cc77c56d4e1ce152085` | Shared Renovate preset and ADR 0025 |
 | `bavanchun/ariadnev-feed` | [#27](https://github.com/bavanchun/ariadnev-feed/pull/27) | `998a153c188c1212abdde6175b054926df2bf8e0` | Allow `0BSD` licence and ADR 0028 |
+| `bavanchun/ariadnev-feed` | [#28](https://github.com/bavanchun/ariadnev-feed/pull/28) | `3b6c4502bd21a7c3b52d0731b286aea8a0273f07` | Record first backend slice evidence, ADRs 0026–0027, and security rule clarifications |
 | `bavanchun/ariadnev-feed-infra` | [#9](https://github.com/bavanchun/ariadnev-feed-infra/pull/9) | `228e32d038f5f58677713e52eb9f82b1afec6da3` | Configure Renovate (`terraform`, `github-actions`) |
 | `bavanchun/ariadnev-feed-infra` | [#10](https://github.com/bavanchun/ariadnev-feed-infra/pull/10) | `14d1b9892bce55c7600aeff3daf9ed129271cf88` | Re-sync shared policy bundle (`998a153c`) |
 
@@ -143,8 +144,22 @@ Executed against `http://localhost:18081` with locally generated PKCE (`S256`) v
 
 ### Step 7b — Real GitHub OAuth sign-in
 
-- **Status**: **pending the owner (Owner Prerequisites 1 & 3)** (GitHub OAuth App secrets and one real GitHub sign-in).
-- `ak secrets list --json` confirms `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` are not yet present in the vault.
+- **Status**: **PASS** (`2026-11-24 03:47 +07` / `2026-11-23T20:47:31Z`)
+- **Launch & credential verification**: All three values (`ARIADNEV_WEB_CLIENT_SECRET`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`) were verified byte-for-byte against the vault with `ak secrets compare --value=- --json` (`match` x3) and supplied to `AriadnevFeed.AppHost` (`src/AriadnevFeed.AppHost/AriadnevFeed.AppHost.csproj`), launched detached **without** `--github-stand-in` from backend `develop` (`20acfc8cf9afdea10c803956dfacf16f4c3377db`). Because an earlier dashboard parameter prompt at `2026-11-24 03:19 +07` had persisted entered parameters under `~/.aspire/secrets/apphost-*/`, that real sign-in run may have read saved parameters rather than the exported variables; the variable-only alias route is therefore proved separately below after cleanup.
+- **Live Aspire & health checks (`aspire resources --non-interactive`, `?t=` redacted)**: `api` (`http://localhost:18081`), `ingestion`, `postgres`, `platform`, `valkey`, `broker`, `otel-lgtm`, `web-client-secret`, `github-client-id`, and `github-client-secret` all `Running` / `Healthy`; `github-stand-in` absent; `GET http://localhost:18081/v1/health` returned `HTTP 200`; `GET http://localhost:29815/v1/health/ready` (management listener) returned `HTTP 200` (`{"status":"Healthy","checks":{"postgres":"Healthy","valkey":"Healthy","rabbitmq":"Healthy"}}`); `GET http://localhost:18081/v1/.well-known/openid-configuration` returned `HTTP 200` (`issuer: http://localhost:18081/v1/`).
+- **End-to-end OAuth 2.0 + PKCE (`S256`) flow (zero secrets, codes, or tokens recorded)**:
+  - Owner authorized the real GitHub OAuth App in Google Chrome; GitHub redirected back to `/v1/connect/github/callback` (`HTTP 302`, Tempo trace `48f6588e56e6ab6ae9e34fdb4fa89b48`, `1314ms`).
+  - `POST /v1/connect/token` (`grant_type=authorization_code`, RFC 6749 §2.3.1 percent-encoded `client_secret_basic`, PKCE `code_verifier`): `HTTP 200` (`SECRET_CHANGED_BY_ENCODING=yes`, Tempo trace `1536e673e53270ed1c81414f0774bf0b`, `110ms`).
+  - `GET /v1/me` (`Authorization: Bearer`, `Accept: application/prs.hal-forms+json`): `HTTP 200`, `Cache-Control: private, no-store`, `Vary: Authorization`, `ME_HAS_ETAG=no` (expected per `API-06`: `no-store` responses are not cacheable), `id: 01a20a29-9749-74dc-9eaa-4b82d003ff02`, `githubLogin: bavanchun` (public GitHub handle, Tempo trace `da58963395469ec4731da6fd1e4d398e`, `39ms`).
+  - `POST /v1/connect/revoke` (`token_type_hint=refresh_token`): `HTTP 200` (`REVOKE_HTTP_STATUS=200`, `PKCE_STATE_DELETED=yes`, Tempo trace `4ec1db79d87a5875d19e65ff3e59de2e`, `33ms`).
+- **Database verification (counts only)**: `identity.users` count = `1`, `identity.users WHERE "Id" = '01a20a29-9749-74dc-9eaa-4b82d003ff02'` count = `1`, `identity.user_logins WHERE "UserId" = '01a20a29-9749-74dc-9eaa-4b82d003ff02'` count = `1`.
+- **Variable-only alias proof (`--github-stand-in`, throwaway secret, post-cleanup `2026-11-24 03:58 +07`)**: Executed with a throwaway `ARIADNEV_WEB_CLIENT_SECRET` exported solely in process environment after clearing saved Aspire parameters and dashboard runs:
+  - `OIDC_DISCOVERY_HTTP=200`, `GITHUB_STAND_IN_RUNNING=yes`, `WEB_CLIENT_SECRET_RUNNING=yes` (no dashboard prompt blocked startup).
+  - `REVOKE_VALID_SECRET_HTTP=200` (`POST /v1/connect/revoke` with RFC 6749 §2.3.1 percent-encoded `Basic` header using the throwaway secret).
+  - `REVOKE_WRONG_SECRET_HTTP=401` (`REVOKE_WRONG_SECRET_ERROR=invalid_client` when passing a mismatched secret).
+  - `SAVED_WEB_CLIENT_SECRET_KEY_COUNT=0` (zero `Parameters:web-client-secret` keys written under `~/.aspire/secrets/`).
+  - Clean shutdown verified (`CLEANUP_PORT_18081=free`, `CLEANUP_PROCS=none`, `CLEANUP_CONTAINERS=none`, `NEW_RUN_FOLDER_DELETED=20261123T205726038Z`, `RUN_FOLDERS_LEFT=0`).
+- **Secrets at rest**: Aspire 17 wrote plain copies on disk under `~/.aspire/secrets/apphost-*/` (entered dashboard parameters) and `~/.aspire/dashboard/runs/*/dashboard.db` (resource environment values). All ten AriadnevFeed dashboard run folders, `~/.aspire/secrets/apphost-21e308d1e2883df3`, and the three unused `aspire` exec grants were removed on `2026-11-24 03:57 +07`; no value was read or printed, so credential rotation was not required. Production deployments use dedicated credentials created at Stage 9 and never entered on a development machine.
 
 ## 8. Load Test (`k6 run load/smoke.js`)
 
@@ -163,13 +178,16 @@ Executed with unmodified thresholds (`checks: rate==1`, `http_req_failed: rate==
 
 ## 10. Renovate Verification
 
-Re-checked all four repositories via `gh issue list` and `gh pr list` at `2026-11-23T14:25:36Z` (`21:25 +07`):
+Verified across all four repositories on `2026-11-23T20:36:46Z` (`2026-11-24T03:36:46+07:00`) after the owner installed the Renovate GitHub App and Mend created the Dependency Dashboards (per `a-be-1`, one `Awaiting Schedule` checkbox was ticked on `ariadnev-feed-backend#29` and `ariadnev-feed-frontend#40`; zero `Pending Status Checks` items were forced; zero `renovate/configure` onboarding PRs exist; Renovate PRs are left open/unmerged for the owner):
 
-- `bavanchun/ariadnev-feed`: `0` Dependency Dashboard issues, `0` `renovate/configure` onboarding PRs (`#26` `chore/renovate` merged).
-- `bavanchun/ariadnev-feed-backend`: `0` Dependency Dashboard issues, `0` `renovate/configure` onboarding PRs (`#16` `chore/renovate` merged).
-- `bavanchun/ariadnev-feed-frontend`: `0` Dependency Dashboard issues, `0` `renovate/configure` onboarding PRs.
-- `bavanchun/ariadnev-feed-infra`: `0` Dependency Dashboard issues, `0` `renovate/configure` onboarding PRs (`#9` `chore/renovate` merged).
-- **Status**: **pending (Mend queue)** (owner installed Renovate app for All repositories around `19:0x +07`; Mend queue has not yet opened Dependency Dashboards across the 4 repos).
+| Repository | Dependency Dashboard | Triggered PR / Result | Branch | Base | `policy` Job Result |
+|---|---|---|---|---|---|
+| `bavanchun/ariadnev-feed` | [#29](https://github.com/bavanchun/ariadnev-feed/issues/29) | `dashboard present, no update available` | - | - | - |
+| `bavanchun/ariadnev-feed-infra` | [#11](https://github.com/bavanchun/ariadnev-feed-infra/issues/11) | `dashboard present, no update available` | - | - | - |
+| `bavanchun/ariadnev-feed-backend` | [#29](https://github.com/bavanchun/ariadnev-feed-backend/issues/29) | [#30](https://github.com/bavanchun/ariadnev-feed-backend/pull/30) (`chore(deps): update dependency dotnet-sdk to v10.0.404`, left open) | `chore/renovate-dotnet-monorepo` | `develop` | **PASS** (`Backend CI / policy / policy`, `9s`; all 7 checks green) |
+| `bavanchun/ariadnev-feed-frontend` | [#40](https://github.com/bavanchun/ariadnev-feed-frontend/issues/40) | [#41](https://github.com/bavanchun/ariadnev-feed-frontend/pull/41) (`chore(deps): update dependency @inlang/plugin-message-format to v4.6.0`, left open) | `chore/renovate-inlang-plugin-message-format-4-x` | `develop` | **PASS** (`ci / policy / policy`, `9s`) |
+
+- **Status**: **PASS** (all four Dependency Dashboards verified, zero `renovate/configure` PRs, and both opened Renovate PRs target `develop` with passing `policy` checks).
 
 ## 11. Workspace Doctor and Conformance
 

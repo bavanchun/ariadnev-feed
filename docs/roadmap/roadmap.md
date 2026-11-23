@@ -20,7 +20,7 @@ Stage 0 creates the foundation. Each later stage gets its own implementation pla
 ## Current stage status
 
 - **Stage 0**: Complete (`2026-11-23`; all four repositories released `v0.1.0`).
-- **Stage 1A**: Open — pending owner's real GitHub OAuth sign-in (core backend slice and stand-in sign-in verified; see [slice-evidence.md](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md)).
+- **Stage 1A**: Exit evidence complete (`2026-11-24`); backend release `v0.2.0` in progress (see [slice-evidence.md](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md)).
 
 ## Test layers by stage
 
