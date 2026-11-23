@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/roadmap.md
-source_sha256: 8540b7496df23793146eb2ee0cfbf2461f3a701d61062b1f524aaa55a25b2bfe
+source_sha256: f6ffe4488220e871fcd9d94800cf9ee6fe7b48516253bcea7f64ee6e1441b046
 ---
 
 # Lộ trình triển khai
@@ -25,7 +25,7 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
 ## Trạng thái giai đoạn hiện tại
 
 - **Giai đoạn 0**: Hoàn tất (`2026-11-23`; cả bốn repo đã phát hành `v0.1.0`).
-- **Giai đoạn 1A**: Đang mở — chờ chủ dự án thực hiện đăng nhập GitHub OAuth thật (lát cắt backend cốt lõi và đăng nhập stand-in đã được xác minh; xem [slice-evidence.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md)).
+- **Giai đoạn 1A**: Bằng chứng đầu ra đã hoàn tất (`2026-11-24`); đang phát hành backend `v0.2.0` (xem [slice-evidence.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md)).
 
 ## Lớp kiểm thử theo giai đoạn
 
