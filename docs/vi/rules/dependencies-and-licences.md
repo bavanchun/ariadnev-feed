@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: 8648f10671b5a0be2c20631a2b93f68505d240ae2caf8ac8c1f402038cf47ce3
+source_sha256: d25c74bb9c78e2b0b64197bd3c95e8b0714ad4c26b0e4253a59bf669c2d0ee63
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -12,7 +12,7 @@ Nhóm DEP. Xây trên CORE-01 (giấy phép hai tầng) và CORE-09 (ghim phiên
 | DEP-02 | .NET: Central Package Management kèm lock file, và không có `VersionOverride` trong bất kỳ file project nào. | Mỗi gói một phiên bản, và restore không thể trôi. | `check-packages.sh` đỏ khi có `VersionOverride`; `dotnet restore --locked-mode` trong CI. |
 | DEP-03 | pnpm được ghim qua trường `packageManager` và cài đặt chạy với lock file đóng băng. | Cùng một lần cài ở mọi máy và trong CI. | `pnpm install --frozen-lockfile` ở job CI `verify`. |
 | DEP-04 | Giữ bảng bên dưới luôn mới cho các phụ thuộc không phải gói: ảnh container, công cụ dòng lệnh, provider và action, mỗi thứ kèm giấy phép. | Công cụ kiểm gói không thấy những thứ này, nên không gì khác sẽ phát hiện vấn đề giấy phép. | Review. Không có nguồn giấy phép máy đọc được cho ảnh, binary hay provider. |
-| DEP-05 | Cho tới khi có Renovate (giai đoạn 1A của lộ trình), cập nhật phụ thuộc bằng tay, mỗi lần một pull request, và áp CORE-09 cho mọi lần nâng. | Bot cập nhật là quyết định sau; cập nhật thủ công vẫn cần cùng các bước kiểm. | Review. |
+| DEP-05 | Renovate đề xuất cập nhật cho NuGet, npm, GitHub Actions và provider OpenTofu từ preset dùng chung, mỗi nhóm một pull request vào `develop`; mọi PR từ Renovate đều phải qua cùng các bước kiểm và CORE-09, và chỉ được merge khi có sự đồng ý của chủ dự án (GIT-05); cập nhật workflow cần sự đồng ý của chủ dự án (CORE-16); ảnh container và công cụ ghim bằng checksum được cập nhật thủ công. | Cập nhật tự động giữ gói và provider luôn mới mà không làm yếu việc ghim chính xác, kiểm giấy phép hay duyệt của chủ dự án; nếu ứng dụng được lưu trữ không làm mới được lock file NuGet, git agent sinh lại chúng trên nhánh Renovate trước khi merge. | Preset dùng chung `renovate/default.json` và `renovate.json` ở mỗi repo, các bước kiểm policy và giấy phép trong CI, và review (GIT-05, CORE-16). |
 
 ## Danh sách giấy phép
 
@@ -34,5 +34,6 @@ Phiên bản và checksum được tra ngày 2026-11-22 từ trang phát hành c
 | jq | 1.8.2 | MIT | JSON trong hook và các bước kiểm | cài sẵn trên runner và trên máy làm việc |
 | git-cliff | 2.14.2 | MIT OR Apache-2.0 | changelog | ghim tại nơi công cụ phát hành được thêm vào |
 | actions/checkout | v7.0.1 | MIT | checkout trong CI | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| Renovate (ứng dụng lưu trữ) | 44.257.9 (CLI kiểm cấu hình); GitHub App lưu trữ | AGPL-3.0-only | cập nhật phụ thuộc tự động (dịch vụ độc lập) | preset dùng chung `renovate/default.json`; trình kiểm cấu hình ghim ở `renovate@44.257.9` |
 
 Workflow `policy.yml` tự cài bốn binary CI từ URL và checksum đã ghim ở trên; nó không dùng script cài đặt.

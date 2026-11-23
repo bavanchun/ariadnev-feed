@@ -1,0 +1,259 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for AriadnevFeed repositories",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests",
+    ":dependencyDashboard"
+  ],
+  "baseBranchPatterns": [
+    "develop"
+  ],
+  "branchPrefix": "chore/",
+  "additionalBranchPrefix": "renovate-",
+  "branchNameStrict": true,
+  "rangeStrategy": "pin",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "automerge": false,
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "enabledManagers": [
+    "nuget",
+    "npm",
+    "github-actions",
+    "terraform"
+  ],
+  "lockFileMaintenance": {
+    "enabled": false
+  },
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "timezone": "Asia/Ho_Chi_Minh",
+  "packageRules": [
+    {
+      "description": "Use chore(deps) for dependency updates",
+      "matchPackageNames": [
+        "*"
+      ],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps"
+    },
+    {
+      "description": "Keep container image tag updates manual",
+      "matchDatasources": [
+        "docker"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Disable denied NuGet packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "MediatR",
+        "MediatR.*",
+        "MassTransit",
+        "MassTransit.*",
+        "AutoMapper",
+        "AutoMapper.*",
+        "FluentAssertions",
+        "FluentAssertions.*",
+        "SonarAnalyzer.CSharp",
+        "Duende.*",
+        "Syncfusion.*",
+        "Telerik.*",
+        "DevExpress.*"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Disable denied npm packages",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "ag-grid-enterprise",
+        "@ag-grid-enterprise/*",
+        "@mui/x-data-grid-pro",
+        "@mui/x-data-grid-premium",
+        "@mui/x-date-pickers-pro",
+        "@mui/x-date-pickers-premium",
+        "@mui/x-charts-pro",
+        "@mui/x-tree-view-pro",
+        "@syncfusion/*",
+        "@progress/kendo-*",
+        "devextreme",
+        "highcharts"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Keep .NET runtime-aligned NuGet packages below major 11",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "Microsoft.AspNetCore.*",
+        "Microsoft.EntityFrameworkCore",
+        "Microsoft.EntityFrameworkCore.*",
+        "Microsoft.Extensions.*",
+        "System.*",
+        "dotnet-ef",
+        "Npgsql",
+        "Npgsql.*"
+      ],
+      "allowedVersions": "<11.0.0"
+    },
+    {
+      "description": "Group Npgsql packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "Npgsql",
+        "Npgsql.*"
+      ],
+      "groupName": "Npgsql packages",
+      "groupSlug": "npgsql"
+    },
+    {
+      "description": "Keep the .NET SDK below major 11",
+      "matchDatasources": [
+        "dotnet-version"
+      ],
+      "allowedVersions": "<11.0.0"
+    },
+    {
+      "description": "Group Microsoft .NET 10 runtime and extensions packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "Microsoft.AspNetCore.*",
+        "Microsoft.EntityFrameworkCore",
+        "Microsoft.EntityFrameworkCore.*",
+        "Microsoft.Extensions.*",
+        "System.*"
+      ],
+      "groupName": "Microsoft .NET 10 packages",
+      "groupSlug": "microsoft-dotnet-10"
+    },
+    {
+      "description": "Group OpenTelemetry packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "OpenTelemetry",
+        "OpenTelemetry.*"
+      ],
+      "groupName": "OpenTelemetry packages",
+      "groupSlug": "opentelemetry"
+    },
+    {
+      "description": "Group Aspire packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "Aspire",
+        "Aspire.*"
+      ],
+      "groupName": "Aspire packages",
+      "groupSlug": "aspire"
+    },
+    {
+      "description": "Group gRPC packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "Grpc",
+        "Grpc.*"
+      ],
+      "groupName": "gRPC packages",
+      "groupSlug": "grpc"
+    },
+    {
+      "description": "Group Testcontainers packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "Testcontainers",
+        "Testcontainers.*"
+      ],
+      "groupName": "Testcontainers packages",
+      "groupSlug": "testcontainers"
+    },
+    {
+      "description": "Group xUnit packages",
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "xunit",
+        "xunit.*"
+      ],
+      "groupName": "xUnit packages",
+      "groupSlug": "xunit"
+    },
+    {
+      "description": "Use ci(actions) for GitHub Actions updates",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "semanticCommitType": "ci",
+      "semanticCommitScope": "actions"
+    },
+    {
+      "description": "Keep internal shared policy workflow pin synced with the policy bundle",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "bavanchun/ariadnev-feed",
+        "bavanchun/ariadnev-feed/**"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Require owner review on GitHub workflow changes",
+      "matchFileNames": [
+        ".github/workflows/**"
+      ],
+      "addLabels": [
+        "needs-owner"
+      ],
+      "prBodyNotes": [
+        "Workflow change: owner agreement required"
+      ]
+    },
+    {
+      "description": "Use the OpenTofu registry for providers and modules",
+      "matchDatasources": [
+        "terraform-provider",
+        "terraform-module"
+      ],
+      "registryUrls": [
+        "https://registry.opentofu.org"
+      ]
+    },
+    {
+      "description": "Keep OpenTofu required_version manual so Terraform releases are not proposed",
+      "matchManagers": [
+        "terraform"
+      ],
+      "matchDepTypes": [
+        "required_version"
+      ],
+      "enabled": false
+    }
+  ]
+}
