@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Phase 7: Conformance gate and milestone review"
-status: todo
+status: complete
 priority: P1
 effort: 1.5d
 dependencies: [2, 3, 4, 5, 6]
@@ -26,10 +26,10 @@ Ghép kết quả của sáu phase trước, chứng minh trên một bản clon
 
 ## Requirements
 
-- [ ] Mọi kiểm tra chạy trên bản clone mới vào thư mục tạm, không dùng thư mục đang làm việc.
-- [ ] Mỗi luật cứng có một phép thử phá luật: cố tình vi phạm và ghi lại rằng cơ chế đã chặn hoặc đã phát hiện.
-- [ ] Báo cáo cổng ghi đúng những gì quan sát được, kể cả mục không đạt và mục chưa kiểm được.
-- [ ] Không nới hay tắt một bước kiểm tra để cổng xanh (CORE-13).
+- [x] Mọi kiểm tra chạy trên bản clone mới vào thư mục tạm, không dùng thư mục đang làm việc.
+- [x] Mỗi luật cứng có một phép thử phá luật: cố tình vi phạm và ghi lại rằng cơ chế đã chặn hoặc đã phát hiện.
+- [x] Báo cáo cổng ghi đúng những gì quan sát được, kể cả mục không đạt và mục chưa kiểm được.
+- [x] Không nới hay tắt một bước kiểm tra để cổng xanh (CORE-13).
 
 ## Gate checks
 
@@ -89,21 +89,21 @@ Mỗi phép thử làm trên một nhánh tạm trong bản clone, ghi kết qu�
 
 ## Todo
 
-- [ ] Ghi SHA `develop` của bốn repo
-- [ ] Dựng từ đầu trên bản clone sạch
-- [ ] Đồng bộ hợp đồng API qua PR ở frontend
-- [ ] Chạy kiểm backend, tải, frontend, infra, CI
-- [ ] Bật check bắt buộc qua PR ở infra và áp sau khi chủ dự án đồng ý
-- [ ] Chạy cổng tuân thủ, mười hai mục đạt
-- [ ] Đối chiếu ADR với luật
-- [ ] Chạy mười bảy phép thử phá luật và ghi kết quả
-- [ ] Rà bảo mật và rà code trên bốn repo
-- [ ] Giao việc sửa cho phase sở hữu và kiểm lại
-- [ ] Viết báo cáo cổng
-- [ ] Trình chủ dự án duyệt mốc
-- [ ] Phát hành `v0.1.0` ở bốn repo sau khi được duyệt
-- [ ] Merge ngược `main` về `develop` bằng merge commit ở bốn repo
-- [ ] Đồng bộ trạng thái plan và ghi nhật ký
+- [x] Ghi SHA `develop` của bốn repo
+- [x] Dựng từ đầu trên bản clone sạch
+- [x] Đồng bộ hợp đồng API qua PR ở frontend
+- [x] Chạy kiểm backend, tải, frontend, infra, CI
+- [x] Bật check bắt buộc qua PR ở infra và áp sau khi chủ dự án đồng ý
+- [x] Chạy cổng tuân thủ, mười hai mục đạt
+- [x] Đối chiếu ADR với luật
+- [x] Chạy mười bảy phép thử phá luật và ghi kết quả
+- [x] Rà bảo mật và rà code trên bốn repo
+- [x] Giao việc sửa cho phase sở hữu và kiểm lại
+- [x] Viết báo cáo cổng
+- [x] Trình chủ dự án duyệt mốc
+- [x] Phát hành `v0.1.0` ở bốn repo sau khi được duyệt
+- [x] Merge ngược `main` về `develop` bằng merge commit ở bốn repo
+- [x] Đồng bộ trạng thái plan và ghi nhật ký
 
 ## Success Criteria
 
