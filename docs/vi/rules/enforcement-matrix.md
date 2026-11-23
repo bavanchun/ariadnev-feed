@@ -1,6 +1,6 @@
 ---
 source: docs/rules/enforcement-matrix.md
-source_sha256: 33b429cf87953a9aa4a78f872aa15fbde49db917755660d927e34172cab4b54d
+source_sha256: 46abcfdc98d6609523187ebabf6d81892c589f2542b41e5a4a48cfce93688fd2
 ---
 # Ma trận cưỡng chế
 
@@ -85,7 +85,7 @@ Tên cơ chế: `hook` là git hook của lefthook trong `.policy/lefthook-base.
 | DEP-02 | kiểm gói đỏ khi có `VersionOverride`; restore khoá | `backend/tools/check-packages.sh`, `backend/.github/workflows/ci.yml` | chặn trước | |
 | DEP-03 | cài đặt đóng băng trong CI | `frontend/.github/workflows/ci.yml` | chặn trước | |
 | DEP-04 | không có | | chỉ review | Không có nguồn giấy phép máy đọc được cho ảnh, binary hay provider. |
-| DEP-05 | không có | | chỉ review | Quy trình thủ công; Renovate thay thế nó ở giai đoạn 1A của lộ trình. |
+| DEP-05 | Preset dùng chung của Renovate và cấu hình từng repo; `policy job` và bước kiểm CI `licences`; review | `renovate/default.json`, `renovate.json` ở mỗi repo | phát hiện sau / chỉ review | Renovate tự động hoá đề xuất theo luật chung, còn duyệt merge của chủ dự án (GIT-05), duyệt workflow (CORE-16) và cập nhật thủ công ảnh/binary vẫn cưỡng chế bằng review. |
 | DOC-01 | `gate` kiểm các file bắt buộc | `scripts/check-conformance.sh` | chỉ review | Cổng chỉ kiểm file có tồn tại, không kiểm một tài liệu có nằm đúng thư mục theo chủ đề hay không. |
 | DOC-02 | `check-docs-parity.sh` trong `policy job` và job `docs` | `.policy/check-docs-parity.sh` | chặn trước | |
 | DOC-03 | không có | | chỉ review | Một thay đổi có mang tính kiến trúc hay không là phán đoán. |

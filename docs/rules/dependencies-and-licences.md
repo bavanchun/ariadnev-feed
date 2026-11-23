@@ -8,7 +8,7 @@ Group DEP. Builds on CORE-01 (two-tier licences) and CORE-09 (exact pins). The l
 | DEP-02 | .NET: Central Package Management with lock files, and no `VersionOverride` in any project file. | One version per package, and a restore that cannot drift. | `check-packages.sh` fails on `VersionOverride`; `dotnet restore --locked-mode` in CI. |
 | DEP-03 | pnpm is pinned through the `packageManager` field and installs run with a frozen lock file. | The same install on every machine and in CI. | `pnpm install --frozen-lockfile` in the `verify` CI job. |
 | DEP-04 | Keep the table below current for dependencies that are not packages: container images, command-line tools, providers and actions, each with its licence. | Package tools do not see these, so nothing else would notice a licence problem. | Review. No machine-readable licence source exists for images, binaries or providers. |
-| DEP-05 | Until Renovate arrives (roadmap phase 1A), update dependencies by hand, one pull request each, and apply CORE-09 to every bump. | An update bot is a later decision; manual updates need the same checks. | Review. |
+| DEP-05 | Renovate proposes updates for NuGet, npm, GitHub Actions and OpenTofu providers from the shared preset, one group per pull request into `develop`; every Renovate PR passes the same checks and CORE-09 and is merged only with the owner's agreement (GIT-05); workflow updates need the owner's agreement (CORE-16); container images and checksum-pinned tools are updated by hand. | Automated updates keep packages and providers current without weakening exact pins, licence checks or owner review; if the hosted app cannot refresh NuGet lock files, the git agent regenerates them on the Renovate branch before merge. | Shared preset `renovate/default.json` and per-repo `renovate.json`, CI policy and licence checks, and review (GIT-05, CORE-16). |
 
 ## Licence lists
 
@@ -30,5 +30,6 @@ Versions and checksums were looked up on 2026-11-22 from the official release pa
 | jq | 1.8.2 | MIT | JSON in hooks and checks | preinstalled on runners and on the workstation |
 | git-cliff | 2.14.2 | MIT OR Apache-2.0 | changelog | pinned where release tooling lands |
 | actions/checkout | v7.0.1 | MIT | CI checkout | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| Renovate (hosted app) | 44.257.9 (config validator CLI); hosted GitHub App | AGPL-3.0-only | automated dependency updates (standalone service) | shared preset `renovate/default.json`; validator pinned to `renovate@44.257.9` |
 
 The `policy.yml` workflow installs the four CI binaries itself from the pinned URL and checksum above; it does not use an install script.

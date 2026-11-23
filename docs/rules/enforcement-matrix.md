@@ -81,7 +81,7 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 | DEP-02 | package check fails on `VersionOverride`; locked restore | `backend/tools/check-packages.sh`, `backend/.github/workflows/ci.yml` | prevent | |
 | DEP-03 | frozen install in CI | `frontend/.github/workflows/ci.yml` | prevent | |
 | DEP-04 | none | | review | No machine-readable licence source exists for images, binaries or providers. |
-| DEP-05 | none | | review | A manual process; Renovate replaces it in roadmap phase 1A. |
+| DEP-05 | Renovate shared preset and per-repo config; `policy job` and `licences` CI checks; review | `renovate/default.json`, `renovate.json` in each repo | detect/review | Renovate automates proposals under the shared rules, while owner merge approval (GIT-05), workflow approval (CORE-16) and manual image/binary updates stay review-enforced. |
 | DOC-01 | `gate` checks required files | `scripts/check-conformance.sh` | review | The gate checks that files exist, not that a document sits in the right folder by topic. |
 | DOC-02 | `check-docs-parity.sh` in `policy job` and `docs` job | `.policy/check-docs-parity.sh` | prevent | |
 | DOC-03 | none | | review | Whether a change is architectural is a judgement. |
