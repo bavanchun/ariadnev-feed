@@ -17,3 +17,9 @@
 plans.db
 plans.db-*
 .run/
+
+# Private keys and local credential stores
+*.pem
+*.key
+*.p12
+*.pfx
