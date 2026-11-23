@@ -4,7 +4,7 @@ Date: 2026-11-23. Worker p07a01. First run 2026-11-22 18:35Z to 19:20Z, re-verif
 
 ## Verdict
 
-**After the repairs:** all ten gate checks still pass on fresh clones, and all 17 rule-breaking probes now behave as expected (16 blocked, 1 detected by design). Every gate-integrity finding from the code review is fixed and verified; the three backend findings are accepted follow-ups to fix before the first real event type; the Low findings and one CI suggestion are open. Nothing has been merged into `main`, no tag exists, no release work has started, and no probe left a branch, PR or commit behind.
+**After the repairs:** all ten gate checks still pass on fresh clones, and all 17 rule-breaking probes now behave as expected (16 blocked, 1 detected by design). Every gate-integrity finding from the code review is fixed and verified; the three backend findings are accepted follow-ups to fix before the first real event type; the Low findings and one CI suggestion are open as post-release issues. The owner approved the milestone (answer a-p07-a01-08) and agreed to the four merges (answer a-p07-a01-10); `v0.1.0` is released in all four repositories (see "Release"). No probe left a branch, PR or commit behind.
 
 **First run (before the repairs):** all ten gate checks passed and 16 of the 17 probes behaved as expected. One probe (badly named branch, empty commit) was only partly blocked, and the code review found two High and six Medium defects. The owner did not approve the milestone and ordered repairs (answer a-p07-a01-07, option B).
 
@@ -112,8 +112,8 @@ The probes not re-run (4, 6, 9, 10, 11, 12, 13, 17) do not depend on anything th
 ## Open items
 
 - Accepted follow-ups by the owner, fix before the first real event type exists (commented on the issues): backend#8 (inbox dead-letters on the first transient failure), backend#9 (one unpublishable outbox row blocks later events), backend#10 (public `/v1/health` opens a RabbitMQ connection per request).
-- Low findings from the review, not part of the repairs and not re-checked except L3: guard gaps (`git push origin HEAD` while on `develop`, shortened flags, edits to `lefthook.yml` or `.claude/settings.json`); develop merge-commit check runs after the merge and only on the tip; the pre-push branch-name check validates the local branch, not the pushed ref (re-observed: `git push --dry-run origin HEAD:Bad_Name` from a valid branch is accepted locally; CI still catches it at PR time); conformance accepts a hook with a wrong matcher; backend CI jobs have no `timeout-minutes`. No issues are filed for them.
-- CI suggestion, needs the owner's agreement (CORE-16): run the new policy test scripts in the workspace CI so a regression in the checks is caught by a pull request.
+- Low findings from the review, not part of the repairs and not re-checked except L3: guard gaps (`git push origin HEAD` while on `develop`, shortened flags, edits to `lefthook.yml` or `.claude/settings.json`); develop merge-commit check runs after the merge and only on the tip; the pre-push branch-name check validates the local branch, not the pushed ref (re-observed: `git push --dry-run origin HEAD:Bad_Name` from a valid branch is accepted locally; CI still catches it at PR time); conformance accepts a hook with a wrong matcher; backend CI jobs have no `timeout-minutes`. Filed as post-v0.1.0 follow-ups: workspace#16 (guard gaps), #17 (merge-commit check at pull request time), #18 (pre-push ref name), #19 (conformance hook matcher) and backend#12 (CI timeouts).
+- CI suggestion, needs the owner's agreement (CORE-16), filed as workspace#20: run the new policy test scripts in the workspace CI so a regression in the checks is caught by a pull request.
 
 ## Not verified
 
@@ -138,6 +138,17 @@ The probes not re-run (4, 6, 9, 10, 11, 12, 13, 17) do not depend on anything th
 - Tooling corrections: `dotnet restore` stalled over 8 minutes once on an IPv6 NuGet handshake; stopping it and running `DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet restore AriadnevFeed.slnx --locked-mode` in the backend clone fixed it (for restore only; the same variable breaks `aspire run`).
 - Non-blocking suggestions: reword the `packages-denied` header; add a CORE-08 grep over code; make `doctor.sh` print how to select the pinned node, pnpm and aspire (a hint such as `fnm exec`); pin `integration_id` for the required check; add `timeout-minutes` to backend CI.
 
-## Still to do after the milestone is approved
+## Release
 
-Release branches `release/0.1.0`, `CHANGELOG.md` with git-cliff, PRs into `main` with the owner's agreement text (CORE-05), `v0.1.0` tags, merge-back PRs by merge commit, and the plan status sync. None of it has started.
+The owner approved the milestone and, after the four pull requests were green, agreed to merge them (the agreement text is pasted in each pull request body, CORE-05). Each repository: `release/0.1.0` cut from `develop`, `CHANGELOG.md` generated with git-cliff 2.14.2, pull request into `main`, merge commit, annotated tag `v0.1.0` on the merge commit, then a merge-back pull request from `main` into `develop` merged with a merge commit.
+
+| Repo | Release PR | Merge commit on `main` (tag `v0.1.0`) | Merge-back PR | `develop` after |
+|---|---|---|---|---|
+| workspace | #21 | cf628f8 | #22 | 4ffc53b |
+| backend | #13 | d43aa17 | #14 | 947008a |
+| frontend | #21 (first attempt #18 closed) | b3fd01a | #22 | 0db2e13 |
+| infra | #7 | 8b1734e | #8 | f9e8d9e |
+
+`git merge-base --is-ancestor origin/main origin/develop` exits 0 in all four, only `develop` and `main` exist, and no pull request is open.
+
+One defect surfaced at release: the frontend git-cliff template swallowed newlines, so the generated changelog failed Biome in the release pull request. The coordinator authorised a one-file fix (frontend#19, PR #20, squash-merged), after which the release branch was cut again from the new `develop`. The other three repositories were not affected. The plan status is synced and the journal entry is `plans/journals/2026-11-23-foundation-conformance-gate-and-v010-release.md`.

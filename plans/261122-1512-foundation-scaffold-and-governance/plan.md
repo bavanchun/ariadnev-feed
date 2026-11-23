@@ -1,7 +1,7 @@
 ---
 title: "Foundation scaffold and governance"
 description: "Dựng bộ luật, khung bốn repo và cơ chế cưỡng chế để mọi worker phát triển AriadnevFeed về sau đều bám cùng một chuẩn."
-status: pending
+status: complete
 priority: P1
 effort: 12.5d
 branch: develop
@@ -40,7 +40,7 @@ Nguồn quyết định: [hợp đồng brainstorm](../reports/brainstorm-261122
 | 4 | [Khung frontend](./phase-04-frontend-scaffold.md) | frontend | 1 | Complete |
 | 5 | [Khung infra và quản trị GitHub](./phase-05-infra-scaffold-and-github-governance.md) | infra | 1 | Complete |
 | 6 | [Công cụ workspace](./phase-06-workspace-tooling.md) | workspace | 1 | Complete |
-| 7 | [Cổng tuân thủ và duyệt mốc](./phase-07-conformance-gate-and-milestone-review.md) | chỉ `plans/` | 2, 3, 4, 5, 6 | Pending |
+| 7 | [Cổng tuân thủ và duyệt mốc](./phase-07-conformance-gate-and-milestone-review.md) | chỉ `plans/` | 2, 3, 4, 5, 6 | Complete |
 
 Thứ tự chạy song song: đợt A gồm phase 1 và 2; đợt B gồm phase 3, 4, 5, 6 sau khi phase 1 đã merge vào `develop` của workspace; đợt C là phase 7. Phase 2 có thêm một lượt ngắn sau đợt B để ghi kết quả thử nghiệm vào ba ADR.
 
