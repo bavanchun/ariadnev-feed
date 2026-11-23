@@ -68,6 +68,24 @@ expect 'hook: merge subject with a rule code is rejected' 1 \
 expect 'hook: merge subject naming a phase is rejected' 1 \
   "$(status_of hook_check "Merge branch 'feature/phase-3' into develop")"
 
+pad94=$(printf '%94s' '' | tr ' ' 'a')
+s100="feat: ${pad94}"
+s101="${s100}a"
+pad40=$(printf '%40s' '' | tr ' ' 'a')
+pad48=$(printf '%48s' '' | tr ' ' 'a')
+s101_mid="feat: ${pad40} (#17) ${pad48}"
+
+expect 'title: 100-character subject is accepted' 0 "$(status_of title_check "$s100")"
+expect 'title: 101-character subject is rejected' 1 "$(status_of title_check "$s101")"
+expect 'title: 100-character subject with one trailing squash suffix is accepted' 0 \
+  "$(status_of title_check "${s100} (#17)")"
+expect 'title: 101-character subject with one trailing squash suffix is rejected' 1 \
+  "$(status_of title_check "${s101} (#17)")"
+expect 'title: 101-character subject with mid-subject squash suffix is rejected' 1 \
+  "$(status_of title_check "$s101_mid")"
+expect 'title: 100-character subject with two trailing squash suffixes is rejected' 1 \
+  "$(status_of title_check "${s100} (#17) (#18)")"
+
 lefthook_commit_run=$(yq '.commit-msg.commands.commit-message.run' "$policy/lefthook-base.yml")
 expect 'wiring: the commit-msg hook asks for git merge subjects to be accepted' 0 \
   "$(status_of grep -Fq -- '--allow-git-merge' <<<"$lefthook_commit_run")"

@@ -1,10 +1,10 @@
 ---
 source: docs/rules/git-workflow.md
-source_sha256: d54170dd48fd7f46174e65038f6508b6eaf4549ff1f27a0b2f49732c001b570b
+source_sha256: afc624869105ced7cff9bf030b740922a21c1f25ce048ac0f36c0346be9a4057
 ---
 # Luật quy trình Git
 
-Nhóm GIT. Xây trên CORE-02 (tên nhánh), CORE-03 (commit) và CORE-04 (merge).
+Nhóm GIT. Xây trên CORE-02 (tên nhánh), CORE-03 (commit) và CORE-04 (merge). Tiêu đề commit và pull request giới hạn ở 100 ký tự, được đo sau khi bỏ tối đa một hậu tố squash của GitHub ở cuối dòng (` (#<digits>)`) ([ADR 0030](../adr/0030-measure-the-commit-subject-limit-without-the-squash-suffix.md)).
 
 | Mã | Luật | Lý do | Cưỡng chế bằng |
 |---|---|---|---|
