@@ -1,6 +1,6 @@
 ---
 source: docs/rules/observability.md
-source_sha256: d5fb07ce8fc9367a1975f03c5e04ffac475746a4dbdf8e1b491833b0bdf73b67
+source_sha256: 130f2825fa5bcbd1b1132fe9d4fc4c2f244e4eb06b9768cedc5e97755c0eca67
 ---
 # Luật quan sát hệ thống
 
@@ -8,9 +8,18 @@ Nhóm OBS. Áp dụng cho repo `backend`.
 
 | Mã | Luật | Lý do | Cưỡng chế bằng |
 |---|---|---|---|
-| OBS-01 | Xuất trace, metric và log qua OTLP. | Một giao thức nuôi cả bộ Grafana và cho phép đổi backend về sau. | Project `ServiceDefaults`; chạy AppHost. |
-| OBS-02 | Ghi log qua `ILogger`. Không bao giờ ghi dữ liệu cá nhân hay secret vào dòng log. | Log đi tới những nơi kiểm soát truy cập yếu hơn database (SEC-02). | Review; luật analyzer cho logging khi được chọn. |
-| OBS-03 | Mọi dịch vụ đều mở một health check. | Bộ điều phối và AppHost cần một tín hiệu để chờ và để khởi động lại. | Test tích hợp khẳng định endpoint health. |
-| OBS-04 | Đặt tên span theo quy ước ngữ nghĩa của OpenTelemetry. | Dashboard và truy vấn dựa vào các tên chuẩn. | Review. |
+| OBS-01 | Xuất trace, metric và log qua OTLP. | Một giao thức nuôi cả bộ Grafana và cho phép đổi backend về sau. | Project `ServiceDefaults` (`AddSource("AriadnevFeed.*")`, `AddMeter("AriadnevFeed.*")`); chạy AppHost. |
+| OBS-02 | Ghi log qua `ILogger`. Không bao giờ ghi dữ liệu cá nhân hay secret vào dòng log. | Log đi tới những nơi kiểm soát truy cập yếu hơn database (SEC-02). | Review; `GitHubSignInFlowTests` khẳng định log đăng nhập không chứa secret hay dữ liệu hồ sơ; luật analyzer cho logging khi được chọn. |
+| OBS-03 | Mọi dịch vụ đều mở endpoint liveness công khai gọn nhẹ (`/v1/health`, `/v1/alive`) không gọi I/O phụ thuộc, và chỉ đặt kiểm tra readiness phụ thuộc (`/v1/health/ready`, có cache ngắn, chỉ trả chuỗi trạng thái) trên listener quản trị hoặc health nội bộ. | Bộ điều phối và AppHost cần tín hiệu sẵn sàng mà không để lưu lượng công khai chưa xác thực nhân rộng yêu cầu vào PostgreSQL, Valkey hay RabbitMQ hoặc lộ chi tiết lỗi nội bộ. | `ApiHealthTests` trong `AriadnevFeed.Api.IntegrationTests` và `HealthTests` trong `AriadnevFeed.Ingestion.IntegrationTests`. |
+| OBS-04 | Đặt tên span theo quy ước ngữ nghĩa của OpenTelemetry. | Dashboard và truy vấn dựa vào các tên chuẩn. | Review; `InboxDeliveryTests` và `FeedReadModelIntegrationTests` xác minh truyền trace W3C xuyên qua `poll feed source`, `send platform.events` và `process platform.events`. |
 
-OBS-02 và OBS-04 chỉ có review: một dòng log có chứa dữ liệu cá nhân hay không, hoặc một tên span có theo quy ước hay không, phụ thuộc vào ý nghĩa mà không analyzer nào trong stack hiện tại kiểm được.
+## Activity source và meter
+
+`AriadnevFeed.ServiceDefaults` đăng ký `AriadnevFeed.*` cho cả trace và metric cùng instrumentation ASP.NET Core, HTTP client, runtime và Npgsql (không nhận span trùng lặp của `RabbitMQ.Client.*`):
+
+- **`AriadnevFeed.Platform.Messaging`** (ActivitySource + Meter): các span `send platform.events` và `process platform.events`; các metric `ariadnevfeed.outbox.oldest_unpublished_age`, `ariadnevfeed.outbox.parked`, `ariadnevfeed.outbox.publish_failures`, `ariadnevfeed.inbox.retries` và `ariadnevfeed.inbox.dead_lettered`.
+- **`AriadnevFeed.Ingestion`** (ActivitySource + Meter): span `poll feed source`; các metric `ariadnevfeed.ingestion.fetches` (nhãn `outcome`: `updated`, `not_modified`, `failed`), `ariadnevfeed.ingestion.entries_discovered` và `ariadnevfeed.ingestion.entries_skipped`.
+- **`AriadnevFeed.Feed`** (Meter): các metric `ariadnevfeed.feed.items_created`, `ariadnevfeed.feed.items_revised` và `ariadnevfeed.feed.revisions_ignored`.
+- **`Identity`** dùng telemetry chuẩn của ASP.NET Core, HTTP client và Npgsql cùng các nhóm `ILogger` có cấu trúc dưới `AriadnevFeed.Api.Identity.*` (chưa có activity source hay meter riêng).
+
+OBS-02 và OBS-04 vẫn chủ yếu cưỡng chế bằng review: liệu một dòng log tuỳ ý có chứa dữ liệu cá nhân hay mọi tên span mới có theo quy ước ngữ nghĩa hay không phụ thuộc vào ý nghĩa mà không analyzer nào trong stack hiện tại kiểm được.

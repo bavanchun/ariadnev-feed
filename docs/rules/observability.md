@@ -4,9 +4,18 @@ Group OBS. Applies to the `backend` repo.
 
 | Code | Rule | Why | Enforced by |
 |---|---|---|---|
-| OBS-01 | Export traces, metrics and logs over OTLP. | One protocol feeds the whole Grafana stack and can change backends later. | `ServiceDefaults` project; AppHost run. |
-| OBS-02 | Log through `ILogger`. Never write personal data or secrets into a log line. | Logs travel to places with weaker access control than the database (SEC-02). | Review; analyzer rules for logging when chosen. |
-| OBS-03 | Every service exposes a health check. | Orchestrators and the AppHost need a signal to wait on and restart by. | Integration tests assert the health endpoint. |
-| OBS-04 | Name spans by the OpenTelemetry semantic conventions. | Dashboards and queries rely on the standard names. | Review. |
+| OBS-01 | Export traces, metrics and logs over OTLP. | One protocol feeds the whole Grafana stack and can change backends later. | `ServiceDefaults` project (`AddSource("AriadnevFeed.*")`, `AddMeter("AriadnevFeed.*")`); AppHost run. |
+| OBS-02 | Log through `ILogger`. Never write personal data or secrets into a log line. | Logs travel to places with weaker access control than the database (SEC-02). | Review; `GitHubSignInFlowTests` asserts sign-in logs contain no secrets or profile data; analyzer rules for logging when chosen. |
+| OBS-03 | Every service exposes a cheap public liveness endpoint (`/v1/health`, `/v1/alive`) with no dependency I/O, and puts dependency readiness checks (`/v1/health/ready`, cached briefly, returning status strings only) on an internal management or health listener only. | Orchestrators and the AppHost need a readiness signal without letting unauthenticated public traffic fan out into PostgreSQL, Valkey, or RabbitMQ or leak internal failure details. | `ApiHealthTests` in `AriadnevFeed.Api.IntegrationTests` and `HealthTests` in `AriadnevFeed.Ingestion.IntegrationTests`. |
+| OBS-04 | Name spans by the OpenTelemetry semantic conventions. | Dashboards and queries rely on the standard names. | Review; `InboxDeliveryTests` and `FeedReadModelIntegrationTests` verify W3C trace propagation across `poll feed source`, `send platform.events`, and `process platform.events`. |
 
-OBS-02 and OBS-04 are review-only: whether a log line holds personal data, or whether a span name follows a convention, depends on meaning that no analyzer in the current stack checks.
+## Activity sources and meters
+
+`AriadnevFeed.ServiceDefaults` subscribes to `AriadnevFeed.*` for both traces and metrics alongside ASP.NET Core, HTTP client, runtime, and Npgsql instrumentation (excluding duplicate `RabbitMQ.Client.*` spans):
+
+- **`AriadnevFeed.Platform.Messaging`** (ActivitySource + Meter): spans `send platform.events` and `process platform.events`; metrics `ariadnevfeed.outbox.oldest_unpublished_age`, `ariadnevfeed.outbox.parked`, `ariadnevfeed.outbox.publish_failures`, `ariadnevfeed.inbox.retries`, and `ariadnevfeed.inbox.dead_lettered`.
+- **`AriadnevFeed.Ingestion`** (ActivitySource + Meter): span `poll feed source`; metrics `ariadnevfeed.ingestion.fetches` (tagged by `outcome`: `updated`, `not_modified`, `failed`), `ariadnevfeed.ingestion.entries_discovered`, and `ariadnevfeed.ingestion.entries_skipped`.
+- **`AriadnevFeed.Feed`** (Meter): metrics `ariadnevfeed.feed.items_created`, `ariadnevfeed.feed.items_revised`, and `ariadnevfeed.feed.revisions_ignored`.
+- **`Identity`** uses standard ASP.NET Core, HTTP client, and Npgsql telemetry plus structured `ILogger` categories under `AriadnevFeed.Api.Identity.*` (no custom activity source or meter yet).
+
+OBS-02 and OBS-04 remain largely review-enforced: whether arbitrary log lines hold personal data, or whether every new span name follows semantic conventions, depends on meaning that no analyzer in the current stack checks.

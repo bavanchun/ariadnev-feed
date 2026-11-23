@@ -17,6 +17,11 @@ Stage 0 creates the foundation. Each later stage gets its own implementation pla
 | 9 | Production readiness | Before opening the product to the public. | A VPS and managed PostgreSQL are operational, approved IaC is applied, monitoring runs, representative load scenarios pass, and qualified legal review is complete. |
 | Optional | Reddit, Product Hunt and Lobsters | Written permission from each provider before starting that integration. | Each approved integration works within the provider's written terms. See [ADR 0019](../adr/0019-define-product-scope-and-sources.md). |
 
+## Current stage status
+
+- **Stage 0**: Complete (`2026-11-23`; all four repositories released `v0.1.0`).
+- **Stage 1A**: Open — pending owner's real GitHub OAuth sign-in (core backend slice and stand-in sign-in verified; see [slice-evidence.md](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md)).
+
 ## Test layers by stage
 
 | Starts in | Test layer | What it demonstrates |

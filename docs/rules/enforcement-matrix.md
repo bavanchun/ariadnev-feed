@@ -44,16 +44,16 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 | API-02 | contract and integration tests | `backend/tests/AriadnevFeed.Api.ContractTests` | prevent | |
 | API-03 | contract test on the root resource | `backend/tests/AriadnevFeed.Api.ContractTests` | review | Tests cover the root resource only; each new resource's links need a reader. |
 | API-04 | integration test | `backend/tests/AriadnevFeed.Api.IntegrationTests` | review | Tests cover chosen error paths, not every endpoint. |
-| API-05 | none | | review | Cursor against offset is a design property of each endpoint. |
-| API-06 | none | | review | Which resources are cacheable is a per-resource decision. |
+| API-05 | integration tests for cursor pagination | `backend/tests/AriadnevFeed.Api.IntegrationTests/Feed/FeedApiTests.cs`, `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Feed/FeedReadModelIntegrationTests.cs` | detect/review | Tests verify existing collection endpoints; cursor against offset remains a design check on each new endpoint. |
+| API-06 | integration tests for `ETag` and `If-None-Match` | `backend/tests/AriadnevFeed.Api.IntegrationTests/HypermediaTests.cs`, `backend/tests/AriadnevFeed.Api.IntegrationTests/Feed/FeedApiTests.cs` | detect/review | Tests verify cacheable endpoints; which future resources are cacheable remains a per-resource decision. |
 | API-07 | none | | review | Which routes are rate limited is a per-route decision. |
 | API-08 | `contract` CI job regenerates and diffs | `backend/.github/workflows/ci.yml`, `backend/api/openapi/v1.json` | prevent | |
 | API-09 | `contract` jobs in both repos; `gate` compares the two copies | `backend/.github/workflows/ci.yml`, `frontend/.github/workflows/ci.yml`, `frontend/scripts/api-sync.sh` | detect | |
-| DATA-01 | architecture test project | `backend/tests/AriadnevFeed.ArchitectureTests` | review | Schema ownership lives in migrations and queries, which a project-reference test does not read. |
+| DATA-01 | schema-ownership architecture tests; shared-transaction integration tests | `backend/tests/AriadnevFeed.ArchitectureTests/SchemaOwnershipTests.cs`, `backend/tests/AriadnevFeed.ArchitectureTests/FeedModuleTests.cs`, `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/SharedTransactionTests.cs` | prevent/review | Architecture tests enforce EF model schema ownership and module boundaries; raw SQL queries and manual migrations still need a reader. |
 | DATA-02 | key convention in the `DbContext` | `backend/src/AriadnevFeed.Infrastructure` | review | A new entity can opt out of the convention in code a tool does not model. |
-| DATA-03 | migration check in the `build` CI job | `backend/.github/workflows/ci.yml` | review | Whether a partitioned table was written as SQL is a judgement about the migration. |
+| DATA-03 | per-context migration check in the `build` CI job | `backend/tools/check-migrations.sh`, `backend/.github/workflows/ci.yml` | review | Whether a partitioned table was written as SQL is a judgement about the migration. |
 | DATA-04 | none | | review | A backup is an act on a database, not a file in the repo. |
-| DATA-05 | integration tests for outbox and inbox | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests` | prevent | |
+| DATA-05 | integration tests for outbox parking, inbox retry/dead-lettering, idempotency, and trace propagation | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/{MessagingTests,InboxDeliveryTests,OutboxDeliveryTests,SharedTransactionTests}.cs`, `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Feed/FeedReadModelIntegrationTests.cs` | prevent | |
 | DATA-06 | none | | review | No proto breaking-change linter is chosen yet; add one to CI when the first module proto lands. |
 | FE-01 | scaffold and build | `frontend/.github/workflows/ci.yml` | review | A build proves the app compiles, not that every page renders on the server. |
 | FE-02 | e2e test | `frontend/e2e` | review | An e2e test covers the paths it visits; a direct call in unvisited code needs a reader. |
@@ -69,14 +69,14 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 | TEST-04 | k6 thresholds | `backend/load/smoke.js` | review | It runs at the release gate, which is a human step. |
 | SEC-01 | gitleaks in `hook` and `policy job` | `.policy/gitleaks.toml` | prevent | |
 | SEC-02 | none yet | | review | The feature does not exist; its pull request adds the test. |
-| SEC-03 | none yet | | review | Same as SEC-02. |
-| SEC-04 | none yet | | review | Same as SEC-02. |
+| SEC-03 | integration tests for `AddressGuard`, size/timeout limits, and non-Development override guard | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Ingestion/{HttpFeedFetcherIntegrationTests,IngestionConfigurationTests,IngestionPipelineIntegrationTests}.cs` | prevent/review | Enforced on the feed fetcher; future outbound fetchers (such as custom AI endpoints) must wire the same guard and add tests. |
+| SEC-04 | integration tests for backend sign-in cookie attributes (`__Host-ariadnev-signin`); BFF cookie e2e pending frontend | `backend/tests/AriadnevFeed.Api.IntegrationTests/Identity/{GitHubSignInFlowTests,OAuthSecurityTests}.cs` | detect/review | Backend sign-in cookie is tested in CI; BFF session cookie enforcement lands in `frontend`. |
 | SEC-05 | none yet | | review | Same as SEC-02. |
 | SEC-06 | secret scan; infra review | `.policy/gitleaks.toml` | review | Token scope is a setting on the provider, outside the repo. |
 | OBS-01 | `ServiceDefaults` project | `backend/src/AriadnevFeed.ServiceDefaults` | review | Export is configured in code and checked by running the stack. |
-| OBS-02 | none | | review | Whether a log line holds personal data depends on meaning. |
-| OBS-03 | integration tests assert health endpoints | `backend/tests/*IntegrationTests` | prevent | |
-| OBS-04 | none | | review | Span naming is a convention with no analyzer in the current stack. |
+| OBS-02 | log privacy assertion on sign-in flow; review | `backend/tests/AriadnevFeed.Api.IntegrationTests/Identity/GitHubSignInFlowTests.cs` | review | Whether arbitrary log lines hold personal data depends on meaning. |
+| OBS-03 | integration tests assert public liveness (`/v1/health`) and internal management readiness (`/v1/health/ready`) | `backend/tests/AriadnevFeed.Api.IntegrationTests/ApiHealthTests.cs`, `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/HealthTests.cs` | prevent | |
+| OBS-04 | integration tests verify messaging and ingestion span trace linkage; review | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/InboxDeliveryTests.cs`, `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Feed/FeedReadModelIntegrationTests.cs` | review | Span naming is a convention with no analyzer in the current stack. |
 | DEP-01 | `licences` CI job | `backend/tools/check-packages.sh`, `backend/tools/check-licences.sh`, `frontend/scripts/check-packages.sh` | prevent | |
 | DEP-02 | package check fails on `VersionOverride`; locked restore | `backend/tools/check-packages.sh`, `backend/.github/workflows/ci.yml` | prevent | |
 | DEP-03 | frozen install in CI | `frontend/.github/workflows/ci.yml` | prevent | |
