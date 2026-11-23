@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Phase 1: Harden outbox and inbox delivery"
-status: pending
+status: complete
 priority: P1
 effort: 1.5d
 dependencies: []

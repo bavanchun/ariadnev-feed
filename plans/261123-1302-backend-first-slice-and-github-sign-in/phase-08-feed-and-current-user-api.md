@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Phase 8: Feed items and current-user API"
-status: pending
+status: complete
 priority: P1
 effort: 1.5d
 dependencies: [2, 6, 7]

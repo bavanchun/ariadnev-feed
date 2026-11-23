@@ -1,7 +1,7 @@
 ---
 phase: 11
 title: "Phase 11: Policy bundle re-sync"
-status: pending
+status: complete
 priority: P2
 effort: 0.25d
 dependencies: [4]

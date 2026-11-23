@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Phase 4: Module databases and shared transactions"
-status: pending
+status: complete
 priority: P1
 effort: 1.5d
 dependencies: [1, 3]
