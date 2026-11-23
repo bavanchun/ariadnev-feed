@@ -8,10 +8,12 @@ Group API. Applies to the `backend` repo (producer) and the `frontend` repo (con
 | API-02 | Respond with `application/prs.hal-forms+json` or `application/hal+json` and honour content negotiation between them. | Agents and generated clients discover actions from the media type. | Contract test; integration test. |
 | API-03 | Resources carry `_links`; related resources go in `_embedded`; available actions with their input fields go in `_templates`. Every resource has a `self` link. | Hypermedia level 3 lets a client follow links instead of hard-coding paths. | Contract test on the root resource; review for new resources. |
 | API-04 | Errors use Problem Details as defined in RFC 9457 (`application/problem+json`). | One error shape for every client. | Integration test; review. |
-| API-05 | Collections paginate with an opaque cursor, never with offsets. | Offsets drift and get slow on large tables. | Review of new collection endpoints. |
-| API-06 | Cacheable resources send an `ETag` and honour `If-None-Match`. | Cheap revalidation at the edge and in the browser. | Integration test; review. |
+| API-05 | Collections paginate with an opaque cursor, never with offsets. | Offsets drift and get slow on large tables. | Integration tests (`FeedApiTests`, `FeedReadModelIntegrationTests`); review of new collection endpoints. |
+| API-06 | Cacheable resources send an `ETag` and honour `If-None-Match`. | Cheap revalidation at the edge and in the browser. | Integration tests (`HypermediaTests`, `FeedApiTests`); review. |
 | API-07 | Rate-limited routes send the IETF rate-limit header fields, and `Retry-After` on a 429 response. | Clients can back off without guessing. | Integration test; review. |
 | API-08 | The OpenAPI 3.1 document is generated at build time and committed at `api/openapi/v1.json` in `backend`. Nobody writes it by hand. | The document is the contract; generating it keeps it equal to the code. | `contract` CI job in `backend` (regenerate and diff). |
 | API-09 | Change the contract in this order: backend first; `oasdiff breaking` checks the new document against the target branch; then `frontend` runs `api:sync` and regenerates its client. The frontend client is generated, never written by hand. | One direction of change stops the two repos from drifting. | `contract` CI jobs in both repos; `check-conformance.sh` compares the two copies. |
 
 The `.policy/contracts/openapi-seed-v1.json` file is the starting contract: it describes only `GET /v1`. `frontend` begins from it, and the first `api:sync` against a real backend replaces it.
+
+OpenID Connect protocol endpoints under `/v1/connect` and `/v1/.well-known` are described by the OpenID Connect discovery document (`/v1/.well-known/openid-configuration`), not by OpenAPI.
