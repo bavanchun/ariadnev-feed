@@ -1,6 +1,6 @@
 # Git workflow rules
 
-Group GIT. Builds on CORE-02 (branch names), CORE-03 (commits) and CORE-04 (merges).
+Group GIT. Builds on CORE-02 (branch names), CORE-03 (commits) and CORE-04 (merges). Commit and pull request subjects are limited to 100 characters, measured after removing at most one trailing GitHub squash suffix (` (#<digits>)`) ([ADR 0030](../adr/0030-measure-the-commit-subject-limit-without-the-squash-suffix.md)).
 
 | Code | Rule | Why | Enforced by |
 |---|---|---|---|

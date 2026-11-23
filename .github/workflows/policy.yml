@@ -15,7 +15,7 @@ permissions: {}
 env:
   # SHA-256 of the CHECKSUMS file that policy/sync.sh writes. Change it in the same pull request
   # as any change to policy/ or docs/rules/00-core.md.
-  POLICY_BUNDLE_SHA256: 0d88c1e230e15bd8f3e64bc01716f07a7f9d8f21393685344f14772d7bb1a458
+  POLICY_BUNDLE_SHA256: 45fe938ee16e67a0625f848cc62f894dd27429163442852184008270f214dc5f
 
 jobs:
   policy:
