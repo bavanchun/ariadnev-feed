@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 270faa254c085580480d1daa6dfd499d33357ec2898c1a7351ec3ce9669c4fcc
+source_sha256: d5c529f7949dbdb06c39638a0b24b17f08b2557fd53b752904d491b711a432ce
 ---
 
 # Tổng quan kiến trúc
@@ -9,12 +9,12 @@ source_sha256: 270faa254c085580480d1daa6dfd499d33357ec2898c1a7351ec3ce9669c4fcc
 
 ## Bối cảnh hệ thống
 
-Trình duyệt nhận trang render phía máy chủ từ Cloudflare Workers. Lệnh gọi API có xác thực đi qua BFF khi BFF được triển khai. Hai host .NET dùng chung PostgreSQL, gọi trực tiếp qua gRPC và chuyển sự kiện qua RabbitMQ. Aspire khởi động các dịch vụ local, gồm bộ Grafana nhận telemetry. Xem [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md) và [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md).
+Trình duyệt nhận trang render phía máy chủ từ Cloudflare Workers. Lệnh gọi API có xác thực đi qua BFF khi BFF được triển khai. Hai host .NET dùng chung PostgreSQL, gọi trực tiếp qua gRPC và chuyển sự kiện qua RabbitMQ. Aspire khởi động các dịch vụ local, gồm bộ Grafana (local, hoặc nội bộ trên máy production) nhận telemetry. Xem [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) và [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
 
 ```mermaid
 flowchart TD
     accTitle: Bối cảnh hệ thống AriadnevFeed
-    accDescr: Trình duyệt dùng Cloudflare Workers. API và Ingestion dùng các dịch vụ chung và gửi telemetry về bộ Grafana local.
+    accDescr: Trình duyệt dùng Cloudflare Workers. API và Ingestion dùng các dịch vụ chung và gửi telemetry về bộ Grafana (local, hoặc nội bộ trên máy production).
     Browser["Trình duyệt"] -->|"HTTPS"| Workers["Cloudflare Workers · SSR / BFF"]
     Workers -->|"HTTPS · HAL-FORMS"| Api["API .NET"]
     Api -->|"gRPC"| Ingestion["Ingestion .NET"]
@@ -24,8 +24,53 @@ flowchart TD
     Ingestion --> Pg
     Api --> Cache["Valkey"]
     Ingestion --> Cache
-    Api -->|"OTLP"| Grafana["Bộ Grafana local"]
+    Api -->|"OTLP"| Grafana["Bộ Grafana (local, hoặc nội bộ trên máy production)"]
     Ingestion -->|"OTLP"| Grafana
+```
+
+## Runtime production
+
+Ở production trên máy HP của chủ dự án ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)), toàn bộ lưu lượng API công khai (`feed-api.ariadnev.com`) đi qua Cloudflare Tunnel kết cuối tại `cloudflared` (`172.30.250.10`), rồi chuyển tới `api:8080` (`172.30.250.20`). Các dải mạng cố định trong `172.30.224.0/19` cho phép truy vấn DNS máy chủ (`172.17.0.1:53`) trong khi luật `ufw route deny` và `ariadnev-container-tailnet-drop.service` chặn kết nối từ container ra LAN (`192.168.0.0/16`), `10.0.0.0/8`, Tailscale (`100.64.0.0/10`) và link-local (`169.254.0.0/16`). Các volume đặt tên lưu trữ dữ liệu PostgreSQL, RabbitMQ và telemetry; các timer người dùng systemd chạy sao lưu hằng đêm, kiểm thử khôi phục hằng tuần và kiểm tra bảo mật máy chủ.
+
+```mermaid
+flowchart TD
+    accTitle: Runtime production trên HP sau Cloudflare Tunnel
+    accDescr: Lưu lượng HTTPS công khai đi qua biên Cloudflare vào cloudflared trong mạng edge tới .NET API, rồi giao tiếp với Ingestion, Postgres, RabbitMQ, Valkey và otel-lgtm qua các mạng internal và egress dưới các luật tường lửa máy chủ cùng các volume bền vững và timer sao lưu systemd.
+    Internet["Internet / Workers BFF"] -->|"HTTPS (feed-api.ariadnev.com)"| CfEdge["Biên Cloudflare (bỏ qua cache + chuyển hướng HTTPS)"]
+    subgraph Edge["Mạng: edge (172.30.250.0/24)"]
+        Cf["cloudflared (172.30.250.10)"] -->|"HTTP api:8080"| ProdApi["AriadnevFeed.Api (172.30.250.20)"]
+    end
+    CfEdge <-->|"Cloudflare Tunnel đi ra"| Cf
+    subgraph Data["Mạng: data (172.30.251.0/24, nội bộ, không egress)"]
+        ProdApi -->|"gRPC"| ProdIng["AriadnevFeed.Ingestion"]
+        ProdApi --> ProdPg["PostgreSQL 18 (pgvector)"]
+        ProdIng --> ProdPg
+        ProdApi <--> ProdRmq["RabbitMQ 4.3.7"]
+        ProdIng <--> ProdRmq
+        ProdApi --> ProdVal["Valkey 9.2.0"]
+        ProdIng --> ProdVal
+        ProdApi -->|"OTLP"| ProdOtel["otel-lgtm 0.41.1"]
+        ProdIng -->|"OTLP"| ProdOtel
+    end
+    subgraph Egress["Mạng: egress (172.30.252.0/24)"]
+        ProdIng --> EgressGw["Đường ra qua AddressGuard"]
+    end
+    PublicWeb["Internet công khai"]
+    EgressGw -->|"Nguồn RSS đã duyệt"| PublicWeb
+    subgraph Ops["Mạng: ops (172.30.253.0/24)"]
+        ProdOtel --> OpsLoop["Điểm nghe Grafana loopback"]
+    end
+    GrafanaOp["Grafana cho người vận hành trên máy"]
+    OpsLoop -->|"Chỉ loopback 127.0.0.1:13000"| GrafanaOp
+    subgraph Volumes["Volume đặt tên và timer người dùng systemd"]
+        ProdPg --- VolPg[("pg-data")]
+        ProdRmq --- VolRmq[("rabbitmq-data")]
+        ProdOtel --- VolOtel[("lgtm-data")]
+        Timers["Timer người dùng systemd: sao lưu hằng đêm, kiểm thử khôi phục và rà soát máy hằng tuần"] --> VolPg
+    end
+    Blocked["LAN / Tailnet / Link-local"]
+    Edge -->|"Ranh giới tường lửa (chặn 172.30.224.0/19 tới LAN/tailnet/link-local)"| Blocked
+    Egress -->|"Ranh giới tường lửa (chặn 172.30.224.0/19 tới LAN/tailnet/link-local)"| Blocked
 ```
 
 ## Hướng phụ thuộc giữa các project backend

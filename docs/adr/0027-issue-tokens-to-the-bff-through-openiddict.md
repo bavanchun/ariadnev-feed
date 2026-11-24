@@ -3,6 +3,7 @@
 ## Status
 
 Accepted on 2026-11-23 (approved by the project lead under the owner's delegated authority).
+Amended on 2026-11-24 ([ADR 0032](0032-host-the-backend-on-the-owners-machine.md)): the Data Protection key ring is encrypted with a certificate held in the vault, and certificate rotation (current and previous entries, decrypt-only previous Data Protection certificates, 60-day expiry alarm and rehearsed rollover) closes the "certificate rotation before production traffic" requirement of section 6; KMS-backed key protection remains open. Cloudflare fronts the API with a cache-bypass rule, and bearer `401` responses send `Cache-Control: no-store`.
 
 ## Context
 

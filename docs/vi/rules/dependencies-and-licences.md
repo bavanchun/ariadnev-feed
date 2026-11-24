@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: 7f706c04d8579ebcd5f450723b073da7a77f08da50cfb0eb572a4a22b8010f94
+source_sha256: ef214373696cddc7093dcc489b64e49df9a1e15414d12c60ca212e05e8783fce
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -37,3 +37,20 @@ Phiên bản và checksum được tra ngày 2026-11-22 từ trang phát hành c
 | Renovate (ứng dụng lưu trữ) | 44.257.9 (CLI kiểm cấu hình); GitHub App lưu trữ | AGPL-3.0-only | cập nhật phụ thuộc tự động (dịch vụ độc lập) | preset dùng chung `renovate/default.json`; trình kiểm cấu hình ghim ở `renovate@44.257.9` |
 
 Workflow `policy.yml` tự cài bốn binary CI từ URL và checksum đã ghim ở trên; nó không dùng script cài đặt.
+
+## Ảnh container và công cụ triển khai
+
+Tra cứu ngày 2026-11-24 từ Docker Hub tag API, manifest MCR (`Docker-Content-Digest`), dữ liệu phát hành .NET (`10.0.15` / SDK `10.0.404`) và trang phát hành GitHub chính thức.
+
+| Mục | Phiên bản | Giấy phép | Dùng cho | Ghim |
+|---|---|---|---|---|
+| `shellcheck` | `0.11.0` | `GPL-3.0-only` | lint script triển khai trong CI backend (độc lập) | `shellcheck-v0.11.0.linux.x86_64.tar.xz` sha256 `8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198` |
+| `mcr.microsoft.com/dotnet/sdk` | `10.0.404` | `MIT` | bước build và kiểm thử .NET (công cụ build và kiểm tra) | `sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d` |
+| `mcr.microsoft.com/dotnet/aspnet` | `10.0.15-noble-chiseled-extra` | `MIT` | runtime container API và Ingestion (độc lập) | `sha256:cae5b962bfb786606def03d250c6a645cc98839095c89e806e4bd8978a68115b` |
+| `pgvector/pgvector` | `0.8.7-pg18` | `PostgreSQL` | cơ sở dữ liệu PostgreSQL production và diễn tập (độc lập) | `sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782` |
+| `rabbitmq` | `4.3.7` | `MPL-2.0` | hàng đợi thông điệp (độc lập) | `sha256:6c988780c85e08b7f12395973b89bda8fb3fe2f656498a74b1479a37f9903e48` |
+| `valkey/valkey` | `9.2.0` | `BSD-3-Clause` | bộ nhớ đệm phân tán (độc lập) | `sha256:1c2b25b09f354c66fe994733acdf12fcfd4bdf6f3bd92b88a93a70378d884056` |
+| `grafana/otel-lgtm` | `0.41.1` | `Apache-2.0` (đóng gói `AGPL-3.0-only` Grafana, Loki, Tempo) | bộ công cụ giám sát nội bộ (độc lập, không sửa đổi) | `sha256:1b852b77d7bcadb7699bfe7c78a51d059dff85168de674728cf7abf4474645e5` |
+| `cloudflare/cloudflared` | `2026.11.2` | `Apache-2.0` | kết nối Cloudflare Tunnel đi ra (độc lập) | `sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6` |
+
+Ảnh container được ghim theo digest trong `backend/Dockerfile` và `backend/deploy/hp/compose.yaml`; cập nhật thủ công (DEP-05).

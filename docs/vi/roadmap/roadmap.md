@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/roadmap.md
-source_sha256: db24629aef97bd39ffc1c8e9790e45db499dec5e98389db2588b766f8907779a
+source_sha256: 1a1beef85148d282e948d3c8aea9c0fb05c9dbd0292015a22a2c7f80898c1b17
 ---
 
 # Lộ trình triển khai
@@ -19,13 +19,14 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
 | 6 | Tìm kiếm, cá nhân hoá và AI tuỳ chọn | Xong 4 và 5. | Tìm kiếm full-text và embedding hoạt động trên nội dung đã thu thập. Cá nhân hoá cần bản ghi đồng ý, có thể rút lại và xoá dữ liệu. Người dùng có thể nhập key AI cho tính năng tuỳ chọn. |
 | 7 | Giao diện cho agent | Xong 5. | API public giới hạn tần suất, client MCP từ xa kết nối được, và có `llms.txt`, bản Markdown cùng WebMCP. |
 | 8 | Bản tin hằng ngày và email | Xong 4. | Bản tin mỗi ngày có URL riêng theo ngày. Người đã đăng ký nhận được email và có thể huỷ đăng ký. |
-| 9 | Sẵn sàng production | Trước khi mở sản phẩm cho công chúng. | VPS và PostgreSQL managed chạy được, IaC đã duyệt được áp dụng, có giám sát, thử tải theo kịch bản đại diện đạt và đã rà soát với chuyên gia pháp lý. |
+| 9 | Sẵn sàng production | Trước khi mở sản phẩm cho công chúng. | Backend chạy production trên máy chủ sở hữu phía sau Cloudflare Tunnel ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)), có sao lưu và giám sát đã kiểm chứng, IaC đã duyệt được áp dụng, thử tải theo kịch bản đại diện đạt và đã rà soát với chuyên gia pháp lý. |
 | Tuỳ chọn | Reddit, Product Hunt và Lobsters | Có văn bản cho phép của từng bên trước khi bắt đầu tích hợp bên đó. | Mỗi tích hợp được duyệt hoạt động trong phạm vi điều khoản bằng văn bản. Xem [ADR 0019](../adr/0019-define-product-scope-and-sources.md). |
 
 ## Trạng thái giai đoạn hiện tại
 
 - **Giai đoạn 0**: Hoàn tất (`2026-11-23`; cả bốn repo đã phát hành `v0.1.0`).
 - **Giai đoạn 1A**: Backend đã phát hành `v0.2.0` trên `main` (`2026-11-24`); còn một mục nghiệm thu mở: đồng bộ hợp đồng phía frontend (API-09) — xem [slice-evidence.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md) và [release-0.2.0.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/release-0.2.0.md).
+- **Lưu trữ backend trên HP**: đang thực hiện (kế hoạch [`261124-1030-host-backend-on-hp-behind-cloudflare-tunnel`](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)).
 
 ## Lớp kiểm thử theo giai đoạn
 

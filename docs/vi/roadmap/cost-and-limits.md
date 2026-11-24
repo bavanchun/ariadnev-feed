@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/cost-and-limits.md
-source_sha256: f2d2403208df0bb9528b25b89e0e63db7137f52cd5df2e620c70f541623f8bbc
+source_sha256: 815da6e0f57c6b85627195e6c2a6b95796cd5573f060268f9283f834cf5a7aec
 ---
 
 # Chi phí và hạn mức tại thời điểm nghiên cứu
@@ -29,6 +29,7 @@ Nhóm đang nóng chụp mỗi giờ chi phối tốc độ tăng dung lượng.
 | Neon Launch | Đơn giá công bố là 0,106 USD/CU-giờ và 0,35 USD/GB-tháng. Nghiên cứu ước tính khoảng 21 USD/tháng với 0,25 CU chạy liên tục và 5 GB lưu trữ. |
 | Cấu hình VPS | Nghiên cứu ước tính RAM 4 GB là mức tối thiểu thực tế khi giới hạn bộ nhớ từng container, còn 8 GB thoải mái hơn. |
 | Chi phí VPS | Ví dụ giá công bố cho RAM 4 GB gồm DigitalOcean Basic 24 USD/tháng và Hetzner CPX22 ở Singapore 26,99 EUR/tháng. Chưa xác minh cấu hình DigitalOcean này có ở Singapore. Trang đặt máy Hetzner báo không có hàng khi tra cứu. |
+| Máy chủ production (hiện tại) | Chi phí VPS và PostgreSQL managed được hoãn lại trong thời gian máy HP của chủ dự án chạy backend ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)). |
 
 Dự trù khoảng 20–25 USD/tháng cho database khi dung lượng snapshot tăng. Chọn và tính giá VPS cùng database trong một khu vực khi lập kế hoạch production.
 

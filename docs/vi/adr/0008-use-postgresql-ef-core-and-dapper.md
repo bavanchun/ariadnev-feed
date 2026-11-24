@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0008-use-postgresql-ef-core-and-dapper.md
-source_sha256: 291fcd5d5e44e7dfb2479119289d04bf59f06096b7143a6ad08cf31e5d5080cb
+source_sha256: 5831a64d7253db9a35063652a4e86be14a5f663705ee9286f448e02e68b6342d
 ---
 
 # 0008 Dùng PostgreSQL managed, EF Core và Dapper
@@ -8,6 +8,7 @@ source_sha256: 291fcd5d5e44e7dfb2479119289d04bf59f06096b7143a6ad08cf31e5d5080cb
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-22.
+Đã sửa đổi ngày 2026-11-24: production chạy PostgreSQL 18 tự host trên máy của chủ dự án ([ADR 0032](0032-host-the-backend-on-the-owners-machine.md)); PostgreSQL managed vẫn là lựa chọn khi chuyển lên VPS.
 
 ## Bối cảnh
 

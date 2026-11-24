@@ -14,13 +14,14 @@ Stage 0 creates the foundation. Each later stage gets its own implementation pla
 | 6 | Search, personalisation and optional AI | Stages 4 and 5 complete. | Full-text and embedding search work on ingested content. Personalisation requires recorded consent and supports withdrawal and deletion. Users can supply an AI key for optional features. |
 | 7 | Agent interfaces | Stage 5 complete. | The public API enforces rate limits, a remote MCP client can connect, and `llms.txt`, Markdown representations and WebMCP are available. |
 | 8 | Daily digest and email | Stage 4 complete. | Each daily digest has its own dated URL. Subscribed readers receive the email and can unsubscribe. |
-| 9 | Production readiness | Before opening the product to the public. | A VPS and managed PostgreSQL are operational, approved IaC is applied, monitoring runs, representative load scenarios pass, and qualified legal review is complete. |
+| 9 | Production readiness | Before opening the product to the public. | The backend runs in production on the owner's machine behind a Cloudflare Tunnel ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)), with verified backups and monitoring, approved IaC is applied, representative load scenarios pass, and qualified legal review is complete. |
 | Optional | Reddit, Product Hunt and Lobsters | Written permission from each provider before starting that integration. | Each approved integration works within the provider's written terms. See [ADR 0019](../adr/0019-define-product-scope-and-sources.md). |
 
 ## Current stage status
 
 - **Stage 0**: Complete (`2026-11-23`; all four repositories released `v0.1.0`).
 - **Stage 1A**: Backend released `v0.2.0` on `main` (`2026-11-24`); one acceptance item open: the frontend contract sync (API-09) — see [slice-evidence.md](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md) and [release-0.2.0.md](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/release-0.2.0.md).
+- **Backend hosting on HP**: in progress (plan [`261124-1030-host-backend-on-hp-behind-cloudflare-tunnel`](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)).
 
 ## Test layers by stage
 

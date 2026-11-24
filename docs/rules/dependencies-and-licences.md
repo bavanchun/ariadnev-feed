@@ -33,3 +33,20 @@ Versions and checksums were looked up on 2026-11-22 from the official release pa
 | Renovate (hosted app) | 44.257.9 (config validator CLI); hosted GitHub App | AGPL-3.0-only | automated dependency updates (standalone service) | shared preset `renovate/default.json`; validator pinned to `renovate@44.257.9` |
 
 The `policy.yml` workflow installs the four CI binaries itself from the pinned URL and checksum above; it does not use an install script.
+
+## Container images and deploy tooling
+
+Looked up on 2026-11-24 from the Docker Hub tag API, MCR manifests (`Docker-Content-Digest`), .NET release metadata (`10.0.15` / SDK `10.0.404`), and upstream GitHub releases.
+
+| Item | Version | Licence | Used for | Pin |
+|---|---|---|---|---|
+| `shellcheck` | `0.11.0` | `GPL-3.0-only` | deploy script lint in backend CI (standalone) | `shellcheck-v0.11.0.linux.x86_64.tar.xz` sha256 `8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198` |
+| `mcr.microsoft.com/dotnet/sdk` | `10.0.404` | `MIT` | .NET build and test stage (build and check tool) | `sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d` |
+| `mcr.microsoft.com/dotnet/aspnet` | `10.0.15-noble-chiseled-extra` | `MIT` | API and Ingestion container runtime (standalone) | `sha256:cae5b962bfb786606def03d250c6a645cc98839095c89e806e4bd8978a68115b` |
+| `pgvector/pgvector` | `0.8.7-pg18` | `PostgreSQL` | production and rehearsal PostgreSQL database (standalone) | `sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782` |
+| `rabbitmq` | `4.3.7` | `MPL-2.0` | message broker (standalone) | `sha256:6c988780c85e08b7f12395973b89bda8fb3fe2f656498a74b1479a37f9903e48` |
+| `valkey/valkey` | `9.2.0` | `BSD-3-Clause` | distributed cache (standalone) | `sha256:1c2b25b09f354c66fe994733acdf12fcfd4bdf6f3bd92b88a93a70378d884056` |
+| `grafana/otel-lgtm` | `0.41.1` | `Apache-2.0` (bundles `AGPL-3.0-only` Grafana, Loki, Tempo) | internal observability stack (standalone, unmodified) | `sha256:1b852b77d7bcadb7699bfe7c78a51d059dff85168de674728cf7abf4474645e5` |
+| `cloudflare/cloudflared` | `2026.11.2` | `Apache-2.0` | outbound Cloudflare Tunnel connector (standalone) | `sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6` |
+
+Container images are pinned by digest in `backend/Dockerfile` and `backend/deploy/hp/compose.yaml`; updated by hand (DEP-05).

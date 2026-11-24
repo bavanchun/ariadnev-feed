@@ -3,6 +3,7 @@
 ## Status
 
 Accepted on 2026-11-22.
+Amended on 2026-11-24: production runs self-hosted PostgreSQL 18 on the owner's machine ([ADR 0032](0032-host-the-backend-on-the-owners-machine.md)); managed PostgreSQL remains the option for a VPS move.
 
 ## Context
 
