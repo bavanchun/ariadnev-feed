@@ -31,7 +31,7 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 | GIT-01 | `ruleset`; branch-name check | `infra/stacks/github`, `.policy/hooks/check-branch-name.sh` | prevent | |
 | GIT-02 | branch-name check | `.policy/hooks/check-branch-name.sh` | review | A tool can check the shape `release/x.y.z`, not that the number is the right next one. |
 | GIT-03 | git-cliff configuration | `cliff.toml` in each repo | review | Nobody can prove a changelog was not edited by hand without regenerating and diffing at release time. |
-| GIT-04 | `agent guard` ask on merge into `main`; `ruleset` requires `required` | `.policy/hooks/agent-guard.sh`, `infra/stacks/github` | prevent | |
+| GIT-04 | `agent guard` ask on merge into `main`; `ruleset` requires `required`; review of the pull request description (quoted owner agreement for the repository and version) | `.policy/hooks/agent-guard.sh`, `infra/stacks/github` | prevent | |
 | GIT-05 | none | | review | A dependency-update pull request has no mark a tool can read until the update bot arrives. |
 | GIT-06 | hash check in `policy job`; `gate` compares each repo with its pinned SHA | `.github/workflows/policy.yml`, `scripts/check-conformance.sh` | detect | |
 | BE-01 | architecture test project | `backend/tests/AriadnevFeed.ArchitectureTests` | prevent | |
