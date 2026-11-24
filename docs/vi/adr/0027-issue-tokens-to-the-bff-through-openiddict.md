@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0027-issue-tokens-to-the-bff-through-openiddict.md
-source_sha256: 5927ab462607231f7e4de59cfdb87116fa693bce47e8f3d9cb8f5c9821619516
+source_sha256: 14fab9c0cdeaca3ad69e0701ac6af19d4391000fc1ebf34ac18a52a060966c69
 ---
 
 # 0027 Cấp token cho BFF qua OpenIddict
@@ -8,6 +8,7 @@ source_sha256: 5927ab462607231f7e4de59cfdb87116fa693bce47e8f3d9cb8f5c9821619516
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-23 (trưởng dự án duyệt theo quyền uỷ thác của chủ dự án).
+Đã sửa đổi ngày 2026-11-24 ([ADR 0032](0032-host-the-backend-on-the-owners-machine.md)): vòng khoá Data Protection được mã hoá bằng chứng chỉ lưu trong vault, và cơ chế xoay chứng chỉ (bản hiện tại và bản trước đó, chứng chỉ Data Protection trước đó chỉ dùng giải mã, cảnh báo hết hạn trước 60 ngày và diễn tập xoay vòng) khép lại yêu cầu "xoay chứng chỉ trước lưu lượng production" của mục 6; bảo vệ khoá bằng KMS vẫn còn mở. Cloudflare đứng trước API với luật bỏ qua cache, và các phản hồi `401` bearer gửi `Cache-Control: no-store`.
 
 ## Bối cảnh
 

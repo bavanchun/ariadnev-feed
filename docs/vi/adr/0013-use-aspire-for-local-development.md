@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0013-use-aspire-for-local-development.md
-source_sha256: eebd61df7d0b95cde23aa2eaa8411a3849d2198fe02cbc0ec2fe45cc284f6082
+source_sha256: 58121c38aeaa0d223150319b59a8eb238999b74858d9ac1fa803ac5304a88600
 ---
 
 # 0013 Dùng Aspire để phát triển local
@@ -8,6 +8,7 @@ source_sha256: eebd61df7d0b95cde23aa2eaa8411a3849d2198fe02cbc0ec2fe45cc284f6082
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-22.
+Đã sửa đổi ngày 2026-11-24: runtime container production là Docker Compose trên máy của chủ dự án ([ADR 0032](0032-host-the-backend-on-the-owners-machine.md)).
 
 ## Bối cảnh
 

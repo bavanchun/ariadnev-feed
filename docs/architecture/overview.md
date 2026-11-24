@@ -4,12 +4,12 @@ This is the agreed architecture for the foundation and the stages that build on 
 
 ## System context
 
-The browser receives server-rendered pages from Cloudflare Workers. Authenticated API calls go through the BFF once it is introduced. The two .NET hosts share PostgreSQL and use gRPC for direct calls and RabbitMQ for events. Aspire starts the local services, including the Grafana stack that receives telemetry. See [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md) and [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md).
+The browser receives server-rendered pages from Cloudflare Workers. Authenticated API calls go through the BFF once it is introduced. The two .NET hosts share PostgreSQL and use gRPC for direct calls and RabbitMQ for events. Aspire starts the local services, including the Grafana stack (local, or internal on the production host) that receives telemetry. See [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) and [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
 
 ```mermaid
 flowchart TD
     accTitle: AriadnevFeed system context
-    accDescr: The browser uses Cloudflare Workers. The API and Ingestion use shared services and send telemetry to the local Grafana stack.
+    accDescr: The browser uses Cloudflare Workers. The API and Ingestion use shared services and send telemetry to the Grafana stack (local, or internal on the production host).
     Browser["Browser"] -->|"HTTPS"| Workers["Cloudflare Workers · SSR / BFF"]
     Workers -->|"HTTPS · HAL-FORMS"| Api[".NET API"]
     Api -->|"gRPC"| Ingestion[".NET Ingestion"]
@@ -19,8 +19,53 @@ flowchart TD
     Ingestion --> Pg
     Api --> Cache["Valkey"]
     Ingestion --> Cache
-    Api -->|"OTLP"| Grafana["Local Grafana stack"]
+    Api -->|"OTLP"| Grafana["Grafana stack (local, or internal on the production host)"]
     Ingestion -->|"OTLP"| Grafana
+```
+
+## Production runtime
+
+In production on the owner's HP machine ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)), all inbound public API traffic (`feed-api.ariadnev.com`) arrives through a Cloudflare Tunnel terminating on `cloudflared` (`172.30.250.10`), which forwards to `api:8080` (`172.30.250.20`). Fixed stack subnets inside `172.30.224.0/19` permit host DNS (`172.17.0.1:53`) while `ufw route deny` rules and `ariadnev-container-tailnet-drop.service` block container egress to the LAN (`192.168.0.0/16`), `10.0.0.0/8`, Tailscale (`100.64.0.0/10`), and link-local (`169.254.0.0/16`). Named volumes store PostgreSQL, RabbitMQ, and telemetry data; systemd user timers run nightly backups, weekly restore verification, and host security audits.
+
+```mermaid
+flowchart TD
+    accTitle: Production runtime on HP behind Cloudflare Tunnel
+    accDescr: Public HTTPS traffic crosses Cloudflare edge through cloudflared inside the edge subnet to the .NET API, connecting across isolated internal data and egress subnets under host egress firewall rules alongside persistent volumes and systemd backup timers.
+    Internet["Internet / Workers BFF"] -->|"HTTPS (feed-api.ariadnev.com)"| CfEdge["Cloudflare edge (cache bypass + HTTPS redirect)"]
+    subgraph Edge["Network: edge (172.30.250.0/24)"]
+        Cf["cloudflared (172.30.250.10)"] -->|"HTTP api:8080"| ProdApi["AriadnevFeed.Api (172.30.250.20)"]
+    end
+    CfEdge <-->|"Outbound Cloudflare Tunnel"| Cf
+    subgraph Data["Network: data (172.30.251.0/24, internal, no egress)"]
+        ProdApi -->|"gRPC"| ProdIng["AriadnevFeed.Ingestion"]
+        ProdApi --> ProdPg["PostgreSQL 18 (pgvector)"]
+        ProdIng --> ProdPg
+        ProdApi <--> ProdRmq["RabbitMQ 4.3.7"]
+        ProdIng <--> ProdRmq
+        ProdApi --> ProdVal["Valkey 9.2.0"]
+        ProdIng --> ProdVal
+        ProdApi -->|"OTLP"| ProdOtel["otel-lgtm 0.41.1"]
+        ProdIng -->|"OTLP"| ProdOtel
+    end
+    subgraph Egress["Network: egress (172.30.252.0/24)"]
+        ProdIng --> EgressGw["Egress via AddressGuard"]
+    end
+    PublicWeb["Public Internet"]
+    EgressGw -->|"Approved RSS feeds"| PublicWeb
+    subgraph Ops["Network: ops (172.30.253.0/24)"]
+        ProdOtel --> OpsLoop["Grafana loopback endpoint"]
+    end
+    GrafanaOp["Local operator Grafana"]
+    OpsLoop -->|"Loopback 127.0.0.1:13000 only"| GrafanaOp
+    subgraph Volumes["Named volumes and systemd user timers"]
+        ProdPg --- VolPg[("pg-data")]
+        ProdRmq --- VolRmq[("rabbitmq-data")]
+        ProdOtel --- VolOtel[("lgtm-data")]
+        Timers["systemd user timers: nightly backup, weekly restore-check, weekly host-audit"] --> VolPg
+    end
+    Blocked["LAN / Tailnet / Link-local"]
+    Edge -->|"Firewall boundary (172.30.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
+    Egress -->|"Firewall boundary (172.30.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
 ```
 
 ## Backend project dependencies
