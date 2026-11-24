@@ -19,7 +19,7 @@ env:
 
 jobs:
   policy:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ariadnev]
     timeout-minutes: 15
     permissions:
       contents: read

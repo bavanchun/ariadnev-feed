@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: ef214373696cddc7093dcc489b64e49df9a1e15414d12c60ca212e05e8783fce
+source_sha256: b1c575dccbf3de32e4f97b4e604f7a4da37b0834973491f026860198196bb28c
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -54,3 +54,15 @@ Tra cứu ngày 2026-11-24 từ Docker Hub tag API, manifest MCR (`Docker-Conten
 | `cloudflare/cloudflared` | `2026.11.2` | `Apache-2.0` | kết nối Cloudflare Tunnel đi ra (độc lập) | `sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6` |
 
 Ảnh container được ghim theo digest trong `backend/Dockerfile` và `backend/deploy/hp/compose.yaml`; cập nhật thủ công (DEP-05).
+
+## Ảnh CI runner và binary trên máy chủ
+
+Tra cứu ngày 2026-11-24 từ manifest Docker Hub, GitHub Releases (`actions/runner`, `docker/buildx`) và bản phát hành tar tĩnh chính thức của Docker (`download.docker.com`). Được kiểm checksum trước khi build ảnh runner hoặc cài đặt trên ASUS (CORE-09, DEP-04); cập nhật thủ công (DEP-05).
+
+| Mục | Phiên bản | Giấy phép | Dùng cho | Ghim |
+|---|---|---|---|---|
+| `ubuntu` | `24.04` | `Multiple OSI (Ubuntu standalone container base)` | Hệ điều hành nền cho container CI runner | `sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b` |
+| `actions/runner` | `v2.338.2` | `MIT` | Agent GitHub Actions runner tự host (độc lập) | `actions-runner-linux-x64-2.338.2.tar.gz` sha256 `baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40` |
+| `docker` (CLI tĩnh) | `29.9.2` | `Apache-2.0` | Docker CLI bên trong container runner (độc lập) | `docker-29.9.2.tgz` sha256 `9ac259999fd5e863f7694c728ef23d480616b1e5639328fa309befd4243d69eb` |
+| `docker-rootless-extras` | `29.9.2` | `Apache-2.0` | Bộ công cụ Docker daemon rootless cho `gh-runner` (độc lập) | `docker-rootless-extras-29.9.2.tgz` sha256 `f2663b230a7afc13dea88fc589685331d01f5f3fc458b92ab40e2388db452ed2` |
+| `docker/buildx` | `v0.39.1` | `Apache-2.0` | Plugin Docker Buildx CLI trong container runner (độc lập) | `buildx-v0.39.1.linux-amd64` sha256 `903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4` |
