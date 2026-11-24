@@ -1,6 +1,6 @@
 ---
 source: docs/rules/enforcement-matrix.md
-source_sha256: db782e5ecaf6d7806b64899397e69c7ab49452c132eab100824b393e8218fd4a
+source_sha256: 33521d73d15c15ddfe36b5f592c36d74f2bc85c80093f978011482aa75b84be1
 ---
 # Ma trận cưỡng chế
 
@@ -35,7 +35,7 @@ Tên cơ chế: `hook` là git hook của lefthook trong `.policy/lefthook-base.
 | GIT-01 | `ruleset`; kiểm tên nhánh | `infra/stacks/github`, `.policy/hooks/check-branch-name.sh` | chặn trước | |
 | GIT-02 | kiểm tên nhánh | `.policy/hooks/check-branch-name.sh` | chỉ review | Công cụ kiểm được dạng `release/x.y.z`, không kiểm được số đó có phải số kế tiếp đúng hay không. |
 | GIT-03 | cấu hình git-cliff | `cliff.toml` ở mỗi repo | chỉ review | Không ai chứng minh được changelog chưa bị sửa tay nếu không sinh lại và so khác biệt lúc phát hành. |
-| GIT-04 | `agent guard` hỏi với merge vào `main`; `ruleset` đòi `required` | `.policy/hooks/agent-guard.sh`, `infra/stacks/github` | chặn trước | |
+| GIT-04 | `agent guard` hỏi với merge vào `main`; `ruleset` đòi `required`; review phần mô tả pull request (lời đồng ý được trích của chủ dự án cho repo và phiên bản) | `.policy/hooks/agent-guard.sh`, `infra/stacks/github` | chặn trước | |
 | GIT-05 | không có | | chỉ review | Một pull request cập nhật phụ thuộc chưa có dấu hiệu nào công cụ đọc được cho tới khi có bot cập nhật. |
 | GIT-06 | kiểm mã băm trong `policy job`; `gate` so từng repo với SHA nó ghim | `.github/workflows/policy.yml`, `scripts/check-conformance.sh` | phát hiện sau | |
 | BE-01 | project test kiến trúc | `backend/tests/AriadnevFeed.ArchitectureTests` | chặn trước | |

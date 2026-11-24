@@ -1,17 +1,17 @@
 ---
 source: docs/rules/git-workflow.md
-source_sha256: afc624869105ced7cff9bf030b740922a21c1f25ce048ac0f36c0346be9a4057
+source_sha256: d88273d67e5d226fad769a919e9bc85305a2dd27109462997455daabbdac218b
 ---
 # Luật quy trình Git
 
-Nhóm GIT. Xây trên CORE-02 (tên nhánh), CORE-03 (commit) và CORE-04 (merge). Tiêu đề commit và pull request giới hạn ở 100 ký tự, được đo sau khi bỏ tối đa một hậu tố squash của GitHub ở cuối dòng (` (#<digits>)`) ([ADR 0030](../adr/0030-measure-the-commit-subject-limit-without-the-squash-suffix.md)).
+Nhóm GIT. Xây trên CORE-02 (tên nhánh), CORE-03 (commit) và CORE-04 (merge). Tiêu đề commit và pull request giới hạn ở 100 ký tự, được đo sau khi bỏ tối đa một hậu tố squash của GitHub ở cuối dòng (` (#<digits>)`) ([ADR 0030](../adr/0030-measure-the-commit-subject-limit-without-the-squash-suffix.md)). Việc merge vào `main` theo GIT-04 ([ADR 0031](../adr/0031-name-the-git-agent-as-the-only-main-merger.md)).
 
 | Mã | Luật | Lý do | Cưỡng chế bằng |
 |---|---|---|---|
 | GIT-01 | Tách nhánh làm việc (`feature/*`, `bugfix/*`, `chore/*`, `docs/*`) và `release/x.y.z` từ `develop`; tách `hotfix/x.y.z` từ `main`. Mỗi nhánh kết thúc bằng một pull request, không bao giờ bằng merge local vào nhánh dùng chung. | Một vòng đời chung cho mọi repo giữ lịch sử dễ đọc và ruleset đơn giản. | Ruleset trên `main` và `develop`; kiểm tên nhánh; review. |
 | GIT-02 | Lấy số phiên bản từ tên nhánh `release/x.y.z` hoặc `hotfix/x.y.z`. Gắn tag `vX.Y.Z` trên `main` sau khi merge bản phát hành. Không công cụ nào tự tính phiên bản. | Một cái tên do người viết là nguồn duy nhất; bộ tính phiên bản chỉ thêm một thứ có thể hỏng. | Kiểm tên nhánh; danh mục kiểm phát hành trong lộ trình. |
 | GIT-03 | Sinh changelog bằng git-cliff lúc phát hành từ Conventional Commits. Không sửa tay. | Changelog sinh tự động không thể mâu thuẫn với lịch sử. | `cliff.toml` ở mỗi repo; review PR phát hành. |
-| GIT-04 | Agent được tự merge pull request của mình từ nhánh làm việc vào `develop` khi CI xanh. Agent không bao giờ merge vào `main`. | Nhanh với việc thường ngày; chủ dự án giữ cổng phát hành (CORE-05). | Hook của agent (hỏi) với merge vào `main`; ruleset đòi check `required`. |
+| GIT-04 | Agent được tự merge pull request của mình từ nhánh làm việc vào `develop` khi CI xanh. Chỉ agent git được merge vào `main`, và chỉ với pull request `release/x.y.z` hoặc `hotfix/x.y.z` mà phần mô tả trích lời đồng ý của chủ dự án cho repo và phiên bản đó (CORE-05). Không agent nào khác được merge vào `main`. | Nhanh với việc thường ngày; chủ dự án giữ cổng phát hành qua lời đồng ý được trích dẫn, không qua cú bấm merge. | Hook của agent (hỏi) với `gh pr merge` vào `main`; ruleset đòi check `required`; review phần mô tả pull request. |
 | GIT-05 | Chỉ merge pull request cập nhật phụ thuộc khi chủ dự án đồng ý. | Một bản cập nhật đổi thứ được phát hành và giấy phép ta mang (CORE-01). | Review; hook của agent chỉ hỏi với merge vào `main` nên luật này chỉ có review. |
 | GIT-06 | Đổi policy dùng chung theo thứ tự: sửa `policy/` (hoặc `docs/rules/00-core.md`), chạy `policy/sync.sh .`, rồi cập nhật `POLICY_BUNDLE_SHA256` trong `.github/workflows/policy.yml`, tất cả trong một pull request của workspace. Sau khi merge, mỗi repo con mở một pull request chạy lại `sync.sh` từ SHA đã merge và nâng SHA ghim trong job `policy`. | Hằng số mã băm và gói phải đi cùng nhau, nếu không mọi pull request đều đỏ. | Job policy dùng chung (kiểm mã băm); cổng tuân thủ so từng repo với SHA nó ghim. |
 

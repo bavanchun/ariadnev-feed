@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0003-use-gitflow-and-github-pro.md
-source_sha256: 318a6311284ebb0bfeed05a977db3f44b3cc4ff65f2c24839ed52978a0062e89
+source_sha256: ec08e5abf55de48d1fed03703240362ff76cee9e927d381b4412eba7f92a82b8
 ---
 
 # 0003 Dùng GitFlow và GitHub Pro với tài khoản chung
@@ -8,6 +8,8 @@ source_sha256: 318a6311284ebb0bfeed05a977db3f44b3cc4ff65f2c24839ed52978a0062e89
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-22.
+
+Được [ADR 0031](0031-name-the-git-agent-as-the-only-main-merger.md) sửa đổi ngày 2026-11-24: chỉ agent git được merge vào `main`, kèm lời đồng ý của chủ dự án cho repo và phiên bản đó.
 
 ## Bối cảnh
 
