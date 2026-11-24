@@ -1,6 +1,6 @@
 ---
 source: docs/rules/git-workflow.md
-source_sha256: d88273d67e5d226fad769a919e9bc85305a2dd27109462997455daabbdac218b
+source_sha256: 566b94b106f51c636ed50dccd4f881ced85bf23d4ba09d2dc842ac1a7ac5c5c7
 ---
 # Luật quy trình Git
 
@@ -38,7 +38,7 @@ Mỗi repo có `.github/workflows/ci.yml` thoả `check-ci-contract.sh <file wor
 required:
   if: always()
   needs: [policy, build]
-  runs-on: ubuntu-latest
+  runs-on: [self-hosted, ariadnev]
   permissions: {}
   steps:
     - name: Every job succeeded

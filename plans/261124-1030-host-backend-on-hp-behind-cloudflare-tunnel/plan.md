@@ -1,7 +1,7 @@
 ---
 title: "Host the backend on HP behind a Cloudflare Tunnel"
 description: "Run backend releases on the owner's HP machine as standard containers under Docker Compose and systemd user units, reachable from the Internet only through a Cloudflare Tunnel, with production secrets from the ak vault, a production GitHub OAuth App, verified Postgres backups, host hardening, a tag-only release flow and a real reboot test."
-status: pending
+status: in-progress
 priority: P1
 effort: 11d
 branch: develop
@@ -85,13 +85,13 @@ host firewall: containers from 172.30.224.0/19 cannot open connections to 192.16
 | # | Phase | Repo | Depends on | Branch | PR title | Status |
 |---|---|---|---|---|---|---|
 | 1 | [Runtime spike on HP](./phase-01-runtime-spike-on-hp.md) | none (report) | none | none | none | Done |
-| 2 | [Hosting decision records](./phase-02-hosting-decision-records.md) | workspace | 1; Q1, Q11 answered | `docs/host-backend-on-hp` | `docs(adr): host the backend on the owner's machine behind a Cloudflare Tunnel` | In progress |
-| 3 | [Host hardening and threat model](./phase-03-host-hardening-and-threat-model.md) | none (report), owner sudo | 1; Q12 answered | none | none | Done (O-10 deferred to home LAN; O-16 pending relay) |
-| 4 | [Proxy and hosting configuration](./phase-04-proxy-and-hosting-configuration.md) | backend | 1 | `feature/trusted-proxy-and-container-hosting` | `feat(hosting): trust the tunnel proxy and run the hosts in containers` | In progress (PR queued) |
-| 5 | [Secrets and certificates](./phase-05-secrets-and-certificates.md) | backend | 4; Q16 answered | `feature/file-secrets-and-certificate-rollover` | `feat(identity): load secrets from files and roll certificates over` | Pending |
-| 6 | [Rate limits and challenge headers](./phase-06-rate-limits-and-challenge-headers.md) | backend | 5; Q14 answered | `feature/api-rate-limits` | `feat(api): rate-limit public and sign-in routes` | Pending |
+| 2 | [Hosting decision records](./phase-02-hosting-decision-records.md) | workspace | 1; Q1, Q11 answered | `docs/host-backend-on-hp` | `docs(adr): host the backend on the owner's machine behind a Cloudflare Tunnel` | Done (ws#34) |
+| 3 | [Host hardening and threat model](./phase-03-host-hardening-and-threat-model.md) | none (report), owner sudo | 1; Q12 answered | none | none | Done (O-10 deferred to home LAN; O-16 done) |
+| 4 | [Proxy and hosting configuration](./phase-04-proxy-and-hosting-configuration.md) | backend | 1 | `feature/trusted-proxy-and-container-hosting` | `feat(hosting): trust the tunnel proxy and run the hosts in containers` | Done (be#36) |
+| 5 | [Secrets and certificates](./phase-05-secrets-and-certificates.md) | backend | 4; Q16 answered | `feature/file-secrets-and-certificate-rollover` | `feat(identity): load secrets from files and roll certificates over` | Done (be#37) |
+| 6 | [Rate limits and challenge headers](./phase-06-rate-limits-and-challenge-headers.md) | backend | 5; Q14 answered | `feature/api-rate-limits` | `feat(api): rate-limit public and sign-in routes` | In progress (PR #38 open, awaiting self-hosted runners) |
 | 6a | Frontend `api:sync` for the additive `429` responses | frontend (Vchun-Lead, Mac) | 6 merged | owned by the frontend plan | owned by the frontend plan | Pending |
-| 7 | [Container images](./phase-07-container-images.md) | backend | 6; O-15 | `feature/container-images` | `build(docker): add pinned container images for the api and ingestion hosts` | Pending |
+| 7 | [Container images](./phase-07-container-images.md) | backend | 6; O-15 | `feature/container-images` | `build(docker): add pinned container images for the api and ingestion hosts` | In progress (local verification passed; paused for self-hosted runner rollout) |
 | 8 | [Compose stack rehearsal](./phase-08-compose-stack-rehearsal.md) | backend | 3, 7; Q13 answered | `feature/compose-production-stack` | `feat(deploy): add the production compose stack for the HP host` | Pending |
 | 9 | [Backups and restore](./phase-09-backups-and-restore.md) | backend | 8 | `feature/postgres-backups` | `feat(deploy): back up postgres nightly and verify restores weekly` | Pending |
 | 10 | [Release scripts and units](./phase-10-release-scripts-and-units.md) | backend | 9; O-15 | `feature/release-scripts-and-units` | `feat(deploy): deploy tagged releases and supervise the stack with systemd` | Pending |
@@ -129,6 +129,8 @@ CORE-08: no plan IDs, phase numbers or rule codes in code, file names, test name
 ## Owner-only steps
 
 The lead escalates each one as `RUN-HP/escalations/e-<n>.md` with exactly the text below. Values are never pasted into chat or files. Listed in the order they occur.
+
+Completed and verified on 2026-11-24: `O-1`, `O-15`, `O-8a`, `O-8b`, `O-8c`, `O-9`, `O-11`, `O-16`, `O-4a`, `O-6a`, `O-6b`, `O-7a`, and `O-12` (pre-granted owner agreement `"đồng ý release backend 0.3.0 vào main nha"` for `ariadnev-feed-backend` `0.3.0` only; old unused tunnel `ssh-hp` ignored; `O-10` deferred until owner is on home LAN; `O-4b`, `O-5`, `O-7b`, `O-7c`, `O-13`, `O-14` still pending).
 
 | Id | Phase | Step | Exact command or click path |
 |---|---|---|---|
