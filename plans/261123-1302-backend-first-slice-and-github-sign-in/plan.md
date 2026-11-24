@@ -1,7 +1,7 @@
 ---
 title: "Backend first slice and GitHub sign-in"
 description: "Stage 1A: one approved RSS item flows through the outbox, RabbitMQ and Ingestion into PostgreSQL and out of the HAL-FORMS API, with a trace in Grafana, GitHub sign-in through OpenIddict, Renovate enabled, and backend release v0.2.0."
-status: in-progress
+status: complete
 priority: P1
 effort: 15.5d
 branch: develop
