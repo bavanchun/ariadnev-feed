@@ -1,6 +1,6 @@
 ---
 source: docs/rules/git-workflow.md
-source_sha256: 566b94b106f51c636ed50dccd4f881ced85bf23d4ba09d2dc842ac1a7ac5c5c7
+source_sha256: 808bf78100865eea0e03b9e8ba1fac5b87eb2094c4aa2872b0d6e8ad1981c1c1
 ---
 # Luật quy trình Git
 
@@ -29,10 +29,10 @@ hotfix/x.y.z                       --merge commit-->  main  --merge commit (merg
 
 Mỗi repo có `.github/workflows/ci.yml` thoả `check-ci-contract.sh <file workflow> <loại repo>`. Job policy dùng chung chạy nó dưới dạng `check-ci-contract.sh .github/workflows/ci.yml --repo <owner/name>` và đọc loại repo từ `.policy/repos.txt` theo tên repo đang gọi, nên bên gọi không tự chọn được loại yếu hơn. Các điều kiện:
 
-- Sự kiện kích hoạt: `pull_request` và `push`, cả hai có `branches` chứa `develop` và `main`, và không có bộ lọc `paths` hay `paths-ignore` trên cả hai sự kiện. Danh sách `types` trên `pull_request`, nếu có, gồm `opened`, `synchronize` và `reopened`.
+- Sự kiện kích hoạt: `pull_request` và `push`, cả hai có `branches` chứa `develop` và `main`, và không có bộ lọc `paths` hay `paths-ignore` trên cả hai sự kiện. Danh sách `types` trên `pull_request`, nếu có, gồm `opened`, `synchronize` và `reopened` (và `ready_for_review` khi bật cổng bỏ qua PR nháp). Workflow có thể khai báo `concurrency` ở cấp cao nhất theo từng ref với `cancel-in-progress: true`.
 - Job: mọi job mà `.policy/ci-required-jobs.txt` liệt kê cho loại repo (`dotnet`, `node`, `opentofu`, `workspace`) đều tồn tại.
 - Job `policy` dùng `bavanchun/ariadnev-feed/.github/workflows/policy.yml@<SHA 40 ký tự>`. Ở repo workspace thì dùng `./.github/workflows/policy.yml`, vì workflow và gói nằm cùng repo. Job gọi cấp quyền `contents: read`. Workflow dùng chung vẫn nhận input `repo-kind` từ các bên gọi cũ và bỏ qua nó.
-- Job `required` có `if: always()`, danh sách `needs` chứa mọi job khác trong file, và đúng một bước chỉ có các khoá `name`, `env` và `run`. Bước đó chạy `echo "$VAR" | jq -e 'all(. == "success")'` (hoặc cùng lệnh với `printf '%s\n' "$VAR"`), với `VAR` đặt là `${{ toJSON(needs.*.result) }}` và là mục duy nhất trong `env`, nên đỏ trừ khi mọi kết quả đều là `success`:
+- Job `required` có `if: always()` (hoặc `if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)` khi bật cổng bỏ qua PR nháp), danh sách `needs` chứa mọi job khác trong file, và đúng một bước chỉ có các khoá `name`, `env` và `run`. Bước đó chạy `echo "$VAR" | jq -e 'all(. == "success")'` (hoặc cùng lệnh với `printf '%s\n' "$VAR"`), với `VAR` đặt là `${{ toJSON(needs.*.result) }}` và là mục duy nhất trong `env`, nên đỏ trừ khi mọi kết quả đều là `success`:
 
 ```yaml
 required:
@@ -47,7 +47,7 @@ required:
       run: echo "$RESULTS" | jq -e 'all(. == "success")'
 ```
 
-- Không job nào ngoài `required` có `if:` ở cấp job.
+- Không job nào ngoài `required` có `if:` ở cấp job, ngoại trừ cổng chuẩn bỏ qua PR nháp `if: github.event_name != 'pull_request' || github.event.pull_request.draft == false`.
 - `continue-on-error` không xuất hiện ở đâu trong workflow, và cả workflow lẫn job `required` đều không đặt `defaults.run.shell`.
 
 Ruleset đòi check `required`. Vì chính pull request định nghĩa workflow của nó, GitHub không chặn được một pull request xoá hẳn job `policy`; việc đó do kiểm hợp đồng, hook của agent và cổng tuân thủ phát hiện (rủi ro còn lại đã chấp nhận, ghi trong hồ sơ quyết định).

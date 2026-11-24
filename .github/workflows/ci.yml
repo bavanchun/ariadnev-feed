@@ -2,14 +2,20 @@ name: workspace
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, main]
   push:
     branches: [develop, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions: {}
 
 jobs:
   policy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     uses: ./.github/workflows/policy.yml
     permissions:
       contents: read
@@ -17,6 +23,7 @@ jobs:
       repo-kind: workspace
 
   docs:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: [self-hosted, ariadnev]
     timeout-minutes: 5
     permissions:
@@ -32,6 +39,7 @@ jobs:
         run: bash scripts/check-docs.sh
 
   scripts:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: [self-hosted, ariadnev]
     timeout-minutes: 5
     permissions:
@@ -65,7 +73,7 @@ jobs:
           diff -qr "$bundle_target/.policy" .policy
 
   required:
-    if: always()
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [policy, docs, scripts]
     runs-on: [self-hosted, ariadnev]
     permissions: {}

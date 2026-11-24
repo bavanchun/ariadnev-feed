@@ -142,6 +142,15 @@ expect 'contract: pull_request types without reopened is rejected' 1 \
   "$(status_of contract_check '.on.pull_request.types = ["opened", "synchronize"]')"
 expect 'contract: pull_request types with the three required are accepted' 0 \
   "$(status_of contract_check '.on.pull_request.types = ["opened", "synchronize", "reopened", "ready_for_review"]')"
+draft_gate="github.event_name != 'pull_request' || github.event.pull_request.draft == false"
+expect 'contract: draft-PR gate on another job is accepted' 0 \
+  "$(V="$draft_gate" status_of contract_check '.jobs.docs.if = strenv(V)')"
+expect 'contract: arbitrary job-level if on another job is rejected' 1 \
+  "$(status_of contract_check '.jobs.docs.if = "false"')"
+expect 'contract: draft-gated always() on required is accepted' 0 \
+  "$(V="always() && (${draft_gate})" status_of contract_check '.jobs.required.if = strenv(V)')"
+expect 'contract: arbitrary if on required without always() is rejected' 1 \
+  "$(status_of contract_check '.jobs.required.if = "github.event.pull_request.draft == false"')"
 
 kind_check() {
   cp "$workspace_ci" "$tmp/ci.yml"
