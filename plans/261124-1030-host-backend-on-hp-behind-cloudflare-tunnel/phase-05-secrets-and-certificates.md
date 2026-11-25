@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Phase 5: Secrets and certificates"
-status: pending
+status: completed
 priority: P1
 effort: 1d
 dependencies: [4]

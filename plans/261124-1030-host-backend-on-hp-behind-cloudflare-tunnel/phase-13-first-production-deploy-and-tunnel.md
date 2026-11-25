@@ -1,7 +1,7 @@
 ---
 phase: 13
 title: "Phase 13: First production deploy and tunnel"
-status: pending
+status: in-progress
 priority: P1
 effort: 1d
 dependencies: [3, 12]

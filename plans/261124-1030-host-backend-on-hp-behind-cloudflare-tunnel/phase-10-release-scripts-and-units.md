@@ -1,7 +1,7 @@
 ---
 phase: 10
 title: "Phase 10: Release scripts and units"
-status: pending
+status: completed
 priority: P1
 effort: 1d
 dependencies: [9]

@@ -1,7 +1,7 @@
 ---
 phase: 11
 title: "Phase 11: Sign-in check and host audit"
-status: pending
+status: completed
 priority: P1
 effort: 0.5d
 dependencies: [10]

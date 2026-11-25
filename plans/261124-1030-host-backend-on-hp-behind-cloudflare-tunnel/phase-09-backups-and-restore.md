@@ -1,7 +1,7 @@
 ---
 phase: 9
 title: "Phase 9: Backups and restore"
-status: pending
+status: completed
 priority: P1
 effort: 0.75d
 dependencies: [8]

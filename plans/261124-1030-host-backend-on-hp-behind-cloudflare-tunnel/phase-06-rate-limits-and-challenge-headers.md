@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Phase 6: Rate limits and challenge headers"
-status: pending
+status: completed
 priority: P1
 effort: 1d
 dependencies: [5]
