@@ -1,7 +1,7 @@
 ---
 title: "Backend first slice and GitHub sign-in"
 description: "Stage 1A: one approved RSS item flows through the outbox, RabbitMQ and Ingestion into PostgreSQL and out of the HAL-FORMS API, with a trace in Grafana, GitHub sign-in through OpenIddict, Renovate enabled, and backend release v0.2.0."
-status: in-progress
+status: complete
 priority: P1
 effort: 15.5d
 branch: develop
@@ -233,7 +233,7 @@ Every phase lists its skills. Shared: `ak-cook` to execute the phase file, `ak-w
 - [x] The owner signs in with GitHub through the local stack and obtains `/v1/me` through a token issued to `ariadnev-feed-web`.
 - [x] k6 smoke passes on the root and feed item list.
 - [x] Renovate's dry run proposes only `chore/renovate-*` kebab-case branches and passing commit messages; after the owner installs the app, its first PR targets `develop` and passes the `policy` job in each configured repo.
-- [ ] ADRs 0025–0027 approved by the project lead; affected docs updated in English and Vietnamese; `check-docs-parity.sh`, `check-docs.sh` and `check-conformance.sh` green (CORE-12). (ADRs 0025–0027 approved, EN/VI docs, check-docs-parity.sh, and check-docs.sh are done; check-conformance.sh API-09 remains open pending frontend api:sync per Gate 3 Q4)
+- [x] ADRs 0025–0027 approved by the project lead; affected docs updated in English and Vietnamese; `check-docs-parity.sh`, `check-docs.sh` and `check-conformance.sh` green (CORE-12). (Closed 2026-11-25: `scripts/check-conformance.sh` exited `0` with `API-09` PASS across all four repos after frontend PR #53 `api:sync` merged at `8afff77`.)
 - [x] Backend and infra carry the current policy bundle (`check-conformance.sh` reports no repo behind).
 - [x] Backend `v0.2.0` is tagged on `main`, `main` is merged back into `develop` with a merge commit, and the release PR quotes the pre-granted agreement.
 
