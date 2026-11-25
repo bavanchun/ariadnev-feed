@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Phase 7: Container images"
-status: pending
+status: completed
 priority: P1
 effort: 0.75d
 dependencies: [6]

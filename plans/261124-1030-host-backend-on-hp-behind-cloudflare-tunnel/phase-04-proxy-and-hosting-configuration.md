@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Phase 4: Proxy and hosting configuration"
-status: pending
+status: completed
 priority: P1
 effort: 0.75d
 dependencies: [1]

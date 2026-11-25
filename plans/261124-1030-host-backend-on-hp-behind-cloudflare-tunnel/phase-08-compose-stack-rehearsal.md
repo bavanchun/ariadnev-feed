@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Phase 8: Compose stack rehearsal"
-status: pending
+status: completed
 priority: P1
 effort: 1.25d
 dependencies: [3, 7]
