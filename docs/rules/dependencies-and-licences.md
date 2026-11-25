@@ -41,6 +41,7 @@ Looked up on 2026-11-24 from the Docker Hub tag API, MCR manifests (`Docker-Cont
 | Item | Version | Licence | Used for | Pin |
 |---|---|---|---|---|
 | `shellcheck` | `0.11.0` | `GPL-3.0-only` | deploy script lint in backend CI (standalone) | `shellcheck-v0.11.0.linux.x86_64.tar.xz` sha256 `8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198` |
+| `docker/compose` (CLI plugin) | `v5.6.1` | `Apache-2.0` | deploy script static compose validation in backend CI (standalone) | `docker-compose-linux-x86_64` sha256 `47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0` |
 | `mcr.microsoft.com/dotnet/sdk` | `10.0.404` | `MIT` | .NET build and test stage (build and check tool) | `sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d` |
 | `mcr.microsoft.com/dotnet/aspnet` | `10.0.15-noble-chiseled-extra` | `MIT` | API and Ingestion container runtime (standalone) | `sha256:cae5b962bfb786606def03d250c6a645cc98839095c89e806e4bd8978a68115b` |
 | `pgvector/pgvector` | `0.8.7-pg18` | `PostgreSQL` | production and rehearsal PostgreSQL database (standalone) | `sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782` |

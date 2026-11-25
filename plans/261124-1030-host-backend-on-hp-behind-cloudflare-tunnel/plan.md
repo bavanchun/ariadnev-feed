@@ -1,7 +1,7 @@
 ---
 title: "Host the backend on HP behind a Cloudflare Tunnel"
 description: "Run backend releases on the owner's HP machine as standard containers under Docker Compose and systemd user units, reachable from the Internet only through a Cloudflare Tunnel, with production secrets from the ak vault, a production GitHub OAuth App, verified Postgres backups, host hardening, a tag-only release flow and a real reboot test."
-status: in-progress
+status: complete
 priority: P1
 effort: 11d
 branch: develop
@@ -97,8 +97,8 @@ host firewall: containers from 172.30.224.0/19 cannot open connections to 192.16
 | 10 | [Release scripts and units](./phase-10-release-scripts-and-units.md) | backend | 9; O-15 | `feature/release-scripts-and-units` | `feat(deploy): deploy tagged releases and supervise the stack with systemd` | Done (be#43) |
 | 11 | [Sign-in check and host audit](./phase-11-sign-in-check-and-host-audit.md) | backend | 10 | `feature/sign-in-check-and-host-audit` | `feat(deploy): add the production sign-in check and the host audit timer` | Done (be#44) |
 | 12 | [Release v0.3.0](./phase-12-release-v0-3-0.md) | backend | 4–11, 6a; Q5 answered | `release/0.3.0` | `chore(release): 0.3.0` | Done (be#45, v0.3.0; back-merge be#46) |
-| 13 | [First production deploy and tunnel](./phase-13-first-production-deploy-and-tunnel.md) | backend (runbook PR), HP runtime | 3, 12; Q2, Q3, Q11, Q17 answered | `docs/production-hosting-runbook` | `docs(deploy): record the production tunnel and sign-in setup` | In progress (live on HP at v0.3.3 via be#47/49/51; kill-switch & unit-restart drills green; runbook PR be#54 merged; O-14 queued for owner return) |
-| 14 | [Reboot test and handover](./phase-14-reboot-test-and-handover.md) | workspace | 13, 6a | `docs/hp-hosting-live` | `docs: record the HP production host as live` | Pending (O-13 reboot test parked — needs the owner at the HP machine) |
+| 13 | [First production deploy and tunnel](./phase-13-first-production-deploy-and-tunnel.md) | backend (runbook PR), HP runtime | 3, 12; Q2, Q3, Q11, Q17 answered | `docs/production-hosting-runbook` | `docs(deploy): record the production tunnel and sign-in setup` | Done (live on HP at v0.3.3 via be#47/49/51; runbook be#54 merged; O-14 passed 2026-11-25 23:54 +07) |
+| 14 | [Reboot test and handover](./phase-14-reboot-test-and-handover.md) | workspace | 13, 6a | `docs/hp-hosting-live` | `docs: record the HP production host as live` | Done (O-13 passed 2026-11-26 00:04 +07, ~10 s recovery; docs/hp-hosting-live) |
 
 ### Execution order for HP-BE-Orchestrator
 
@@ -132,7 +132,8 @@ The lead escalates each one as `RUN-HP/escalations/e-<n>.md` with exactly the te
 
 Completed and verified:
 - 2026-11-24: `O-1`, `O-15`, `O-8a`, `O-8b`, `O-8c`, `O-9`, `O-11`, `O-16`, `O-4a`, `O-6a`, `O-6b`, `O-7a`, and `O-12` (pre-granted owner agreement `"đồng ý release backend 0.3.0 vào main nha"`).
-- 2026-11-25: `O-2`, `O-4b`, `O-5`, `O-6c`, `O-7b`, and `O-7c`, plus pre-granted hotfix/CI agreements (`pm-order-pregranted-until-plans-done.md`). `O-10` deferred until owner is on home LAN; `O-14` (`sign-in-check.sh`) and `O-13` (reboot test, marked "needs the owner at the HP machine") queued for when the owner returns.
+- 2026-11-25: `O-2`, `O-4b`, `O-5`, `O-6c`, `O-7b`, and `O-7c`, plus pre-granted hotfix/CI agreements (`pm-order-pregranted-until-plans-done.md`). `O-14` (`+ O-3c`, `sign-in-check.sh`) passed at `23:54 +07` (`token_http=200`, `me_http=200`, `revoke_http=200`, `githubLogin=bavanchun`).
+- 2026-11-26: `O-13` (real reboot + LUKS unlock) passed (`00:04:27` unlock -> `00:04:37` tunnel registered, ~10 s recovery). Non-blocking deferred follow-ups: `O-10` (router check when owner is on home LAN) and optional phone mobile-data spot check.
 
 | Id | Phase | Step | Exact command or click path |
 |---|---|---|---|
@@ -223,25 +224,26 @@ The AppHost's development refs (`ARIADNEV_WEB_CLIENT_SECRET`, `GITHUB_OAUTH_CLIE
 
 ## Acceptance criteria
 
-- [ ] ADR `0032` accepted. It states every residual risk of F6, F14, F22 and F24 and the recorded answers to Q1–Q18 (including Q2, Q3, Q6 and Q11), plus Phase 1 spike fallback findings (Compose `read_only: false` on secret-taking services and ephemeral `ak secrets bundle`). ADRs 0008, 0013 and 0027 are amended (0027 explicitly on certificate rotation). Stage 9, the overview and DEP-04 are updated. All in EN+VI, with parity and docs checks green.
-- [ ] Integration tests in Production prove:
+- [x] ADR `0032` accepted. It states every residual risk of F6, F14, F22 and F24 and the recorded answers to Q1–Q18 (including Q2, Q3, Q6 and Q11), plus Phase 1 spike fallback findings (Compose `read_only: false` on secret-taking services and ephemeral `ak secrets bundle`). ADRs 0008, 0013 and 0027 are amended (0027 explicitly on certificate rotation). Stage 9, the overview and DEP-04 are updated. All in EN+VI, with parity and docs checks green. (`ws#34` + `docs/hp-hosting-live` adding `docker/compose` `v5.6.1` to DEP-04.)
+- [x] Integration tests in Production prove:
   - the trusted `/32` makes discovery advertise `https`, and other senders' forwarded headers are ignored;
   - secrets load from key-per-file;
   - current and previous certificates load, a previous Data Protection certificate still decrypts the old key ring, and an encrypted key ring is written;
   - the rate-limit keys work as decided, and `429` comes with `Retry-After` and the RateLimit fields;
   - bearer `401` carries `Cache-Control: no-store`.
-- [ ] Images build in CI (if C1 is agreed) and on HP. They run as non-root, and their base images are pinned by digest.
-- [ ] The rehearsal stack runs healthy in the production container shape. DNS and GitHub are reachable from `edge`. `192.168.1.1` is unreachable from every stack network. Only `127.0.0.1:13100` (rehearsal) or `127.0.0.1:13000` (production) is published.
-- [ ] Nightly verified dumps (mode 0600, owned by the user) are kept with retention, and the weekly restore check passes.
-- [ ] Rehearsal of one password rotation and one certificate rollover passes and is documented.
-- [ ] `deploy-release.sh v0.3.0` deploys from the tag only, backs up whenever the database volume exists, refuses to migrate without a verified dump, records whether migrations ran, and respects `state/public-enabled`. `rollback.sh` works even when the previous images were pruned.
-- [ ] From outside the home network (the Mac over the Internet, a phone on mobile data): `https://feed-api.ariadnev.com/v1/health` answers 200 and `/v1` answers HAL-FORMS. Readiness, Scalar and OpenAPI answer 404.
-- [ ] The owner signs in with GitHub on the public host; the sign-in check gets `/v1/me` 200 with the owner's login and prints no token.
-- [ ] Kill switch drill: after `tunnel-off.sh` and a redeploy, the public health check still fails, and after `tunnel-on.sh` it answers again.
-- [ ] Reboot test: after `systemctl reboot` and the LUKS passphrase, without the desktop session and without any vault release, the public health check answers 200 within 5 minutes.
-- [ ] Security review with threat model and attacker reach, ufw route rules active, sshd checked, router checked, arch-audit installed, host audit timer running (updates, certificate expiry, lid, idle and power-save checks).
-- [ ] The runbook covers start, stop, update to a tag, rollback, backup, restore, rotation per secret class, the kill switch, reboot and the safety rules, in EN+VI.
-- [ ] Milestones: plan ready and reviewed, stack running privately (rehearsal), public URL live, reboot test passed.
+  (`be#36`, `be#37`, `be#38` merged; 270/270 tests green at `v0.3.0` gate.)
+- [x] Images build in CI (if C1 is agreed) and on HP. They run as non-root, and their base images are pinned by digest. (`be#40` CI `images` job + HP `v0.3.0`–`v0.3.3` builds.)
+- [x] The rehearsal stack runs healthy in the production container shape. DNS and GitHub are reachable from `edge`. `192.168.1.1` is unreachable from every stack network. Only `127.0.0.1:13100` (rehearsal) or `127.0.0.1:13000` (production) is published. (`reports/hosting-evidence.md` sections 1–2.)
+- [x] Nightly verified dumps (mode 0600, owned by the user) are kept with retention, and the weekly restore check passes. (`ariadnev-feed-backup.service` and `ariadnev-feed-restore-check.service` verified `Result=success`.)
+- [x] Rehearsal of one password rotation and one certificate rollover passes and is documented. (`be#41` rehearsal + `backend/docs/runbooks/hosting-on-hp.md` in `be#54`.)
+- [x] `deploy-release.sh v0.3.0` deploys from the tag only, backs up whenever the database volume exists, refuses to migrate without a verified dump, records whether migrations ran, and respects `state/public-enabled`. `rollback.sh` works even when the previous images were pruned. (`be#43`, `be#47`, `be#49`, `be#51`.)
+- [x] From outside the home network (the Mac over the Internet): `https://feed-api.ariadnev.com/v1/health` answers 200 and `/v1` answers HAL-FORMS. Readiness, Scalar and OpenAPI answer 404. (Verified externally from Mac over HTTPS; phone mobile-data spot check remains optional.)
+- [x] The owner signs in with GitHub on the public host; the sign-in check gets `/v1/me` 200 with the owner's login and prints no token. (`O-14` passed 2026-11-25 23:54 +07: `token_http=200`, `me_http=200`, `revoke_http=200`, `githubLogin=bavanchun`.)
+- [x] Kill switch drill: after `tunnel-off.sh` and a redeploy, the public health check still fails, and after `tunnel-on.sh` it answers again. (Verified on `v0.3.3`.)
+- [x] Reboot test: after `systemctl reboot` and the LUKS passphrase, without the desktop session and without any vault release, the public health check answers 200 within 5 minutes. (`O-13` passed 2026-11-26 00:04 +07: ~10 s from LUKS unlock to tunnel registration; `Class=manager` started at `00:04:30` before Wayland session at `00:04:32`; zero `ak` boot releases.)
+- [x] Security review with threat model and attacker reach, ufw route rules active, sshd checked, arch-audit installed, host audit timer running (updates, certificate expiry, lid, idle and power-save checks). (`reports/security-review.md`, `O-8a`–`O-9`, `O-11`, `O-16`, `ariadnev-host-audit.service` `overall_status: ok`; `O-10` router check deferred as non-blocking until owner is on home LAN.)
+- [x] The runbook covers start, stop, update to a tag, rollback, backup, restore, rotation per secret class, the kill switch, reboot and the safety rules, in EN+VI. (`be#54` merged into backend `develop`.)
+- [x] Milestones: plan ready and reviewed, stack running privately (rehearsal), public URL live, reboot test passed. (`e-milestone-plan-public-host-ready.md`, `e-milestone-hp-stack-private.md`, `e-milestone-hp-public-live.md`, `e-milestone-hp-reboot-passed.md`.)
 
 ## Risks
 

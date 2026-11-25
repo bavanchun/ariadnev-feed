@@ -1,7 +1,7 @@
 ---
 phase: 14
 title: "Phase 14: Reboot test and handover"
-status: pending
+status: completed
 priority: P1
 effort: 0.5d
 dependencies: [13, "6a"]

@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: b1c575dccbf3de32e4f97b4e604f7a4da37b0834973491f026860198196bb28c
+source_sha256: 739b6abff71dafcc027aa510a4539a1501c4eba7069c9a4bad38a64680f43b3e
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -45,6 +45,7 @@ Tra cứu ngày 2026-11-24 từ Docker Hub tag API, manifest MCR (`Docker-Conten
 | Mục | Phiên bản | Giấy phép | Dùng cho | Ghim |
 |---|---|---|---|---|
 | `shellcheck` | `0.11.0` | `GPL-3.0-only` | lint script triển khai trong CI backend (độc lập) | `shellcheck-v0.11.0.linux.x86_64.tar.xz` sha256 `8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198` |
+| `docker/compose` (plugin CLI) | `v5.6.1` | `Apache-2.0` | kiểm tra tĩnh cấu hình compose của script triển khai trong CI backend (độc lập) | `docker-compose-linux-x86_64` sha256 `47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0` |
 | `mcr.microsoft.com/dotnet/sdk` | `10.0.404` | `MIT` | bước build và kiểm thử .NET (công cụ build và kiểm tra) | `sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d` |
 | `mcr.microsoft.com/dotnet/aspnet` | `10.0.15-noble-chiseled-extra` | `MIT` | runtime container API và Ingestion (độc lập) | `sha256:cae5b962bfb786606def03d250c6a645cc98839095c89e806e4bd8978a68115b` |
 | `pgvector/pgvector` | `0.8.7-pg18` | `PostgreSQL` | cơ sở dữ liệu PostgreSQL production và diễn tập (độc lập) | `sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782` |

@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0032-host-the-backend-on-the-owners-machine.md
-source_sha256: 489c55709a4b74d5366bbffd627d4c01bb266a271d485f4782500caf1e692427
+source_sha256: 9414f71e2f6643012bd89d4fa63f5a7da2b8e6b27ca66a1d91dcfbaa2d212db1
 ---
 
 # 0032 Lưu trữ backend trên máy chủ sở hữu phía sau Cloudflare Tunnel
@@ -34,7 +34,7 @@ Kiểm tra chỉ đọc và [báo cáo thử nghiệm runtime trên HP](../../..
 - Chỉ cho lưu lượng công khai đi qua Cloudflare Tunnel quản lý từ xa (`ariadnev-feed-hp`) nối tới `cloudflared` (`172.30.250.10`) và chuyển tiếp qua DNS của Docker sang `api:8080` (`172.30.250.20:8080`, đã kiểm chứng ở bước 11 của thử nghiệm). Không mở bất kỳ cổng vào nào trên mạng gia đình.
 - Phục vụ HTTPS công khai tại **`feed-api.ariadnev.com`** (Q1) với OpenIddict issuer `https://feed-api.ariadnev.com/v1/`. Cấu hình `Hosting:TrustedProxyNetworks` chặt đúng một địa chỉ `/32` của `cloudflared` (`172.30.250.10/32` ở production) và bỏ qua header chuyển tiếp từ mọi nguồn khác.
 - Cấp mọi mạng Compose các dải mạng cố định trong `172.30.224.0/19` (`172.30.250.0/24` `edge`, `172.30.251.0/24` `data` nội bộ, `172.30.252.0/24` `egress`, `172.30.253.0/24` `ops`; bản diễn tập dùng `172.30.240–243.0/24`) để DNS về `172.17.0.1:53` hoạt động mà không trùng với mạng LAN.
-- Áp dụng luật Cache (`Bypass cache`) và Redirect (`HTTP -> HTTPS`) của Cloudflare giới hạn đúng tên miền `feed-api.ariadnev.com` (`O-6a`, `O-6b`), và bật Minimum TLS 1.2 toàn vùng (Q17) sau khi xác nhận không làm hỏng dịch vụ khác trên `ariadnev.com`. Giữ nguyên OAuth redirect URI ở `https://feed.ariadnev.com/auth/callback` và `https://feed.ariadnev.com/` không bật CORS (`FE-02`). Cổng quản trị (`8081`), `/v1/health/ready`, OpenAPI/Scalar, PostgreSQL, RabbitMQ, Valkey và Grafana (`127.0.0.1:13000`) không bao giờ mở công khai.
+- Áp dụng luật Cache (`Bypass cache`) và Redirect (`HTTP -> HTTPS`) của Cloudflare giới hạn đúng tên miền `feed-api.ariadnev.com` (`O-6a`, `O-6b`), và bật Minimum TLS 1.2 toàn vùng (`O-6c`, Q17 — đã kích hoạt và kiểm chứng ngày 2026-11-25). Giữ nguyên OAuth redirect URI ở `https://feed.ariadnev.com/auth/callback` và `https://feed.ariadnev.com/` không bật CORS (`FE-02`). Cổng quản trị (`8081`), `/v1/health/ready`, OpenAPI/Scalar, PostgreSQL, RabbitMQ, Valkey và Grafana (`127.0.0.1:13000`) không bao giờ mở công khai.
 
 ### Cơ sở dữ liệu
 
@@ -82,13 +82,13 @@ Kiểm tra chỉ đọc và [báo cáo thử nghiệm runtime trên HP](../../..
 
 Mọi rủi ro tồn dư dưới đây đã được chủ dự án chấp nhận qua lệnh host công khai (`2026-11-24 10:22`), câu trả lời `Q1–Q18` (`2026-11-24 11:39`) và quyết định uỷ quyền của quản lý dự án cho `Q2`, `Q6` (`11:55`) đối với cột mốc riêng tư trước mở công chúng:
 
-- **Độ sẵn sàng máy chủ, LUKS, Wi-Fi và pin (F22, Q8):** Mỗi lần khởi động lại phải chờ nhập passphrase LUKS ở màn hình; mất điện, đứt mạng ISP, kết nối chỉ qua Wi-Fi (`wlo1`) và pin laptop đều có thể làm gián đoạn dịch vụ.
+- **Độ sẵn sàng máy chủ, LUKS, Wi-Fi và pin (F22, Q8):** Mỗi lần khởi động lại phải chờ nhập passphrase LUKS ở màn hình; mất điện, đứt mạng ISP, kết nối chỉ qua Wi-Fi (`wlo1`) và pin laptop đều có thể làm gián đoạn dịch vụ. Bài kiểm thử khởi động lại thực tế ngày `2026-11-26` đã xác nhận máy tự phục hồi không cần người trực (~10 giây từ lúc mở khoá LUKS tới khi Cloudflare Tunnel đăng ký kết nối, không gọi `ak` vault).
 - **Sao lưu trên một ổ đĩa (Q9):** Bản dump hằng đêm nằm cùng ổ SSD với database cho tới khi thiết lập bản sao lưu mã hoá `age` ra ngoài máy (ví dụ bucket R2 riêng) trước khi mở công chúng.
 - **Tương đương quyền root của nhóm `docker` (Q3):** `vchun-hp` thuộc nhóm `docker` (tương đương root) và các agent AI cũng chạy dưới cùng user này, nên tiến trình chạy dưới `vchun-hp` có thể kiểm tra container qua `docker exec`. Sẽ tách user dịch vụ riêng với Docker rootless trước khi mở công chúng.
 - **Tệp secret nằm trong vùng lưu trữ của Docker (F2):** Vì Compose 5.6.1 đòi hỏi `read_only: false` trên dịch vụ dùng secret từ biến môi trường, tệp secret giải mã tạm nằm trong overlay storage thuộc quyền root trong suốt vòng đời container.
 - **Đồng bộ vault giữa các thiết bị (Q2):** Giữ ref production trong `ak` keyring đồng bộ sẽ sao chép các ref này sang thiết bị khác của chủ dự án (máy Mac vốn cũng cần `ARIADNEV_PROD_WEB_CLIENT_SECRET` cho BFF).
 - **Toàn bộ vault đồng bộ nằm trên máy nối Internet (F14, Q11):** Máy HP giữ cả 428 mục trong `gnome-keyring` không mật khẩu phía sau LUKS, mọi tiến trình của `vchun-hp` đều đọc được. Đã được chấp nhận (`Q11`) cho giai đoạn riêng tư; sẽ chuyển sang user dịch vụ riêng không gắn vault đồng bộ trước khi mở công chúng.
-- **Ranh giới thoát mạng container (`O-8b`, F6):** Đã chặn ngày 2026-11-24 bằng bốn luật `ufw route deny` (tới `192.168.0.0/16`, `10.0.0.0/8`, `100.64.0.0/10`, `169.254.0.0/16`) cùng `ariadnev-container-tailnet-drop.service` đứng trước `ts-forward`. Các phép thử tới node tailnet (`100.107.130.68:22`, `100.69.28.98:22`) chuyển từ kết nối được sang timeout sau `O-8b` trong khi DNS + HTTPS `github.com` vẫn trả `200`, còn việc chặn LAN được chứng minh qua các luật `DROP` trong chuỗi `ufw-user-forward` của `/etc/ufw/user.rules` (`192.168.1.1` không có cổng HTTP nghe sẵn trước `O-8b`). Nếu thiếu các luật này, container bị xâm nhập có thể dò quét LAN hoặc tailnet.
+- **Ranh giới thoát mạng container (`O-8b`, F6):** Đã chặn ngày 2026-11-24 bằng bốn luật `ufw route deny` (tới `192.168.0.0/16`, `10.0.0.0/8`, `100.64.0.0/10`, `169.254.0.0/16`) cùng `ariadnev-container-tailnet-drop.service` đứng trước `ts-forward`. Các phép thử tới node tailnet (`100.107.130.68:22`, `100.69.28.98:22`) chuyển từ kết nối được sang timeout sau `O-8b` trong khi DNS + HTTPS `github.com` vẫn trả `200`, việc chặn LAN được chứng minh qua các luật `DROP` trong chuỗi `ufw-user-forward` của `/etc/ufw/user.rules`, và các phép thử trên stack production ngày 2026-11-25 từ `ariadnev-feed_edge` và `ariadnev-feed_egress` xác nhận `192.168.1.1`, `10.0.0.1`, `100.69.28.98:22` và `169.254.169.254` đều timeout trong khi `https://github.com/` trả `200`. Nếu thiếu các luật này, container bị xâm nhập có thể dò quét LAN hoặc tailnet.
 - **LocalSend và kiểm tra router (Q12, `O-10`):** Đã đóng cổng LocalSend `53317` trên HP ngày 2026-11-24 (`O-8c`); kiểm tra port forwarding / UPnP trên router (`O-10`) được hoãn tới khi chủ dự án có mặt trong mạng LAN gia đình (`ufw` `DROP` trên `INPUT` vẫn bảo vệ HP).
 - **Cập nhật thủ công trên Arch Linux (Q4):** Arch không có `unattended-upgrades`; giảm thiểu bằng lệnh `sudo pacman -Syu` hằng tuần do chủ dự án chạy, timer `ariadnev-host-audit` hằng tuần (`checkupdates` + `arch-audit`) và cập nhật digest ảnh container thủ công theo DEP-05.
 - **Gói telemetry cấp phát triển:** `grafana/otel-lgtm` là gói gộp cho môi trường phát triển, được chấp nhận cho một nút nội bộ với giới hạn lưu giữ 7 ngày/3 ngày và chỉ nghe trên loopback.
@@ -110,6 +110,8 @@ Mọi rủi ro tồn dư dưới đây đã được chủ dự án chấp nhậ
 - [Kế hoạch triển khai host backend trên HP](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)
 - [Báo cáo thử nghiệm runtime trên HP](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/runtime-spike.md)
 - [Đánh giá bảo mật máy chủ và mô hình đe doạ](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/security-review.md)
+- [Báo cáo phát hành backend v0.3.0](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/release-0.3.0.md)
+- [Bằng chứng kiểm chứng vận hành trên HP](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/hosting-evidence.md)
 - [Báo cáo red-team kế hoạch](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/red-team-review.md)
 - [Báo cáo tổng hợp người viết kế hoạch](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/plan-writer-report.md)
 - [ADR 0008 Dùng PostgreSQL managed, EF Core và Dapper](0008-use-postgresql-ef-core-and-dapper.md)
