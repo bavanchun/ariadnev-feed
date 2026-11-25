@@ -133,7 +133,7 @@ The lead escalates each one as `RUN-HP/escalations/e-<n>.md` with exactly the te
 Completed and verified:
 - 2026-11-24: `O-1`, `O-15`, `O-8a`, `O-8b`, `O-8c`, `O-9`, `O-11`, `O-16`, `O-4a`, `O-6a`, `O-6b`, `O-7a`, and `O-12` (pre-granted owner agreement `"đồng ý release backend 0.3.0 vào main nha"`).
 - 2026-11-25: `O-2`, `O-4b`, `O-5`, `O-6c`, `O-7b`, and `O-7c`, plus pre-granted hotfix/CI agreements (`pm-order-pregranted-until-plans-done.md`). `O-14` (`+ O-3c`, `sign-in-check.sh`) passed at `23:54 +07` (`token_http=200`, `me_http=200`, `revoke_http=200`, `githubLogin=bavanchun`).
-- 2026-11-26: `O-13` (real reboot + LUKS unlock) passed (`00:04:27` unlock -> `00:04:37` tunnel registered, ~10 s recovery). Non-blocking deferred follow-ups: `O-10` (router check when owner is on home LAN) and optional phone mobile-data spot check.
+- 2026-11-26: `O-13` (real reboot + LUKS unlock) passed (`00:04:27` unlock -> `00:04:37` tunnel registered, ~10 s recovery), and the owner's phone health check passed (`00:19 +07`, `https://feed-api.ariadnev.com/v1/health` answered from phone). Nothing else from the owner is pending for this plan (`O-10` router check deferred until owner is on home LAN).
 
 | Id | Phase | Step | Exact command or click path |
 |---|---|---|---|
@@ -237,7 +237,7 @@ The AppHost's development refs (`ARIADNEV_WEB_CLIENT_SECRET`, `GITHUB_OAUTH_CLIE
 - [x] Nightly verified dumps (mode 0600, owned by the user) are kept with retention, and the weekly restore check passes. (`ariadnev-feed-backup.service` and `ariadnev-feed-restore-check.service` verified `Result=success`.)
 - [x] Rehearsal of one password rotation and one certificate rollover passes and is documented. (`be#41` rehearsal + `backend/docs/runbooks/hosting-on-hp.md` in `be#54`.)
 - [x] `deploy-release.sh v0.3.0` deploys from the tag only, backs up whenever the database volume exists, refuses to migrate without a verified dump, records whether migrations ran, and respects `state/public-enabled`. `rollback.sh` works even when the previous images were pruned. (`be#43`, `be#47`, `be#49`, `be#51`.)
-- [x] From outside the home network (the Mac over the Internet): `https://feed-api.ariadnev.com/v1/health` answers 200 and `/v1` answers HAL-FORMS. Readiness, Scalar and OpenAPI answer 404. (Verified externally from Mac over HTTPS; phone mobile-data spot check remains optional.)
+- [x] From outside the home network (the Mac over the Internet, a phone on mobile data): `https://feed-api.ariadnev.com/v1/health` answers 200 and `/v1` answers HAL-FORMS. Readiness, Scalar and OpenAPI answer 404. (Verified externally from Mac over HTTPS and from owner's phone on 2026-11-26 00:19 +07.)
 - [x] The owner signs in with GitHub on the public host; the sign-in check gets `/v1/me` 200 with the owner's login and prints no token. (`O-14` passed 2026-11-25 23:54 +07: `token_http=200`, `me_http=200`, `revoke_http=200`, `githubLogin=bavanchun`.)
 - [x] Kill switch drill: after `tunnel-off.sh` and a redeploy, the public health check still fails, and after `tunnel-on.sh` it answers again. (Verified on `v0.3.3`.)
 - [x] Reboot test: after `systemctl reboot` and the LUKS passphrase, without the desktop session and without any vault release, the public health check answers 200 within 5 minutes. (`O-13` passed 2026-11-26 00:04 +07: ~10 s from LUKS unlock to tunnel registration; `Class=manager` started at `00:04:30` before Wayland session at `00:04:32`; zero `ak` boot releases.)
