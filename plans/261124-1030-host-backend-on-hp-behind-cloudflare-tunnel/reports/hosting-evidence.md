@@ -21,6 +21,7 @@ This report records the live rehearsal, production deployment, sign-in, and rebo
 - **Deployed release progression:** `v0.3.0` (`2a6fe6f2`) -> `v0.3.1` (`c6fde24`, PR `#47`) -> `v0.3.2` (`e0ac233`, PR `#49`) -> `v0.3.3` (`866a674`, PR `#51`, `~/srv/ariadnev-feed/current -> releases/v0.3.3`, `previous-tag = v0.3.2`). Runbook completed in backend PR `#54` (`6dbd61a`); CI runner labels split in backend PR `#55` (`562cae3`).
 - **Reachability, TLS, and isolation (`https://feed-api.ariadnev.com`):**
   - `GET /v1/health`: `200` via Cloudflare edge (`2606:4700:3032::6815:6eb`).
+  - External phone check (`2026-11-26 00:19 +07`): owner opened `https://feed-api.ariadnev.com/v1/health` from a phone on mobile network and confirmed healthy response.
   - `GET /v1` (`Accept: application/prs.hal-forms+json`): HAL-FORMS root JSON.
   - `GET /v1/feed/items?limit=5`: `HTTP/2 200`, `etag`, `cf-cache-status: DYNAMIC`.
   - `GET /v1/.well-known/openid-configuration`: `.issuer = https://feed-api.ariadnev.com/v1/`.
@@ -66,4 +67,4 @@ This report records the live rehearsal, production deployment, sign-in, and rebo
 ## 4. Non-Blocking Owner Follow-Ups
 
 - `O-10`: Verify router NAT / port-forwarding and UPnP remain disabled at `http://192.168.1.1` when the owner is next on the home LAN.
-- Optional phone mobile-data check: `https://feed-api.ariadnev.com/v1/health` was verified externally from the Mac over the Internet (`200`, Cloudflare edge `2606:4700:3032::6815:6eb`); the owner's phone-on-mobile-data spot check remains optional.
+- No remaining owner checks are pending for the hosting plan.
