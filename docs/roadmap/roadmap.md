@@ -21,7 +21,7 @@ Stage 0 creates the foundation. Each later stage gets its own implementation pla
 
 - **Stage 0**: Complete (`2026-11-23`; all four repositories released `v0.1.0`).
 - **Stage 1A**: Backend released `v0.2.0` on `main` (`2026-11-24`); one acceptance item open: the frontend contract sync (API-09) — see [slice-evidence.md](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md) and [release-0.2.0.md](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/release-0.2.0.md).
-- **Backend hosting on HP**: in progress (plan [`261124-1030-host-backend-on-hp-behind-cloudflare-tunnel`](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)).
+- **Backend hosting on HP**: live since 2026-11-25 (`v0.3.3`, initial release `v0.3.0`, [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md), [hosting-evidence.md](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/hosting-evidence.md)); Stage 9 launch gates (approved IaC, load scenarios, legal review) still open.
 
 ## Test layers by stage
 

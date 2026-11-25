@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/roadmap.md
-source_sha256: 1a1beef85148d282e948d3c8aea9c0fb05c9dbd0292015a22a2c7f80898c1b17
+source_sha256: 95b890a5579ead0f836b151d7955f903dbd6a5c1c45de8a822c4b35ee6e5f588
 ---
 
 # Lộ trình triển khai
@@ -26,7 +26,7 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
 
 - **Giai đoạn 0**: Hoàn tất (`2026-11-23`; cả bốn repo đã phát hành `v0.1.0`).
 - **Giai đoạn 1A**: Backend đã phát hành `v0.2.0` trên `main` (`2026-11-24`); còn một mục nghiệm thu mở: đồng bộ hợp đồng phía frontend (API-09) — xem [slice-evidence.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md) và [release-0.2.0.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/release-0.2.0.md).
-- **Lưu trữ backend trên HP**: đang thực hiện (kế hoạch [`261124-1030-host-backend-on-hp-behind-cloudflare-tunnel`](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)).
+- **Lưu trữ backend trên HP**: đang chạy trực tuyến từ 2026-11-25 (`v0.3.3`, bản phát hành đầu `v0.3.0`, [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md), [hosting-evidence.md](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/hosting-evidence.md)); các cổng mở công chúng Giai đoạn 9 (IaC đã duyệt, kịch bản thử tải, rà soát pháp lý) vẫn mở.
 
 ## Lớp kiểm thử theo giai đoạn
 
