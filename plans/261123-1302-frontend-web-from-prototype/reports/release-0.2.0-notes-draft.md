@@ -58,7 +58,7 @@ Since `v0.1.0` there are 35 merged pull requests on `develop`. The web app goes 
   - the admin frames need an admin session, which the development sign-in does not offer;
   - the account frames do not compare with the prototype frames (different header sizes on the signed-in screens), so they need a different kind of check (#68);
   - the account-menu button failed the accessibility check that its name contains its visible text (the avatar initials); fixed in this release (#69);
-  - the home first-paint check, once its member session is fixed, shows a layout shift on the phone size (3066 px at first paint, 3348 px after load, #67): three feed tiles are not rendered on the server; not fixed in 0.2.0.
+  - the home first-paint check, once its member session is fixed, shows a layout shift on the phone size (2994 px at first paint, 3348 px after load, #67): three feed tiles are missing from the first paint; why is not yet proven; not fixed in 0.2.0.
 - Bento layouts are saved on the device only; there is no server storage yet.
 - Not in this release: production deploy, DNS and VPS, push notifications, email.
 - The kit-charts dark/phone/en comparison was flaky in CI on `develop` b778ade (mismatch 2.727 % against a 1 % limit); the fix is folded into #50. The tolerance is not changed.
