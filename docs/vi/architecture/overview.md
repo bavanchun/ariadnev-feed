@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 40870bc72f3e70ca0f251a7563e9e9214b3f80b2744901570a804bbf23a8b213
+source_sha256: 8bc32c48a3f7a6c7f8461e18866ab677c4adecd90fcf23b1904edbd4a8604775
 ---
 
 # Tổng quan kiến trúc
@@ -105,7 +105,7 @@ flowchart TD
 
 ## Các module và schema
 
-Hai host .NET dùng chung một database PostgreSQL chia thành bốn schema thuộc quyền sở hữu của từng module (`platform`, `ingestion`, `feed` và `identity`), mỗi schema có `IModuleDbContext` và bảng `<schema>.__ef_migrations` riêng. `ModuleConnection` theo phạm vi và `UnitOfWork` đưa mọi `DbContext` của module vào cùng một transaction PostgreSQL để thay đổi trạng thái và ghi outbox/inbox commit nguyên tử. `Feed` chỉ cập nhật mô hình đọc từ sự kiện `ingestion.feed-entry-discovered.v1` và không bao giờ đọc trực tiếp schema `ingestion`. Xem [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md) và [bằng chứng lát cắt Giai đoạn 1A](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md).
+Hai host .NET dùng chung một database PostgreSQL chia thành bốn schema thuộc quyền sở hữu của từng module (`platform`, `ingestion`, `feed` và `identity`), mỗi schema có `IModuleDbContext` và bảng `<schema>.__ef_migrations` riêng. `ModuleConnection` theo phạm vi và `UnitOfWork` đưa mọi `DbContext` của module vào cùng một transaction PostgreSQL để thay đổi trạng thái và ghi outbox/inbox commit nguyên tử. `Feed` chỉ cập nhật mô hình đọc từ sự kiện `ingestion.feed-entry-discovered.v1` và không bao giờ đọc trực tiếp schema `ingestion`. Xem [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md) và [bằng chứng lát cắt Giai đoạn 1A](../roadmap/evidence/backend-first-slice-evidence.md).
 
 ```mermaid
 flowchart LR

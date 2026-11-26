@@ -75,4 +75,4 @@ Stage 1A introduces the first product vertical slice: polling approved RSS/Atom 
 - [Data and messaging rules](../rules/data-and-messaging.md)
 - [Security rules](../rules/security.md)
 - [Observability rules](../rules/observability.md)
-- [Backend first slice plan](../../plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)
+- [Backend first slice plan](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)

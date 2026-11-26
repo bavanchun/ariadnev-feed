@@ -75,4 +75,4 @@ ADR 0011 chose ASP.NET Core Identity and OpenIddict inside the .NET API host as 
 - [ADR 0023 Store BFF sessions in Durable Objects](0023-store-bff-sessions-in-durable-objects.md)
 - [API contract rules](../rules/api-contract.md)
 - [Security rules](../rules/security.md)
-- [Backend first slice plan](../../plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)
+- [Backend first slice plan](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)

@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0027-issue-tokens-to-the-bff-through-openiddict.md
-source_sha256: 14fab9c0cdeaca3ad69e0701ac6af19d4391000fc1ebf34ac18a52a060966c69
+source_sha256: 3d18990d47e43253ae5ccc68e84cdee80fa0a7be5f3235178be3f8a5ffecbf62
 ---
 
 # 0027 Cấp token cho BFF qua OpenIddict
@@ -80,4 +80,4 @@ ADR 0011 chọn ASP.NET Core Identity và OpenIddict ngay trong host .NET API l�
 - [ADR 0023 Lưu phiên BFF trong Durable Objects](0023-store-bff-sessions-in-durable-objects.md)
 - [Luật hợp đồng API](../rules/api-contract.md)
 - [Luật bảo mật](../rules/security.md)
-- [Kế hoạch lát cắt backend đầu tiên](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)
+- [Kế hoạch lát cắt backend đầu tiên](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)

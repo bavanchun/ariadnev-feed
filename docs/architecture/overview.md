@@ -100,7 +100,7 @@ flowchart TD
 
 ## Modules and schemas
 
-Both .NET hosts share one PostgreSQL database partitioned into four module-owned schemas (`platform`, `ingestion`, `feed`, and `identity`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md).
+Both .NET hosts share one PostgreSQL database partitioned into four module-owned schemas (`platform`, `ingestion`, `feed`, and `identity`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../roadmap/evidence/backend-first-slice-evidence.md).
 
 ```mermaid
 flowchart LR
