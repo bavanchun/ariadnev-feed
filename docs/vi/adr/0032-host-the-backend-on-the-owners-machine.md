@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0032-host-the-backend-on-the-owners-machine.md
-source_sha256: 9414f71e2f6643012bd89d4fa63f5a7da2b8e6b27ca66a1d91dcfbaa2d212db1
+source_sha256: 56ae11157cce3a4d92ae84850ed4fc383ba645ee507672e4d124fea65850c9fa
 ---
 
 # 0032 Lưu trữ backend trên máy chủ sở hữu phía sau Cloudflare Tunnel
@@ -13,7 +13,7 @@ source_sha256: 9414f71e2f6643012bd89d4fa63f5a7da2b8e6b27ca66a1d91dcfbaa2d212db1
 
 Chủ dự án quyết định mở công khai backend AriadnevFeed ngay trên laptop HP của chủ dự án (`vchun-hp`) thay vì thuê VPS Giai đoạn 9 và PostgreSQL managed trước, với bốn yêu cầu cụ thể: truy cập HTTPS công khai được, callback OAuth GitHub không dùng `localhost`, một OAuth App GitHub riêng cho production cùng secret trong `ak` vault, và stack tự sống lại sau khi khởi động lại máy sau bước mở khoá.
 
-Kiểm tra chỉ đọc và [báo cáo thử nghiệm runtime trên HP](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/runtime-spike.md) xác nhận các ràng buộc thực tế định hình thiết kế này:
+Kiểm tra chỉ đọc và [báo cáo thử nghiệm runtime trên HP](../roadmap/evidence/hp-runtime-spike.md) xác nhận các ràng buộc thực tế định hình thiết kế này:
 
 - **Hệ điều hành và phần cứng:** Omarchy (Arch Linux, systemd 262) trên laptop chỉ dùng Wi-Fi (`wlo1`) với đĩa gốc mã hoá LUKS (cần nhập passphrase tại màn hình khi khởi động lại), SDDM tự đăng nhập, và đã bật `linger` cho người dùng. Docker 29.9.2 dạng rootful và Compose 5.6.1 chạy với `vchun-hp` nằm trong nhóm `docker` (tổng ~7,4 GB RAM).
 - **Tường lửa và dải mạng:** `ufw` đang bật với mặc định `DROP` cho `INPUT` (không mở cổng `22` trên LAN) và chỉ cho phép container truy vấn DNS về `172.17.0.1:53` từ `172.16.0.0/12` và `192.168.0.0/16`. Chuỗi `DOCKER-USER` của Docker trước đó trả về sớm mọi nguồn mạng riêng tư, và chuỗi `ts-forward` của Tailscale đứng trước `DOCKER-USER` trong `FORWARD`.
@@ -107,13 +107,13 @@ Mọi rủi ro tồn dư dưới đây đã được chủ dự án chấp nhậ
 
 ## Nguồn
 
-- [Kế hoạch triển khai host backend trên HP](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)
-- [Báo cáo thử nghiệm runtime trên HP](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/runtime-spike.md)
-- [Đánh giá bảo mật máy chủ và mô hình đe doạ](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/security-review.md)
-- [Báo cáo phát hành backend v0.3.0](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/release-0.3.0.md)
-- [Bằng chứng kiểm chứng vận hành trên HP](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/hosting-evidence.md)
-- [Báo cáo red-team kế hoạch](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/red-team-review.md)
-- [Báo cáo tổng hợp người viết kế hoạch](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/plan-writer-report.md)
+- [Kế hoạch triển khai host backend trên HP](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)
+- [Báo cáo thử nghiệm runtime trên HP](../roadmap/evidence/hp-runtime-spike.md)
+- [Đánh giá bảo mật máy chủ và mô hình đe doạ](../roadmap/evidence/hp-host-security-review.md)
+- [Báo cáo phát hành backend v0.3.0](../roadmap/evidence/backend-release-0-3-0.md)
+- [Bằng chứng kiểm chứng vận hành trên HP](../roadmap/evidence/hp-hosting-evidence.md)
+- [Báo cáo red-team kế hoạch](../roadmap/evidence/hp-hosting-plan-red-team-review.md)
+- [Báo cáo tổng hợp người viết kế hoạch](../roadmap/evidence/hp-hosting-plan-writer-report.md)
 - [ADR 0008 Dùng PostgreSQL managed, EF Core và Dapper](0008-use-postgresql-ef-core-and-dapper.md)
 - [ADR 0012 Dùng OpenTelemetry và Grafana stack](0012-use-opentelemetry-and-grafana.md)
 - [ADR 0013 Dùng Aspire để phát triển local](0013-use-aspire-for-local-development.md)

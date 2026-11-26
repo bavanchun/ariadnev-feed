@@ -8,7 +8,7 @@ Accepted on 2026-11-24 under the project owner's decision (`"Host c√¥ng khai lu√
 
 The owner decided to host the AriadnevFeed backend publicly from the owner's HP notebook (`vchun-hp`) rather than provisioning a Stage 9 VPS and managed PostgreSQL first, requiring four concrete outcomes: public HTTPS reachability, a non-localhost GitHub OAuth callback, a dedicated production GitHub OAuth App with production secrets in the `ak` vault, and unattended stack survival across reboots once unlocked.
 
-Read-only inspection and the [HP runtime spike](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/runtime-spike.md) established the host constraints shaping this design:
+Read-only inspection and the [HP runtime spike](../roadmap/evidence/hp-runtime-spike.md) established the host constraints shaping this design:
 
 - **Host OS and hardware:** Omarchy (Arch Linux, systemd 262) on a Wi-Fi-only (`wlo1`) notebook with a LUKS-encrypted root disk (requiring console passphrase entry on reboot), SDDM autologin, and user `linger` enabled. Rootful Docker 29.9.2 and Compose 5.6.1 run with `vchun-hp` in the `docker` group (~7.4 GB RAM total).
 - **Firewall and subnets:** `ufw` is enabled with default `DROP` on `INPUT` (no port `22` rule on LAN) and permits container DNS to `172.17.0.1:53` only from `172.16.0.0/12` and `192.168.0.0/16`. Docker's `DOCKER-USER` chain returned all private sources, and Tailscale's `ts-forward` chain stood ahead of `DOCKER-USER` in `FORWARD`.
@@ -102,13 +102,13 @@ All residual risks below were accepted by the project owner's hosting order (`20
 
 ## Sources
 
-- [Public hosting implementation plan](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)
-- [HP runtime spike report](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/runtime-spike.md)
-- [Host hardening and threat model review](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/security-review.md)
-- [Backend v0.3.0 release report](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/release-0.3.0.md)
-- [HP hosting verification evidence](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/hosting-evidence.md)
-- [Red-team plan review](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/red-team-review.md)
-- [Plan writer report](../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/plan-writer-report.md)
+- [Public hosting implementation plan](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/plan.md)
+- [HP runtime spike report](../roadmap/evidence/hp-runtime-spike.md)
+- [Host hardening and threat model review](../roadmap/evidence/hp-host-security-review.md)
+- [Backend v0.3.0 release report](../roadmap/evidence/backend-release-0-3-0.md)
+- [HP hosting verification evidence](../roadmap/evidence/hp-hosting-evidence.md)
+- [Red-team plan review](../roadmap/evidence/hp-hosting-plan-red-team-review.md)
+- [Plan writer report](../roadmap/evidence/hp-hosting-plan-writer-report.md)
 - [ADR 0008 Use managed PostgreSQL, EF Core and Dapper](0008-use-postgresql-ef-core-and-dapper.md)
 - [ADR 0012 Use OpenTelemetry and the Grafana stack](0012-use-opentelemetry-and-grafana.md)
 - [ADR 0013 Use Aspire for local development](0013-use-aspire-for-local-development.md)

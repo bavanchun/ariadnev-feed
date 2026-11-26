@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md
-source_sha256: 70eaae5f317c225b90c15553688289405f8c094dd2359903f25e8546e73d2c1f
+source_sha256: 0d63d961680622c71eee197867adf3431c56b02a0cc3441cb9e7a4d90242a524
 ---
 
 # 0026 Thu thập feed qua các schema theo module và outbox
@@ -80,4 +80,4 @@ Giai đoạn 1A đưa vào lát cắt dọc sản phẩm đầu tiên: thu thậ
 - [Luật dữ liệu và nhắn tin](../rules/data-and-messaging.md)
 - [Luật bảo mật](../rules/security.md)
 - [Luật quan sát hệ thống](../rules/observability.md)
-- [Kế hoạch lát cắt backend đầu tiên](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)
+- [Kế hoạch lát cắt backend đầu tiên](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md)

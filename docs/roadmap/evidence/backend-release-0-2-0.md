@@ -3,7 +3,7 @@
 - **Date:** `2026-11-24` (+07)
 - **Repository:** `bavanchun/ariadnev-feed-backend`
 - **Release tag:** `v0.2.0` (annotated tag on `main`)
-- **Related plan & evidence:** [plan.md](../plan.md), [phase-12-release-v0-2-0.md](../phase-12-release-v0-2-0.md), [slice-evidence.md](./slice-evidence.md)
+- **Related plan & evidence:** [plan.md](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md), [phase-12-release-v0-2-0.md](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261123-1302-backend-first-slice-and-github-sign-in/phase-12-release-v0-2-0.md), [slice-evidence.md](backend-first-slice-evidence.md)
 
 ## Release Artifacts & Post-Merge Verification (`Gate 3 B4`)
 
@@ -17,7 +17,7 @@
 
 ### Supporting Gate 3 Closure PRs
 
-- [workspace#30](https://github.com/bavanchun/ariadnev-feed/pull/30) (`b698a3b`): Stage 1A exit evidence closure ([slice-evidence.md](./slice-evidence.md))
+- [workspace#30](https://github.com/bavanchun/ariadnev-feed/pull/30) (`b698a3b`): Stage 1A exit evidence closure ([slice-evidence.md](backend-first-slice-evidence.md))
 - [backend#31](https://github.com/bavanchun/ariadnev-feed-backend/pull/31) (`571ca29`): README sign-in guide and credential handling updates
 - [workspace#31](https://github.com/bavanchun/ariadnev-feed/pull/31) (`947b873`): ADR 0030 commit-subject length measurement without trailing squash suffix and updated policy bundle
 - [backend#32](https://github.com/bavanchun/ariadnev-feed-backend/pull/32) (`0df4f77`): Backend policy bundle re-sync (`45fe938ee16e67a0625f848cc62f894dd27429163442852184008270f214dc5f`)
@@ -82,7 +82,7 @@ Executed on branch `release/0.2.0` at cut commit `0df4f778de2b6e4d01aecda6928420
 
 - `bash scripts/check-conformance.sh` passed all checks across `ariadnev-feed` (workspace) and `ariadnev-feed-infra`, and passed 11/12 checks across `ariadnev-feed-backend` and `ariadnev-feed-frontend`, with **only** `API-09` red (`Frontend OpenAPI bytes differ from backend origin/develop. Run frontend/scripts/api-sync.sh.`).
 - Per `gate-3-decisions.md` Q4 (`API-09` puts backend first), `v0.2.0` was approved for release with `API-09` red.
-- The `check-conformance.sh` green acceptance checkbox in [plan.md](../plan.md) remains OPEN (`- [ ]`) until the frontend repository runs `api:sync` and `check-conformance.sh` reports green.
+- The `check-conformance.sh` green acceptance checkbox in [plan.md](https://github.com/bavanchun/ariadnev-feed/blob/60b2eb2/plans/261123-1302-backend-first-slice-and-github-sign-in/plan.md) remains OPEN (`- [ ]`) until the frontend repository runs `api:sync` and `check-conformance.sh` reports green.
 
 ## Recorded Gate 3 Follow-Ups
 
