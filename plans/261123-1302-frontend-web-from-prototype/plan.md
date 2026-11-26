@@ -1,7 +1,7 @@
 ---
 title: "Frontend web from the Depth v2 prototype"
 description: "Build the real AriadnevFeed web app on the approved Depth v2 prototype: a token-exact design system, accessible product components, purposeful motion, every prototype route, the populated design of every prototype screen checked in the kit, the SSR web shell through the BFF, an installable PWA, the bento dashboard, and frontend release v0.2.0."
-status: pending
+status: in-progress
 priority: P1
 effort: 36.75d
 branch: develop
@@ -76,27 +76,27 @@ Groups run in order A to H. Phases inside a group run in parallel; their file ow
 
 | # | Phase | Repo | Group | Depends on | Branch | Effort | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | [Prototype intake](phase-01-prototype-intake.md) | frontend | A | — | `chore/depth-v2-prototype` | 0.5d | Pending |
-| 2 | [Design system decisions and font licence](phase-02-design-system-decisions.md) | workspace | A | — | `chore/web-design-system-decisions` | 1d | Pending |
-| 3 | [Policy bundle sync](phase-03-policy-bundle-sync.md) | frontend | B | 2 | `chore/policy-bundle-font-licence` | 0.25d | Pending |
-| 4 | [Tokens, fonts, theme and locale foundation](phase-04-tokens-fonts-theme-foundation.md) | frontend | B | 1, 3 | `feature/design-tokens-and-theme` | 2d | Pending |
-| 5 | [UI kit route and fidelity harness](phase-05-ui-kit-and-fidelity-harness.md) | frontend | B | 4 | `feature/ui-kit-and-fidelity-harness` | 2.25d | Pending |
-| 6 | [Actions and form controls](phase-06-actions-and-form-controls.md) | frontend | C | 5 | `feature/ui-actions-and-inputs` | 1.5d | Pending |
-| 7 | [Overlays and feedback](phase-07-overlays-and-feedback.md) | frontend | C | 5 | `feature/ui-overlays-and-feedback` | 1.5d | Pending |
-| 8 | [Data display and states](phase-08-data-display-and-states.md) | frontend | C | 5 | `feature/ui-data-display` | 1.5d | Pending |
-| 9 | [Charts](phase-09-charts.md) | frontend | C | 5 | `feature/ui-charts` | 1.5d | Pending |
-| 10 | [App shell, navigation and route motion](phase-10-app-shell-and-navigation.md) | frontend | D | 6, 7, 8, 11 | `feature/app-shell-and-navigation` | 2.75d | Pending |
-| 11 | [BFF data layer and session store](phase-11-bff-data-layer-and-session.md) | frontend | C | 4 | `feature/bff-data-and-session` | 1.5d | Pending |
-| 12 | [Command palette and shortcuts](phase-12-command-palette-and-shortcuts.md) | frontend | E | 10 | `feature/command-palette-and-shortcuts` | 1d | Pending |
-| 13 | [Landing and auth screens](phase-13-landing-and-auth-screens.md) | frontend | E | 10, 11 | `feature/landing-and-auth-screens` | 2.5d | Pending |
-| 14 | [Public core screens](phase-14-public-core-screens.md) | frontend | E | 9, 10, 11 | `feature/public-core-screens` | 3.5d | Pending |
-| 15 | [Bento home dashboard](phase-15-bento-home-dashboard.md) | frontend | E | 9, 10, 11 | `feature/bento-home-dashboard` | 3d | Pending |
-| 16 | [Member account screens](phase-16-member-account-screens.md) | frontend | E | 9, 10, 11 | `feature/member-account-screens` | 3d | Pending |
-| 17 | [Admin screens](phase-17-admin-screens.md) | frontend | E | 9, 10, 11 | `feature/admin-screens` | 3d | Pending |
-| 18 | [Installable PWA](phase-18-installable-pwa.md) | frontend | E | 10, 11 | `feature/installable-pwa` | 1d | Pending |
-| 19 | [Contract integration: sign-in, current user, feed](phase-19-contract-integration.md) | frontend | F | 12-18 and the backend contract | `feature/github-sign-in-and-feed` | 2d | Pending |
-| 20 | [Fidelity review, docs and stage closure](phase-20-fidelity-review-and-stage-closure.md) | frontend, workspace | G | 19 (or 18 when the backend is late) | `docs/web-design-system-guide`, `docs/web-shell-stage-closure` | 1d | Pending |
-| 21 | [Release v0.2.0](phase-21-release-v0-2-0.md) | frontend | H | 20 | `release/0.2.0` | 0.5d | Pending |
+| 1 | [Prototype intake](phase-01-prototype-intake.md) | frontend | A | — | `chore/depth-v2-prototype` | 0.5d | Done (frontend #23) |
+| 2 | [Design system decisions and font licence](phase-02-design-system-decisions.md) | workspace | A | — | `chore/web-design-system-decisions` | 1d | Done (workspace #25, #27) |
+| 3 | [Policy bundle sync](phase-03-policy-bundle-sync.md) | frontend | B | 2 | `chore/policy-bundle-font-licence` | 0.25d | Done (frontend #24, #25) |
+| 4 | [Tokens, fonts, theme and locale foundation](phase-04-tokens-fonts-theme-foundation.md) | frontend | B | 1, 3 | `feature/design-tokens-and-theme` | 2d | Done (#26) |
+| 5 | [UI kit route and fidelity harness](phase-05-ui-kit-and-fidelity-harness.md) | frontend | B | 4 | `feature/ui-kit-and-fidelity-harness` | 2.25d | Done (#27) |
+| 6 | [Actions and form controls](phase-06-actions-and-form-controls.md) | frontend | C | 5 | `feature/ui-actions-and-inputs` | 1.5d | Done (#29) |
+| 7 | [Overlays and feedback](phase-07-overlays-and-feedback.md) | frontend | C | 5 | `feature/ui-overlays-and-feedback` | 1.5d | Done (#36) |
+| 8 | [Data display and states](phase-08-data-display-and-states.md) | frontend | C | 5 | `feature/ui-data-display` | 1.5d | Done (#31) |
+| 9 | [Charts](phase-09-charts.md) | frontend | C | 5 | `feature/ui-charts` | 1.5d | Done (#30) |
+| 10 | [App shell, navigation and route motion](phase-10-app-shell-and-navigation.md) | frontend | D | 6, 7, 8, 11 | `feature/app-shell-and-navigation` | 2.75d | Done (#39) |
+| 11 | [BFF data layer and session store](phase-11-bff-data-layer-and-session.md) | frontend | C | 4 | `feature/bff-data-and-session` | 1.5d | Done (#28, #33) |
+| 12 | [Command palette and shortcuts](phase-12-command-palette-and-shortcuts.md) | frontend | E | 10 | `feature/command-palette-and-shortcuts` | 1d | Done (#43) |
+| 13 | [Landing and auth screens](phase-13-landing-and-auth-screens.md) | frontend | E | 10, 11 | `feature/landing-and-auth-screens` | 2.5d | Done (#44) |
+| 14 | [Public core screens](phase-14-public-core-screens.md) | frontend | E | 9, 10, 11 | `feature/public-core-screens` | 3.5d | Done (#45) |
+| 15 | [Bento home dashboard](phase-15-bento-home-dashboard.md) | frontend | E | 9, 10, 11 | `feature/bento-home-dashboard` | 3d | Done (#46) |
+| 16 | [Member account screens](phase-16-member-account-screens.md) | frontend | E | 9, 10, 11 | `feature/member-account-screens` | 3d | Done (#55) |
+| 17 | [Admin screens](phase-17-admin-screens.md) | frontend | E | 9, 10, 11 | `feature/admin-screens` | 3d | Done (#56, #58) |
+| 18 | [Installable PWA](phase-18-installable-pwa.md) | frontend | E | 10, 11 | `feature/installable-pwa` | 1d | Done (#50) |
+| 19 | [Contract integration: sign-in, current user, feed](phase-19-contract-integration.md) | frontend | F | 12-18 and the backend contract | `feature/github-sign-in-and-feed` | 2d | Done (#62) |
+| 20 | [Fidelity review, docs and stage closure](phase-20-fidelity-review-and-stage-closure.md) | frontend, workspace | G | 19 (or 18 when the backend is late) | `docs/web-design-system-guide`, `docs/web-shell-stage-closure` | 1d | In progress (frontend #64, #69 merged; fidelity counts, docs and owner sign-in pending) |
+| 21 | [Release v0.2.0](phase-21-release-v0-2-0.md) | frontend | H | 20 | `release/0.2.0` | 0.5d | In progress (`release/0.2.0` cut at `dd6f3c5`; release PR frontend #70 open, not merged) |
 
 Groups: **A** = 1, 2. **B** = 3, then 4, then 5 (sequential). **C** = 6, 7, 8, 9, 11. **D** = 10. **E** = 12, 13, 14, 15, 16, 17, 18. **F** = 19 (starts when the backend contract is merged on backend `develop`; groups A-E never wait for it). **G** = 20. **H** = 21 (after 20 has recorded the Stage 3 evidence).
 

@@ -1,7 +1,7 @@
 ---
 phase: 12
 title: "Phase 12: Command palette and shortcuts help"
-status: pending
+status: completed
 priority: P2
 effort: 1d
 dependencies: [10]

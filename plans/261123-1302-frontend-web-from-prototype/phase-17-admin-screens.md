@@ -1,7 +1,7 @@
 ---
 phase: 17
 title: "Phase 17: Admin screens"
-status: pending
+status: completed
 priority: P3
 effort: 3d
 dependencies: [9, 10, 11]

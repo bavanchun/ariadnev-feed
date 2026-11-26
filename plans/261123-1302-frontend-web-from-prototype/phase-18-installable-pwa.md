@@ -1,7 +1,7 @@
 ---
 phase: 18
 title: "Phase 18: Installable PWA"
-status: pending
+status: completed
 priority: P2
 effort: 1d
 dependencies: [10, 11]
@@ -46,6 +46,7 @@ Owns: `src/pwa/**` (service worker source, registration, update and install prom
 1. **Manifest**: `name` "AriadnevFeed", `short_name`, `description` (English; the manifest cannot switch language, so the Vietnamese name is not used), `start_url: "/"`, `scope: "/"`, `display: "standalone"`, `background_color` and `theme_color` from the dark tokens, icons 192, 512 and a maskable 512, `id`. Head: `<link rel="manifest">`, `theme-color` metas for dark and light, `apple-touch-icon`.
 2. **Icons**: `scripts/render-app-icons.mjs` renders the brand mark SVG to the PNG sizes with Playwright (already a dev dependency) and writes `public/icons/`; the PNGs are committed and the script documented, so no new image tool is needed.
 3. **Service worker**: precache hashed client assets and fonts; navigation requests network first with a 3 s timeout, falling back to the precached `/offline` page; runtime cache `digest-pages` for `/digest/*` navigations, network first, at most 14 entries, 14 days, storing only responses the server marks `X-AV-Cacheable: public` (the digest routes add this header when they serve real digests to a request without a session; a page rendered for a signed-in user carries `Cache-Control: private, no-store` from phase 11 and never this header; nothing else sets it yet); never cache responses with `Cache-Control: private` or `no-store`, never cache `/auth/*`, server functions, `/admin/*` or `/account/*`; skip waiting only when the user accepts the update.
+   - Changed on 2026-11-26 in frontend PR #64: live-page navigations no longer have the 3 s timeout (the offline page answers only a network error), and `/sign-in`, `/auth/*` and the BFF/API paths are left to the server; the 3 s had no recorded reason and showed the offline page to an online user in the middle of sign-in. The `digest-pages` timeout stays.
 4. **Registration and prompts**: register after load in production builds only; when a new worker waits, a toast "A new version is ready" with Reload; an "Install app" action in the session menu and the palette when `beforeinstallprompt` fires, and an instructions dialog on iOS Safari; nothing pops up unprompted.
 5. **Offline page** (`/offline`, bare layout): the prototype's system screen style with an offline message, Retry and a list of cached digest pages when any exist (read from the cache, real entries only).
 6. Going offline while browsing shows a polite toast once; coming back online shows nothing.

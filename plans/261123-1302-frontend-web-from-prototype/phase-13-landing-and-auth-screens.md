@@ -1,7 +1,7 @@
 ---
 phase: 13
 title: "Phase 13: Landing and auth screens"
-status: pending
+status: completed
 priority: P1
 effort: 2.5d
 dependencies: [10, 11]

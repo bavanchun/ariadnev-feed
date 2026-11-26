@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Phase 8: Data display and states"
-status: pending
+status: completed
 priority: P1
 effort: 1.5d
 dependencies: [5]

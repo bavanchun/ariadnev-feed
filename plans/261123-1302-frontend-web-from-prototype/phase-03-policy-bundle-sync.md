@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Phase 3: Policy bundle sync"
-status: pending
+status: completed
 priority: P1
 effort: 0.25d
 dependencies: [2]

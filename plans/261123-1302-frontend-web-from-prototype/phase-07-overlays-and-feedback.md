@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Phase 7: Overlays and feedback"
-status: pending
+status: completed
 priority: P1
 effort: 1.5d
 dependencies: [5]

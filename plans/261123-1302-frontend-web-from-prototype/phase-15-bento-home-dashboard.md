@@ -1,7 +1,7 @@
 ---
 phase: 15
 title: "Phase 15: Bento home dashboard"
-status: pending
+status: completed
 priority: P1
 effort: 3d
 dependencies: [9, 10, 11]

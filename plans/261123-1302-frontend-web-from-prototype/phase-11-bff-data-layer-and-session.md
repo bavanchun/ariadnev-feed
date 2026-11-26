@@ -1,7 +1,7 @@
 ---
 phase: 11
 title: "Phase 11: BFF data layer and session store"
-status: pending
+status: completed
 priority: P1
 effort: 1.5d
 dependencies: [4]

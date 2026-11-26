@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Phase 4: Tokens, fonts, theme and locale foundation"
-status: pending
+status: completed
 priority: P1
 effort: 2d
 dependencies: [1, 3]

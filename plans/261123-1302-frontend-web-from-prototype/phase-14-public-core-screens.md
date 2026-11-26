@@ -1,7 +1,7 @@
 ---
 phase: 14
 title: "Phase 14: Public core screens"
-status: pending
+status: completed
 priority: P1
 effort: 3.5d
 dependencies: [9, 10, 11]
