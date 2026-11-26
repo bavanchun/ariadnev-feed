@@ -1,7 +1,7 @@
 ---
 phase: 20
 title: "Phase 20: Fidelity review, docs and stage closure"
-status: in-progress
+status: completed
 priority: P1
 effort: 1d
 dependencies: [19]
@@ -54,13 +54,13 @@ Workspace: `docs/roadmap/roadmap.md`, `docs/architecture/overview.md`, `docs/rul
 
 ## Todo
 
-- [ ] All suites run; report assembled
-- [ ] Project lead's review recorded; owner invited
-- [ ] Owner's real sign-in recorded, or reported as pending
-- [ ] Admin guard with a real session: the sign-in callback takes `roles` only from the /v1/me response's roles field, and a missing or non-array field becomes []; a unit test shows a /v1/me body without roles gives a session that `isAdmin` rejects; a signed-in member e2e spec (403 and `private, no-store` on the eight admin paths, the 403 screen on /admin) passes with a member storage state from the backend development sign-in on the local stack, in a CI gap; the owner's real sign-in stays the final check
-- [ ] Frontend docs updated (EN and VI)
-- [ ] Workspace roadmap, architecture and rules updated (EN and VI)
-- [ ] Plan status synced
+- [x] All suites run; report assembled
+- [x] Project lead's review recorded; owner invited
+- [x] Owner's real sign-in recorded, or reported as pending (pending by the owner's decision, frontend #73)
+- [x] Admin guard with a real session: the sign-in callback takes `roles` only from the /v1/me response's roles field, and a missing or non-array field becomes []; a unit test shows a /v1/me body without roles gives a session that `isAdmin` rejects; a signed-in member e2e spec (403 and `private, no-store` on the eight admin paths, the 403 screen on /admin) passes with a member storage state from the backend development sign-in on the local stack, in a CI gap; the owner's real sign-in stays the final check
+- [x] Frontend docs updated (EN and VI)
+- [x] Workspace roadmap, architecture and rules updated (EN and VI)
+- [x] Plan status synced
 
 ## Roles and hand-off
 

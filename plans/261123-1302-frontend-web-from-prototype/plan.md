@@ -1,7 +1,7 @@
 ---
 title: "Frontend web from the Depth v2 prototype"
 description: "Build the real AriadnevFeed web app on the approved Depth v2 prototype: a token-exact design system, accessible product components, purposeful motion, every prototype route, the populated design of every prototype screen checked in the kit, the SSR web shell through the BFF, an installable PWA, the bento dashboard, and frontend release v0.2.0."
-status: in-progress
+status: completed
 priority: P1
 effort: 36.75d
 branch: develop
@@ -95,8 +95,8 @@ Groups run in order A to H. Phases inside a group run in parallel; their file ow
 | 17 | [Admin screens](phase-17-admin-screens.md) | frontend | E | 9, 10, 11 | `feature/admin-screens` | 3d | Done (#56, #58) |
 | 18 | [Installable PWA](phase-18-installable-pwa.md) | frontend | E | 10, 11 | `feature/installable-pwa` | 1d | Done (#50) |
 | 19 | [Contract integration: sign-in, current user, feed](phase-19-contract-integration.md) | frontend | F | 12-18 and the backend contract | `feature/github-sign-in-and-feed` | 2d | Done (#62) |
-| 20 | [Fidelity review, docs and stage closure](phase-20-fidelity-review-and-stage-closure.md) | frontend, workspace | G | 19 (or 18 when the backend is late) | `docs/web-design-system-guide`, `docs/web-shell-stage-closure` | 1d | In progress (frontend #64, #69 merged; fidelity counts, docs and owner sign-in pending) |
-| 21 | [Release v0.2.0](phase-21-release-v0-2-0.md) | frontend | H | 20 | `release/0.2.0` | 0.5d | In progress (`release/0.2.0` cut at `dd6f3c5`; release PR frontend #70 open, not merged) |
+| 20 | [Fidelity review, docs and stage closure](phase-20-fidelity-review-and-stage-closure.md) | frontend, workspace | G | 19 (or 18 when the backend is late) | `docs/web-design-system-guide`, `docs/web-shell-stage-closure` | 1d | Done (frontend #64, #69; workspace #42) |
+| 21 | [Release v0.2.0](phase-21-release-v0-2-0.md) | frontend | H | 20 | `release/0.2.0` | 0.5d | Done (frontend #70, #74; tag `v0.2.0`) |
 
 Groups: **A** = 1, 2. **B** = 3, then 4, then 5 (sequential). **C** = 6, 7, 8, 9, 11. **D** = 10. **E** = 12, 13, 14, 15, 16, 17, 18. **F** = 19 (starts when the backend contract is merged on backend `develop`; groups A-E never wait for it). **G** = 20. **H** = 21 (after 20 has recorded the Stage 3 evidence).
 
