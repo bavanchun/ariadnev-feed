@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: d5c529f7949dbdb06c39638a0b24b17f08b2557fd53b752904d491b711a432ce
+source_sha256: 40870bc72f3e70ca0f251a7563e9e9214b3f80b2744901570a804bbf23a8b213
 ---
 
 # Tổng quan kiến trúc
@@ -9,7 +9,7 @@ source_sha256: d5c529f7949dbdb06c39638a0b24b17f08b2557fd53b752904d491b711a432ce
 
 ## Bối cảnh hệ thống
 
-Trình duyệt nhận trang render phía máy chủ từ Cloudflare Workers. Lệnh gọi API có xác thực đi qua BFF khi BFF được triển khai. Hai host .NET dùng chung PostgreSQL, gọi trực tiếp qua gRPC và chuyển sự kiện qua RabbitMQ. Aspire khởi động các dịch vụ local, gồm bộ Grafana (local, hoặc nội bộ trên máy production) nhận telemetry. Xem [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) và [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
+Trình duyệt nhận trang render phía máy chủ từ Cloudflare Workers. Lệnh gọi API của ứng dụng web đi qua BFF trên Workers ([Ứng dụng web và BFF](#ứng-dụng-web-và-bff)). Hai host .NET dùng chung PostgreSQL, gọi trực tiếp qua gRPC và chuyển sự kiện qua RabbitMQ. Aspire khởi động các dịch vụ local, gồm bộ Grafana (local, hoặc nội bộ trên máy production) nhận telemetry. Xem [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) và [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
 
 ```mermaid
 flowchart TD
@@ -72,6 +72,14 @@ flowchart TD
     Edge -->|"Ranh giới tường lửa (chặn 172.30.224.0/19 tới LAN/tailnet/link-local)"| Blocked
     Egress -->|"Ranh giới tường lửa (chặn 172.30.224.0/19 tới LAN/tailnet/link-local)"| Blocked
 ```
+
+## Ứng dụng web và BFF
+
+Frontend là ứng dụng TanStack Start render phía máy chủ cho Cloudflare Workers. Màn hình gọi server function, và chỉ máy chủ gọi backend, qua client sinh từ hợp đồng OpenAPI đã commit. Server function trả về view model, không bao giờ trả access token, refresh token hay ID token. Trình duyệt chỉ tự truy cập origin của API bằng điều hướng cấp trang khi đăng nhập và đăng xuất. Xem [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) và [ADR 0023](../adr/0023-store-bff-sessions-in-durable-objects.md).
+
+**Kho phiên.** Mỗi mã phiên có một Durable Object riêng dùng SQLite, giữ token, thông tin tóm tắt người dùng và token CSRF. Trình duyệt chỉ giữ mã phiên trong cookie `__Host-av-session` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`). Phiên kết thúc sau 14 ngày không dùng hoặc tối đa 30 ngày. Cùng kho đó giữ mỗi lần đăng nhập đang dở (state, nonce, PKCE verifier và đường dẫn quay về), chỉ được đọc một lần và hết hạn sau 10 phút. Object xếp tuần tự việc làm mới token, nên các request đồng thời chỉ đổi refresh token một lần; chỉ `invalid_grant` mới kết thúc phiên. Request thay đổi trạng thái phải qua kiểm tra origin và mang token CSRF của phiên; bước bắt đầu đăng nhập (`POST /auth/github`) chỉ cần kiểm tra origin. Khi đăng xuất, BFF thử thu hồi refresh token, rồi huỷ phiên và xoá cookie kể cả khi thu hồi thất bại.
+
+**Tính năng khả dụng.** Một tính năng phụ thuộc API được bật khi tài nguyên gốc (`GET /v1`) có link relation của nó. Một số tên relation mới chỉ là dự kiến vì backend chưa công bố; `src/lib/api/features.ts` trong frontend đánh dấu chúng. Đăng nhập còn cần `OIDC_ISSUER`, `OIDC_CLIENT_ID` và tài liệu discovery trả lời tại một link cùng origin với issuer. Với mỗi tính năng, máy chủ báo `available`, `unavailable` hoặc `unreachable`; khi chưa cấu hình URL gốc của API, mọi tính năng là `unavailable`. Máy chủ giữ tài liệu gốc ẩn danh trong bộ nhớ 60 giây, và request mang token không bao giờ dùng bản đó.
 
 ## Hướng phụ thuộc giữa các project backend
 
@@ -163,19 +171,21 @@ sequenceDiagram
 
 ### Đăng nhập GitHub và cấp token cho BFF
 
-Trình duyệt đi qua BFF tới `/v1/connect/authorize` kèm PKCE `S256`. API chuyển hướng qua OpenIddict GitHub client (không yêu cầu scope), liên kết người dùng bằng mã số GitHub trong schema `identity`, đặt cookie `__Host-ariadnev-signin` trên origin API và trả authorization code về callback của BFF. BFF đổi code từ máy chủ sang máy chủ để lấy access token mã hoá, ID token đã ký và refresh token xoay vòng, rồi gọi `GET /v1/me` với `Authorization: Bearer`.
+Form đăng nhập gửi POST tới route `/auth/github` của BFF. BFF tạo state, nonce và PKCE verifier, giữ chúng trong kho phiên, chỉ đưa cho trình duyệt một mã giao dịch trong cookie `__Host-av-auth` (10 phút) rồi chuyển nó tới `/v1/connect/authorize` kèm PKCE `S256`. API chuyển hướng qua OpenIddict GitHub client (không yêu cầu scope), liên kết người dùng bằng mã số GitHub trong schema `identity`, đặt cookie `__Host-ariadnev-signin` trên origin API và trả authorization code về callback của BFF. Tại `/auth/callback`, BFF lấy lần đăng nhập đang dở đúng một lần, kiểm `state` và `iss`, đổi code từ máy chủ sang máy chủ để lấy access token mã hoá, ID token đã ký và refresh token xoay vòng, xác minh ID token rồi gọi `GET /v1/me` với `Authorization: Bearer` (nếu lời gọi này lỗi, BFF lấy thông tin tóm tắt người dùng từ ID token). Sau đó BFF tạo phiên, đặt `__Host-av-session`, xoá `__Host-av-auth` và chuyển hướng tới đường dẫn quay về (mặc định `/home`). Khi thất bại, trình duyệt quay về `/sign-in` kèm mã lỗi của riêng BFF.
 
 ```mermaid
 sequenceDiagram
     accTitle: Đăng nhập GitHub và cấp token qua OpenIddict
-    accDescr: Trình duyệt đăng nhập qua BFF, máy chủ OpenIddict của API và GitHub. BFF đổi authorization code phía máy chủ và gọi endpoint người dùng hiện tại bằng bearer token.
+    accDescr: Trình duyệt đăng nhập qua BFF, máy chủ OpenIddict của API và GitHub. BFF giữ lần đăng nhập đang dở trong kho phiên, đổi authorization code phía máy chủ, gọi endpoint người dùng hiện tại bằng bearer token rồi tạo phiên; trình duyệt chỉ nhận cookie phiên.
     participant Browser as Trình duyệt
     participant Bff as Web BFF (ariadnev-feed-web)
+    participant Store as Kho phiên · Durable Object
     participant Api as API · OpenIddict (/v1/connect/*)
     participant GitHub as GitHub OAuth (hoặc stand-in local)
     participant Pg as PostgreSQL (schema identity)
-    Browser->>Bff: Bắt đầu đăng nhập
-    Bff-->>Browser: 302 /v1/connect/authorize (PKCE S256)
+    Browser->>Bff: Bắt đầu đăng nhập (POST /auth/github)
+    Bff->>Store: Lưu state, nonce, PKCE verifier, đường dẫn quay về
+    Bff-->>Browser: 302 /v1/connect/authorize (PKCE S256) + Set-Cookie __Host-av-auth
     Browser->>Api: GET /v1/connect/authorize
     Api-->>Browser: 302 GitHub authorize (không scope)
     Browser->>GitHub: Xác nhận đăng nhập
@@ -187,10 +197,15 @@ sequenceDiagram
     Browser->>Api: GET /v1/connect/authorize (kèm cookie đăng nhập)
     Api-->>Browser: 302 /auth/callback?code&state
     Browser->>Bff: GET /auth/callback?code&state
+    Bff->>Store: Lấy lần đăng nhập đang dở (đọc một lần)
+    Bff->>Bff: Kiểm state và iss
     Bff->>Api: POST /v1/connect/token (Basic auth + PKCE verifier)
     Api-->>Bff: 200 access_token (JWE) + id_token (RS256) + refresh_token
+    Bff->>Bff: Xác minh ID token
     Bff->>Api: GET /v1/me (Authorization: Bearer)
     Api-->>Bff: 200 CurrentUser (HAL-FORMS, private no-store)
+    Bff->>Store: Tạo phiên (token, tóm tắt người dùng, token CSRF)
+    Bff-->>Browser: 302 đường dẫn quay về + Set-Cookie __Host-av-session, xoá __Host-av-auth
 ```
 
 ## Thay đổi hợp đồng API

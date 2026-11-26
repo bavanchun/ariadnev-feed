@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/roadmap.md
-source_sha256: 95b890a5579ead0f836b151d7955f903dbd6a5c1c45de8a822c4b35ee6e5f588
+source_sha256: 28c51987712be9d8fbb9157fbdeb3ae738f9a6641566aa8a6487934f6c05d7e5
 ---
 
 # Lộ trình triển khai
@@ -26,6 +26,15 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
 
 - **Giai đoạn 0**: Hoàn tất (`2026-11-23`; cả bốn repo đã phát hành `v0.1.0`).
 - **Giai đoạn 1A**: Backend đã phát hành `v0.2.0` trên `main` (`2026-11-24`); còn một mục nghiệm thu mở: đồng bộ hợp đồng phía frontend (API-09) — xem [slice-evidence.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/slice-evidence.md) và [release-0.2.0.md](../../../plans/261123-1302-backend-first-slice-and-github-sign-in/reports/release-0.2.0.md).
+- **Giai đoạn 1B**: Design system đã có trong frontend, dựng từ prototype Depth v2 được chọn; chưa đóng cho tới khi bản rà soát độ khớp giao diện hoàn tất và được duyệt (trạng thái ngày `2026-11-26`). Bằng chứng: prototype ([#23](https://github.com/bavanchun/ariadnev-feed-frontend/pull/23)), token, font tự lưu trữ có subset tiếng Việt, giao diện sáng và tối cùng cài đặt chuyển động ([#26](https://github.com/bavanchun/ariadnev-feed-frontend/pull/26)), trang kit sống và các phép so sánh với prototype ([#27](https://github.com/bavanchun/ariadnev-feed-frontend/pull/27)), component và biểu đồ ([#29](https://github.com/bavanchun/ariadnev-feed-frontend/pull/29), [#30](https://github.com/bavanchun/ariadnev-feed-frontend/pull/30), [#31](https://github.com/bavanchun/ariadnev-feed-frontend/pull/31), [#36](https://github.com/bavanchun/ariadnev-feed-frontend/pull/36)) và bảng bento ([#46](https://github.com/bavanchun/ariadnev-feed-frontend/pull/46)).
+- **Khung web Giai đoạn 3**: Đã dựng trên `develop` của frontend (các pull request đã merge từ [#23](https://github.com/bavanchun/ariadnev-feed-frontend/pull/23) tới [#69](https://github.com/bavanchun/ariadnev-feed-frontend/pull/69)); giai đoạn chưa đóng (trạng thái ngày `2026-11-26`). Pull request phát hành [#70](https://github.com/bavanchun/ariadnev-feed-frontend/pull/70) vào `main` còn mở, nên frontend `v0.2.0` chưa phát hành, và ứng dụng web chưa được triển khai production.
+  - Render phía máy chủ qua BFF bằng tiếng Việt và tiếng Anh: [#28](https://github.com/bavanchun/ariadnev-feed-frontend/pull/28), [#39](https://github.com/bavanchun/ariadnev-feed-frontend/pull/39), [#61](https://github.com/bavanchun/ariadnev-feed-frontend/pull/61), [#62](https://github.com/bavanchun/ariadnev-feed-frontend/pull/62). Bản sửa chuyển ngôn ngữ ở [#61](https://github.com/bavanchun/ariadnev-feed-frontend/pull/61) chỉ mới được đo trên Chromium.
+  - Ứng dụng cài đặt được, có trang ngoại tuyến: [#50](https://github.com/bavanchun/ariadnev-feed-frontend/pull/50). Chưa route bản tin nào đánh dấu trang của mình là được cache, nên bài kiểm bản tin ngoại tuyến tự cấp header phản hồi đó.
+  - Bảng bento kéo thả, đổi kích thước và lưu bố cục: [#46](https://github.com/bavanchun/ariadnev-feed-frontend/pull/46). Bố cục chỉ được lưu trên thiết bị.
+  - Luồng từ web tới API qua BFF: [#62](https://github.com/bavanchun/ariadnev-feed-frontend/pull/62), [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64). Luồng chạy local với đăng nhập phát triển của backend (kết quả ở [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64)); CI không có backend nên không chạy.
+  - **Đang chờ**: lần đăng nhập GitHub thật duy nhất của chủ dự án qua ứng dụng web chưa được ghi nhận.
+  - **Đang chờ**: hoàn tất và duyệt bản rà soát độ khớp giao diện.
+  - Issue frontend còn mở: [#63](https://github.com/bavanchun/ariadnev-feed-frontend/issues/63), [#65](https://github.com/bavanchun/ariadnev-feed-frontend/issues/65), [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66), [#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67), [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68). Trong đó có các bài kiểm giao diện khi đã đăng nhập chưa đạt hết ([#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66), [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68)) và việc trang chủ trên điện thoại bị xê dịch bố cục ở lần vẽ đầu ([#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67)).
 - **Lưu trữ backend trên HP**: đang chạy trực tuyến từ 2026-11-25 (`v0.3.3`, bản phát hành đầu `v0.3.0`, [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md), [hosting-evidence.md](../../../plans/261124-1030-host-backend-on-hp-behind-cloudflare-tunnel/reports/hosting-evidence.md)); các cổng mở công chúng Giai đoạn 9 (IaC đã duyệt, kịch bản thử tải, rà soát pháp lý) vẫn mở.
 
 ## Lớp kiểm thử theo giai đoạn

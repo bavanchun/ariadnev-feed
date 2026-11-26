@@ -1,6 +1,6 @@
 ---
 source: docs/rules/frontend.md
-source_sha256: c3465ddc390cf4ab55f59b71bc99de80feaf43aacc8ebbb4747c7f033ce9f4f4
+source_sha256: 5a3c7963996fcf408f2376b8ec81709177383af438ba2a89bee10410c916cbf1
 ---
 # Luật frontend
 
@@ -9,12 +9,12 @@ Nhóm FE. Áp dụng cho repo `frontend` (TanStack Start trên Cloudflare Worker
 | Mã | Luật | Lý do | Cưỡng chế bằng |
 |---|---|---|---|
 | FE-01 | Dựng app bằng TanStack Start và render phía server (SSR). | Lần vẽ đầu và trình thu thập cần HTML; cache ở edge cần render từ server. | Scaffold và build ở job CI `verify`; review. |
-| FE-02 | Trình duyệt không bao giờ gọi backend. Nó chỉ gọi server function, và các hàm đó gọi backend (backend-for-frontend). | Backend không với tới được từ script của trang, và token ở lại phía server. | Review; test e2e khẳng định không có request thẳng tới backend. |
-| FE-03 | Access token và refresh token không bao giờ xuống trình duyệt. Trình duyệt chỉ giữ cookie phiên `HttpOnly`. | Script bị chèn vào trang không đánh cắp được thứ trang không bao giờ thấy. | Review; test e2e soi vùng lưu trữ phía client và các phản hồi. |
+| FE-02 | Trình duyệt không bao giờ gọi backend. Nó chỉ gọi server function, và các hàm đó gọi backend (backend-for-frontend). | Backend không với tới được từ script của trang, và token ở lại phía server. | `tests/unit/bff-server-only.test.ts` và dấu server-only làm `pnpm build` đỏ khi code client import (job CI `verify`); `tests/e2e/bff/bff.spec.ts`: không request nào rời origin của ứng dụng trên trang trạng thái khi chưa cấu hình API (các job CI `e2e`); với backend local, `tests/e2e/journey/` kiểm feed và luồng đã đăng nhập (chỉ chạy local, không chạy trong CI); review. |
+| FE-03 | Access token và refresh token không bao giờ xuống trình duyệt. Trình duyệt chỉ giữ cookie phiên `HttpOnly`. | Script bị chèn vào trang không đánh cắp được thứ trang không bao giờ thấy. | `tests/unit/bff-server-only.test.ts` (không có tên token trong `src/lib/query/` hay `src/routes/`); `tests/e2e/bff/bff.spec.ts` (không có token trong vùng lưu trữ phía client và không có tên chỉ dành cho máy chủ trong các script mà trang giới thiệu (`/`) tham chiếu, khi không có phiên); với backend local, `tests/e2e/journey/signed-in.spec.ts` kiểm vùng lưu trữ, phản hồi và cookie phiên của người đã đăng nhập (chỉ chạy local, không chạy trong CI); review. |
 | FE-04 | Client API được sinh từ tài liệu OpenAPI đã commit và không bao giờ viết hay sửa tay. | Client không thể trôi khỏi hợp đồng (API-09). | Job CI `contract` (sinh lại rồi so khác biệt). |
 | FE-05 | Không có chuỗi giao diện ghi cứng. Mọi chuỗi lấy từ bộ thông điệp, bằng tiếng Việt và tiếng Anh. | Giao diện song ngữ vỡ ngay khi một chuỗi lách qua bộ thông điệp. | Khoá thông điệp có kiểu làm kiểm tra kiểu đỏ; quy tắc lint khi có; review. |
-| FE-06 | Token thiết kế (màu, thang chữ, khoảng cách, chuyển động) chỉ định nghĩa ở đúng một nơi và được dùng qua định nghĩa đó. | Token trung tính dùng chung giúp các sản phẩm Ariadnev khác dùng lại. | Review; kiểm trùng token được thêm khi design system hoàn thành. |
-| FE-07 | Mọi hiệu ứng chuyển động tôn trọng `prefers-reduced-motion`. | Chuyển động không được gây hại cho người đã tắt nó. | Kiểm e2e khi bật giảm chuyển động; review. |
+| FE-06 | Token thiết kế (màu, thang chữ, khoảng cách, chuyển động) chỉ định nghĩa ở đúng một nơi và được dùng qua định nghĩa đó. | Token trung tính dùng chung giúp các sản phẩm Ariadnev khác dùng lại. | `tests/unit/tokens.test.ts` (`src/styles/tokens.css` bằng token của prototype), `no-raw-colours.test.ts`, `no-arbitrary-values.test.ts` và `motion-tokens.test.ts` trong `tests/unit/` (job CI `verify`); review. |
+| FE-07 | Mọi hiệu ứng chuyển động tôn trọng `prefers-reduced-motion`. | Chuyển động không được gây hại cho người đã tắt nó. | Project Playwright `reduced-motion`: các spec gắn thẻ `@motion` chạy với `prefers-reduced-motion: reduce` (các job CI `e2e`); review. |
 | FE-08 | Prototype nằm trong `prototypes/` và không bao giờ được import từ `src/`. | Prototype là công cụ hỗ trợ thiết kế, không phải code sản phẩm. | Quy tắc ranh giới import trong lint; review. |
 
-Phần chỉ có review, và vì sao: FE-02, FE-03, FE-06 phụ thuộc vào cách code được viết, không phải một mẫu file mà linter hiện nay nhận ra. Mỗi luật sẽ có kiểm tra tự động ngay khi có code thật đầu tiên để thử.
+FE-02, FE-03, FE-06 và FE-07 có các kiểm tra tự động nêu trên trong repo frontend, còn lại vẫn do review: CI không có backend nên các kiểm tra cần đăng nhập thật chỉ chạy local; kiểm tra trên trình duyệt chỉ phủ những trang và hiệu ứng nó đi qua; và các test token không đánh giá được mọi cách một giá trị thiết kế có thể bị lặp.

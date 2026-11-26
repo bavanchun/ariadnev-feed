@@ -1,6 +1,6 @@
 ---
 source: docs/rules/enforcement-matrix.md
-source_sha256: 33521d73d15c15ddfe36b5f592c36d74f2bc85c80093f978011482aa75b84be1
+source_sha256: 45cddc82031097e0519352c719d82b6aa4839e4a7976217553d2860d932be3bd
 ---
 # Ma trận cưỡng chế
 
@@ -60,12 +60,12 @@ Tên cơ chế: `hook` là git hook của lefthook trong `.policy/lefthook-base.
 | DATA-05 | test tích hợp cho đỗ outbox, thử lại/dead-letter inbox, idempotency và truyền trace | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/{MessagingTests,InboxDeliveryTests,OutboxDeliveryTests,SharedTransactionTests}.cs`, `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Feed/FeedReadModelIntegrationTests.cs` | chặn trước | |
 | DATA-06 | không có | | chỉ review | Chưa chọn bộ lint thay đổi phá vỡ của proto; thêm vào CI khi proto module đầu tiên xuất hiện. |
 | FE-01 | scaffold và build | `frontend/.github/workflows/ci.yml` | chỉ review | Build chứng minh app biên dịch được, không chứng minh mọi trang render được phía server. |
-| FE-02 | test e2e | `frontend/e2e` | chỉ review | Test e2e chỉ phủ các đường nó đi qua; lời gọi thẳng trong code không đi qua cần người đọc. |
-| FE-03 | test e2e | `frontend/e2e` | chỉ review | Cùng giới hạn như FE-02. |
+| FE-02 | test đơn vị và dấu server-only khi build; e2e không có backend trong CI; luồng chạy local | `frontend/tests/unit/bff-server-only.test.ts`, `frontend/tests/e2e/bff/bff.spec.ts`, `frontend/tests/e2e/journey/` | chặn trước / chỉ review | CI không có backend và chỉ đi qua một số đường; luồng với backend chạy local, và lời gọi thẳng trong code không đi qua cần người đọc. |
+| FE-03 | test đơn vị; e2e kiểm vùng lưu trữ và bundle trong CI; luồng đã đăng nhập chạy local | `frontend/tests/unit/bff-server-only.test.ts`, `frontend/tests/e2e/bff/bff.spec.ts`, `frontend/tests/e2e/journey/signed-in.spec.ts` | chặn trước / chỉ review | Các kiểm tra với phiên thật chỉ chạy local và chỉ phủ những đường chúng đi qua. |
 | FE-04 | job CI `contract` sinh lại và so khác biệt | `frontend/.github/workflows/ci.yml` | chặn trước | |
 | FE-05 | khoá thông điệp có kiểu | bộ thông điệp của `frontend` | chỉ review | Một chuỗi ghi cứng trong JSX không phải lỗi kiểu. |
-| FE-06 | chưa có | | chỉ review | Kiểm trùng token cần design system tồn tại trước. |
-| FE-07 | e2e khi bật giảm chuyển động | `frontend/e2e` | chỉ review | Chỉ phủ các hiệu ứng được ghé qua. |
+| FE-06 | test đơn vị về khớp token, màu thô, giá trị tuỳ ý và token chuyển động | `frontend/tests/unit/{tokens,no-raw-colours,no-arbitrary-values,motion-tokens}.test.ts` | chặn trước / chỉ review | Test bắt được các dạng đã biết; một giá trị có lặp lại token bằng cách khác hay không cần người đọc. |
+| FE-07 | project Playwright `reduced-motion` | `frontend/playwright.config.ts`, `frontend/tests/e2e/` specs tagged `@motion` | chặn trước / chỉ review | Chỉ phủ các hiệu ứng được ghé qua. |
 | FE-08 | ranh giới import trong lint | `frontend/biome.json` | chặn trước | |
 | TEST-01 | job CI theo từng lớp; `gate` | `ci.yml` của mỗi repo | phát hiện sau | |
 | TEST-02 | check `required` của CI chạy toàn bộ bộ test | `ci.yml` của mỗi repo | chỉ review | "Yếu hơn" là phán đoán về ý nghĩa. |
@@ -74,7 +74,7 @@ Tên cơ chế: `hook` là git hook của lefthook trong `.policy/lefthook-base.
 | SEC-01 | gitleaks ở `hook` và `policy job` | `.policy/gitleaks.toml` | chặn trước | |
 | SEC-02 | chưa có | | chỉ review | Tính năng chưa tồn tại; pull request của nó thêm test. |
 | SEC-03 | test tích hợp cho `AddressGuard`, giới hạn kích thước/timeout và bảo vệ ghi đè ngoài `Development` | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Ingestion/{HttpFeedFetcherIntegrationTests,IngestionConfigurationTests,IngestionPipelineIntegrationTests}.cs` | chặn trước / chỉ review | Đã cưỡng chế cho bộ tải feed; các bộ tải ra ngoài tương lai (như endpoint AI tuỳ chỉnh) phải gắn cùng bộ chặn và thêm test. |
-| SEC-04 | test tích hợp cho thuộc tính cookie đăng nhập backend (`__Host-ariadnev-signin`); e2e cookie BFF chờ frontend | `backend/tests/AriadnevFeed.Api.IntegrationTests/Identity/{GitHubSignInFlowTests,OAuthSecurityTests}.cs` | phát hiện sau / chỉ review | Cookie đăng nhập backend đã được test trong CI; cưỡng chế cookie phiên BFF hạ cánh ở `frontend`. |
+| SEC-04 | test tích hợp cho cookie đăng nhập backend (`__Host-ariadnev-signin`); test đơn vị cho các cookie của BFF; luồng trình duyệt chạy local cho cookie phiên | `backend/tests/AriadnevFeed.Api.IntegrationTests/Identity/{GitHubSignInFlowTests,OAuthSecurityTests}.cs`, `frontend/tests/unit/{bff-cookie,auth-sign-in}.test.ts`, `frontend/tests/e2e/journey/signed-in.spec.ts` | phát hiện sau / chỉ review | Test phủ các cookie đang có, và kiểm tra trên trình duyệt chỉ chạy local; cookie mới cần người đọc. |
 | SEC-05 | chưa có | | chỉ review | Như SEC-02. |
 | SEC-06 | quét secret; review infra | `.policy/gitleaks.toml` | chỉ review | Phạm vi token là một cài đặt ở nhà cung cấp, nằm ngoài repo. |
 | OBS-01 | project `ServiceDefaults` | `backend/src/AriadnevFeed.ServiceDefaults` | chỉ review | Việc xuất dữ liệu được cấu hình trong code và kiểm bằng cách chạy stack. |

@@ -56,12 +56,12 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 | DATA-05 | integration tests for outbox parking, inbox retry/dead-lettering, idempotency, and trace propagation | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/{MessagingTests,InboxDeliveryTests,OutboxDeliveryTests,SharedTransactionTests}.cs`, `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Feed/FeedReadModelIntegrationTests.cs` | prevent | |
 | DATA-06 | none | | review | No proto breaking-change linter is chosen yet; add one to CI when the first module proto lands. |
 | FE-01 | scaffold and build | `frontend/.github/workflows/ci.yml` | review | A build proves the app compiles, not that every page renders on the server. |
-| FE-02 | e2e test | `frontend/e2e` | review | An e2e test covers the paths it visits; a direct call in unvisited code needs a reader. |
-| FE-03 | e2e test | `frontend/e2e` | review | Same limit as FE-02. |
+| FE-02 | unit test and server-only build marker; e2e without a backend in CI; local journey | `frontend/tests/unit/bff-server-only.test.ts`, `frontend/tests/e2e/bff/bff.spec.ts`, `frontend/tests/e2e/journey/` | prevent/review | CI has no backend and visits only some paths; the journey runs locally, and a direct call in unvisited code needs a reader. |
+| FE-03 | unit test; e2e storage and bundle checks in CI; local signed-in journey | `frontend/tests/unit/bff-server-only.test.ts`, `frontend/tests/e2e/bff/bff.spec.ts`, `frontend/tests/e2e/journey/signed-in.spec.ts` | prevent/review | The checks with a real session run only locally and cover only the paths they visit. |
 | FE-04 | `contract` CI job regenerates and diffs | `frontend/.github/workflows/ci.yml` | prevent | |
 | FE-05 | typed message keys | `frontend` message catalogue | review | A literal string in JSX is not a type error. |
-| FE-06 | none yet | | review | A duplicate-token check needs the design system to exist first. |
-| FE-07 | e2e with reduced motion | `frontend/e2e` | review | Only visited animations are covered. |
+| FE-06 | token parity, raw-colour, arbitrary-value and motion-token unit tests | `frontend/tests/unit/{tokens,no-raw-colours,no-arbitrary-values,motion-tokens}.test.ts` | prevent/review | The tests catch known forms; whether a value duplicates a token by another route needs a reader. |
+| FE-07 | Playwright `reduced-motion` project | `frontend/playwright.config.ts`, `frontend/tests/e2e/` specs tagged `@motion` | prevent/review | Only visited animations are covered. |
 | FE-08 | lint import boundary | `frontend/biome.json` | prevent | |
 | TEST-01 | CI jobs per layer; `gate` | each repo's `ci.yml` | detect | |
 | TEST-02 | `required` CI check runs the whole suite | each repo's `ci.yml` | review | "Weaker" is a judgement about meaning. |
@@ -70,7 +70,7 @@ Mechanism names: `hook` is a lefthook git hook from `.policy/lefthook-base.yml`;
 | SEC-01 | gitleaks in `hook` and `policy job` | `.policy/gitleaks.toml` | prevent | |
 | SEC-02 | none yet | | review | The feature does not exist; its pull request adds the test. |
 | SEC-03 | integration tests for `AddressGuard`, size/timeout limits, and non-Development override guard | `backend/tests/AriadnevFeed.Ingestion.IntegrationTests/Ingestion/{HttpFeedFetcherIntegrationTests,IngestionConfigurationTests,IngestionPipelineIntegrationTests}.cs` | prevent/review | Enforced on the feed fetcher; future outbound fetchers (such as custom AI endpoints) must wire the same guard and add tests. |
-| SEC-04 | integration tests for backend sign-in cookie attributes (`__Host-ariadnev-signin`); BFF cookie e2e pending frontend | `backend/tests/AriadnevFeed.Api.IntegrationTests/Identity/{GitHubSignInFlowTests,OAuthSecurityTests}.cs` | detect/review | Backend sign-in cookie is tested in CI; BFF session cookie enforcement lands in `frontend`. |
+| SEC-04 | integration tests for the backend sign-in cookie (`__Host-ariadnev-signin`); unit tests for the BFF cookies; local browser journey for the session cookie | `backend/tests/AriadnevFeed.Api.IntegrationTests/Identity/{GitHubSignInFlowTests,OAuthSecurityTests}.cs`, `frontend/tests/unit/{bff-cookie,auth-sign-in}.test.ts`, `frontend/tests/e2e/journey/signed-in.spec.ts` | detect/review | The tests cover the cookies that exist today, and the browser check runs only locally; a new cookie needs a reader. |
 | SEC-05 | none yet | | review | Same as SEC-02. |
 | SEC-06 | secret scan; infra review | `.policy/gitleaks.toml` | review | Token scope is a setting on the provider, outside the repo. |
 | OBS-01 | `ServiceDefaults` project | `backend/src/AriadnevFeed.ServiceDefaults` | review | Export is configured in code and checked by running the stack. |
