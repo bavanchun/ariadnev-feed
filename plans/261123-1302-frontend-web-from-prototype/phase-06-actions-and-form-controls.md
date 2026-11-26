@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Phase 6: Actions and form controls"
-status: pending
+status: completed
 priority: P1
 effort: 1.5d
 dependencies: [5]

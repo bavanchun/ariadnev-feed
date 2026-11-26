@@ -4,7 +4,7 @@ This is the agreed architecture for the foundation and the stages that build on 
 
 ## System context
 
-The browser receives server-rendered pages from Cloudflare Workers. Authenticated API calls go through the BFF once it is introduced. The two .NET hosts share PostgreSQL and use gRPC for direct calls and RabbitMQ for events. Aspire starts the local services, including the Grafana stack (local, or internal on the production host) that receives telemetry. See [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) and [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
+The browser receives server-rendered pages from Cloudflare Workers. The web app's calls to the API go through the BFF on Workers ([Web application and BFF](#web-application-and-bff)). The two .NET hosts share PostgreSQL and use gRPC for direct calls and RabbitMQ for events. Aspire starts the local services, including the Grafana stack (local, or internal on the production host) that receives telemetry. See [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) and [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
 
 ```mermaid
 flowchart TD
@@ -67,6 +67,14 @@ flowchart TD
     Edge -->|"Firewall boundary (172.30.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
     Egress -->|"Firewall boundary (172.30.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
 ```
+
+## Web application and BFF
+
+The frontend is a TanStack Start app rendered on the server for Cloudflare Workers. Screens call server functions, and only the server calls the backend, through the client generated from the committed OpenAPI contract. Server functions return view models, never an access, refresh or ID token. The browser visits the API origin itself only as top-level navigations during sign-in and sign-out. See [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) and [ADR 0023](../adr/0023-store-bff-sessions-in-durable-objects.md).
+
+**Session store.** Each session ID has its own SQLite-backed Durable Object holding the tokens, a user summary and a CSRF token. The browser holds only the session ID, in the `__Host-av-session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`). A session ends after 14 idle days or 30 days in all. The same store keeps each pending sign-in (state, nonce, PKCE verifier and return path), which is read once and expires after 10 minutes. The object serialises token refresh, so concurrent requests redeem a refresh token once; only `invalid_grant` ends the session. A state-changing request must pass an origin check and carry the session's CSRF token; the sign-in start (`POST /auth/github`) needs the origin check only. Sign-out tries to revoke the refresh token, then destroys the session and clears the cookie even if revocation fails.
+
+**Feature availability.** A feature that depends on the API is on when the root resource (`GET /v1`) carries its link relation. Some relation names are still only expected, because the backend has not published them; `src/lib/api/features.ts` in the frontend marks them. Sign-in also needs `OIDC_ISSUER`, `OIDC_CLIENT_ID` and a discovery document that answers at a link on the issuer's origin. For each feature the server reports `available`, `unavailable` or `unreachable`; with no API base URL configured, every feature is `unavailable`. It keeps the anonymous root document in memory for 60 seconds, and a request that carries a token never uses that copy.
 
 ## Backend project dependencies
 
@@ -158,19 +166,21 @@ sequenceDiagram
 
 ### GitHub sign-in and BFF token issuance
 
-The browser navigates through the BFF to `/v1/connect/authorize` with PKCE `S256`. The API redirects through OpenIddict's GitHub client (requesting zero scopes), links the user by numeric GitHub ID in the `identity` schema, sets the API-origin `__Host-ariadnev-signin` cookie, and returns an authorization code to the BFF callback. The BFF exchanges the code server-to-server for an encrypted access token, signed ID token, and rotating refresh token, then calls `GET /v1/me` with `Authorization: Bearer`.
+The sign-in form posts to the BFF route `/auth/github`. The BFF makes the state, nonce and PKCE verifier, keeps them in the session store, gives the browser only a transaction ID in the `__Host-av-auth` cookie (10 minutes) and sends it to `/v1/connect/authorize` with PKCE `S256`. The API redirects through OpenIddict's GitHub client (requesting zero scopes), links the user by numeric GitHub ID in the `identity` schema, sets the API-origin `__Host-ariadnev-signin` cookie, and returns an authorization code to the BFF callback. At `/auth/callback` the BFF takes the pending sign-in once, checks `state` and `iss`, exchanges the code server-to-server for an encrypted access token, signed ID token and rotating refresh token, validates the ID token and calls `GET /v1/me` with `Authorization: Bearer` (if that call fails, it takes the user summary from the ID token). It then creates the session, sets `__Host-av-session`, clears `__Host-av-auth` and redirects to the return path (`/home` by default). A failure returns to `/sign-in` with the BFF's own error code.
 
 ```mermaid
 sequenceDiagram
     accTitle: GitHub sign-in and token issuance through OpenIddict
-    accDescr: The browser signs in via the BFF, the API OpenIddict server and GitHub. The BFF exchanges the authorization code server-to-server and calls the current-user endpoint with a bearer token.
+    accDescr: The browser signs in via the BFF, the API OpenIddict server and GitHub. The BFF keeps the pending sign-in in its session store, exchanges the authorization code server-to-server, calls the current-user endpoint with a bearer token and creates the session, and the browser receives only a session cookie.
     participant Browser as Browser
     participant Bff as Web BFF (ariadnev-feed-web)
+    participant Store as Session store · Durable Object
     participant Api as API · OpenIddict (/v1/connect/*)
     participant GitHub as GitHub OAuth (or local stand-in)
     participant Pg as PostgreSQL (identity schema)
-    Browser->>Bff: Start sign-in
-    Bff-->>Browser: 302 /v1/connect/authorize (PKCE S256)
+    Browser->>Bff: Start sign-in (POST /auth/github)
+    Bff->>Store: Store state, nonce, PKCE verifier, return path
+    Bff-->>Browser: 302 /v1/connect/authorize (PKCE S256) + Set-Cookie __Host-av-auth
     Browser->>Api: GET /v1/connect/authorize
     Api-->>Browser: 302 GitHub authorize (no scopes)
     Browser->>GitHub: Approve sign-in
@@ -182,10 +192,15 @@ sequenceDiagram
     Browser->>Api: GET /v1/connect/authorize (with sign-in cookie)
     Api-->>Browser: 302 /auth/callback?code&state
     Browser->>Bff: GET /auth/callback?code&state
+    Bff->>Store: Take the pending sign-in (read once)
+    Bff->>Bff: Check state and iss
     Bff->>Api: POST /v1/connect/token (Basic auth + PKCE verifier)
     Api-->>Bff: 200 access_token (JWE) + id_token (RS256) + refresh_token
+    Bff->>Bff: Validate the ID token
     Bff->>Api: GET /v1/me (Authorization: Bearer)
     Api-->>Bff: 200 CurrentUser (HAL-FORMS, private no-store)
+    Bff->>Store: Create the session (tokens, user summary, CSRF token)
+    Bff-->>Browser: 302 return path + Set-Cookie __Host-av-session, clear __Host-av-auth
 ```
 
 ## API contract changes

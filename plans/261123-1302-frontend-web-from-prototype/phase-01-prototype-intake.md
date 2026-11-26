@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Phase 1: Prototype intake"
-status: pending
+status: completed
 priority: P1
 effort: 0.5d
 dependencies: []

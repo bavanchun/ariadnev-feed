@@ -1,7 +1,7 @@
 ---
 phase: 16
 title: "Phase 16: Member account screens"
-status: pending
+status: completed
 priority: P2
 effort: 3d
 dependencies: [9, 10, 11]

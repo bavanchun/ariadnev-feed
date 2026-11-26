@@ -1,7 +1,7 @@
 ---
 phase: 19
 title: "Phase 19: Contract integration: sign-in, current user, feed"
-status: pending
+status: completed
 priority: P1
 effort: 2d
 dependencies: [12, 13, 14, 15, 16, 17, 18]

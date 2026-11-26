@@ -1,7 +1,7 @@
 ---
 phase: 20
 title: "Phase 20: Fidelity review, docs and stage closure"
-status: pending
+status: in-progress
 priority: P1
 effort: 1d
 dependencies: [19]
@@ -57,6 +57,7 @@ Workspace: `docs/roadmap/roadmap.md`, `docs/architecture/overview.md`, `docs/rul
 - [ ] All suites run; report assembled
 - [ ] Project lead's review recorded; owner invited
 - [ ] Owner's real sign-in recorded, or reported as pending
+- [ ] Admin guard with a real session: the sign-in callback takes `roles` only from the /v1/me response's roles field, and a missing or non-array field becomes []; a unit test shows a /v1/me body without roles gives a session that `isAdmin` rejects; a signed-in member e2e spec (403 and `private, no-store` on the eight admin paths, the 403 screen on /admin) passes with a member storage state from the backend development sign-in on the local stack, in a CI gap; the owner's real sign-in stays the final check
 - [ ] Frontend docs updated (EN and VI)
 - [ ] Workspace roadmap, architecture and rules updated (EN and VI)
 - [ ] Plan status synced

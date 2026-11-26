@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Phase 2: Design system decisions and font licence"
-status: pending
+status: completed
 priority: P1
 effort: 1d
 dependencies: []

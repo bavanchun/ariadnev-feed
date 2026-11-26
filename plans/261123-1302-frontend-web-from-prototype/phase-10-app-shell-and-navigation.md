@@ -1,7 +1,7 @@
 ---
 phase: 10
 title: "Phase 10: App shell, navigation and route motion"
-status: pending
+status: completed
 priority: P1
 effort: 2.75d
 dependencies: [6, 7, 8, 11]

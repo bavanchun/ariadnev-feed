@@ -1,7 +1,7 @@
 ---
 phase: 9
 title: "Phase 9: Charts"
-status: pending
+status: completed
 priority: P2
 effort: 1.5d
 dependencies: [5]
