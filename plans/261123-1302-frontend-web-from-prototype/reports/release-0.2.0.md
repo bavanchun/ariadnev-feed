@@ -8,7 +8,8 @@ Status: in progress. The release PR is open and not merged. This record is fille
 |---|---|---|
 | `release/0.2.0` cut from `develop` | Done | `dd6f3c5` (the squash merge of frontend #69), cut by the git agent on 2026-11-26 |
 | Changelog generated | Done | `chore(release): generate the 0.2.0 changelog`, `a467998`; `git-cliff --unreleased --tag v0.2.0 --prepend CHANGELOG.md` with git-cliff 2.14.2; only `CHANGELOG.md` changed (54 added lines), the 0.1.0 section unchanged; 35 entries |
-| Release PR into `main` | Open, not merged | [frontend #70](https://github.com/bavanchun/ariadnev-feed-frontend/pull/70) `chore(release): 0.2.0`; CI run 45773889620 |
+| Stage docs fix on the release branch | Done | `f4e0cf3` (`README.md`, `AGENTS.md` and their Vietnamese copies: service worker routes, story 404, signed-in checks) and `4db262d` (the formatter's table padding for the same files); committed directly on `release/0.2.0` by the project manager's decision |
+| Release PR into `main` | Open, not merged | [frontend #70](https://github.com/bavanchun/ariadnev-feed-frontend/pull/70) `chore(release): 0.2.0`, head `4db262d`; CI run 45781510715 (runs 45773889620 and 45778686202 were superseded by the docs pushes; the second failed `verify` on the table padding fixed in `4db262d`) |
 | Merge into `main` with a merge commit | Pending | Waits for the gates below |
 | Tag `v0.2.0` on the merge commit | Pending | |
 | Merge-back PR `main` into `develop` | Pending | |
@@ -17,7 +18,7 @@ Status: in progress. The release PR is open and not merged. This record is fille
 
 | Gate | State | Evidence |
 |---|---|---|
-| Release PR CI green | Running | Run 45773889620 |
+| Release PR CI green | Running | Run 45781510715: `verify` passed; end-to-end shards running |
 | `develop` CI green on `dd6f3c5` | Pending | Run 45773599071: `verify` failed on a unit-test timeout (`tests/unit/check-packages.test.ts`, 5000 ms) while the same tree passed `verify` in the #69 run (45766941681) and in #70's run; one rerun of that job approved by the project manager, the timeout unchanged, the cause filed as an issue |
 | Phase 20 closed (fidelity review approved, docs merged) | Pending | This workspace closure PR; `reports/fidelity-review.md` counts not yet run |
 | `scripts/check-conformance.sh` exits 0 | Pending | Run after the checkouts are updated |
