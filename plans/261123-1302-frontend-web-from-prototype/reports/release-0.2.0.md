@@ -18,10 +18,10 @@ Status: in progress. The release PR is open and not merged. This record is fille
 
 | Gate | State | Evidence |
 |---|---|---|
-| Release PR CI green | Running | Run 45781510715: `verify` passed; end-to-end shards running |
-| `develop` CI green on `dd6f3c5` | Pending | Run 45773599071: `verify` failed on a unit-test timeout (`tests/unit/check-packages.test.ts`, 5000 ms) while the same tree passed `verify` in the #69 run (45766941681) and in #70's run; one rerun of that job approved by the project manager, the timeout unchanged, the cause filed as an issue |
-| Phase 20 closed (fidelity review approved, docs merged) | Pending | This workspace closure PR; `reports/fidelity-review.md` counts not yet run |
-| `scripts/check-conformance.sh` exits 0 | Pending | Run after the checkouts are updated |
+| Release PR CI green | Done | Run 45781510715 on `4db262d`: every job green, 956 end-to-end tests passed, none failed |
+| `develop` CI green on `dd6f3c5` | Done | Run 45773599071, attempt 2: the first attempt failed `verify` on a unit-test timeout (#71, 5000 ms unchanged) and one end-to-end shard on a kit-charts wait timeout while the host was loaded; the project manager approved one rerun of the failed jobs, and both passed |
+| Phase 20 closed (fidelity review approved, docs merged) | Pending merge | `reports/fidelity-review.md` approved by the project lead on 2026-11-26 (open points listed in its section 7); docs in this workspace closure PR and on `release/0.2.0` |
+| `scripts/check-conformance.sh` exits 0 | Done | Exit 0 on 2026-11-26 at 16:25 (43 pass, 5 not applicable) on workspace `9fc975e`, backend `fac003b`, frontend `dd6f3c5`, infra `76d4b04`, with `yq` 4.54.3 selected for the run (workspace #43); rerun after this PR merges |
 | Owner's real GitHub sign-in recorded, every line yes | Pending (owner) | Sent on 2026-11-26 at 12:51 (MacBook, frontend `40f7f1c`) |
 | Fresh-worktree gate on `dd6f3c5` | Pending | Phase 21 validation block |
 
@@ -31,4 +31,4 @@ Quoted in frontend #70 from the pre-grant of 2026-11-25, item 1, with the owner'
 
 ## Known limits
 
-Listed in frontend #70: #63, #65, #66 (admin frames), #67, #68, and the items in `release-0.2.0-notes-draft.md`.
+Listed in frontend #70: #63, #65, #66 (admin frames), #67, #68, #72 (first-load script size of `/`), and the items in `release-0.2.0-notes-draft.md`.
