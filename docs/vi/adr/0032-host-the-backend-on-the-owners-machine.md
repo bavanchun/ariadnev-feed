@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0032-host-the-backend-on-the-owners-machine.md
-source_sha256: 56ae11157cce3a4d92ae84850ed4fc383ba645ee507672e4d124fea65850c9fa
+source_sha256: df44a0e2220222aa5c6693337d9ef4273bad3accdb0775727d952b294371d9f4
 ---
 
 # 0032 Lưu trữ backend trên máy chủ sở hữu phía sau Cloudflare Tunnel
@@ -8,6 +8,8 @@ source_sha256: 56ae11157cce3a4d92ae84850ed4fc383ba645ee507672e4d124fea65850c9fa
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-24 theo quyết định của chủ dự án (`"Host công khai luôn"`, 2026-11-24 10:22 +07), các khuyến nghị `Q1–Q18` được chủ dự án chấp nhận (`"Đồng ý thay đổi backend ci.yml C1 và C2, và chấp nhận các khuyến nghị Q1–Q18"`, 2026-11-24 11:39 +07), và các quyết định thay mặt cho `Q2` và `Q6` của quản lý dự án theo uỷ quyền lúc 11:55. Sửa đổi [ADR 0008](0008-use-postgresql-ef-core-and-dapper.md), [ADR 0013](0013-use-aspire-for-local-development.md) và [ADR 0027](0027-issue-tokens-to-the-bff-through-openiddict.md).
+
+Các quyết định riêng về máy chủ đã được thay thế bởi [ADR 0034](0034-host-ariadnevfeed-on-asus.md).
 
 ## Bối cảnh
 

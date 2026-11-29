@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/roadmap.md
-source_sha256: 252409c627a90ddc14e366ffd98a7ee7199f399806e709cbe276f8261d25381c
+source_sha256: 8482ce7d5958e0d60aebff660d8b936ca3101d3bde985a5e472a1aaf530162a1
 ---
 
 # Lộ trình triển khai
@@ -19,7 +19,7 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
 | 6 | Tìm kiếm, cá nhân hoá và AI tuỳ chọn | Xong 4 và 5. | Tìm kiếm full-text và embedding hoạt động trên nội dung đã thu thập. Cá nhân hoá cần bản ghi đồng ý, có thể rút lại và xoá dữ liệu. Người dùng có thể nhập key AI cho tính năng tuỳ chọn. |
 | 7 | Giao diện cho agent | Xong 5. | API public giới hạn tần suất, client MCP từ xa kết nối được, và có `llms.txt`, bản Markdown cùng WebMCP. |
 | 8 | Bản tin hằng ngày và email | Xong 4. | Bản tin mỗi ngày có URL riêng theo ngày. Người đã đăng ký nhận được email và có thể huỷ đăng ký. |
-| 9 | Sẵn sàng production | Trước khi mở sản phẩm cho công chúng. | Backend chạy production trên máy chủ sở hữu phía sau Cloudflare Tunnel ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)), có sao lưu và giám sát đã kiểm chứng, IaC đã duyệt được áp dụng, thử tải theo kịch bản đại diện đạt và đã rà soát với chuyên gia pháp lý. |
+| 9 | Sẵn sàng production | Trước khi mở sản phẩm cho công chúng. | Backend dự kiến chạy production trên máy chủ sở hữu phía sau Cloudflare Tunnel ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), có sao lưu và giám sát đã kiểm chứng, IaC đã duyệt được áp dụng, thử tải theo kịch bản đại diện đạt và đã rà soát với chuyên gia pháp lý. |
 | Tuỳ chọn | Reddit, Product Hunt và Lobsters | Có văn bản cho phép của từng bên trước khi bắt đầu tích hợp bên đó. | Mỗi tích hợp được duyệt hoạt động trong phạm vi điều khoản bằng văn bản. Xem [ADR 0019](../adr/0019-define-product-scope-and-sources.md). |
 
 ## Trạng thái giai đoạn hiện tại
@@ -35,7 +35,7 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
   - **Đang chờ**: lần đăng nhập GitHub thật duy nhất của chủ dự án qua ứng dụng web chưa được ghi nhận.
   - **Đang chờ**: hoàn tất và duyệt bản rà soát độ khớp giao diện.
   - Issue frontend còn mở: [#63](https://github.com/bavanchun/ariadnev-feed-frontend/issues/63), [#65](https://github.com/bavanchun/ariadnev-feed-frontend/issues/65), [#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66), [#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67), [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68). Trong đó có các bài kiểm giao diện khi đã đăng nhập chưa đạt hết ([#66](https://github.com/bavanchun/ariadnev-feed-frontend/issues/66), [#68](https://github.com/bavanchun/ariadnev-feed-frontend/issues/68)) và việc trang chủ trên điện thoại bị xê dịch bố cục ở lần vẽ đầu ([#67](https://github.com/bavanchun/ariadnev-feed-frontend/issues/67)).
-- **Lưu trữ backend trên HP**: đang chạy trực tuyến từ 2026-11-25 (`v0.3.3`, bản phát hành đầu `v0.3.0`, [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md), [hosting-evidence.md](evidence/hp-hosting-evidence.md)); các cổng mở công chúng Giai đoạn 9 (IaC đã duyệt, kịch bản thử tải, rà soát pháp lý) vẫn mở.
+- **Chuyển máy chủ backend**. HP chạy backend từ ngày 25-11-2026. [Hồ sơ triển khai HP](evidence/hp-hosting-evidence.md) được giữ để tham khảo. ASUS là đích chuyển đã duyệt theo [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md).
 
 ## Lớp kiểm thử theo giai đoạn
 

@@ -24,7 +24,7 @@ The hourly hot set drives storage growth. Account for retention and rollups when
 | Neon Launch | Published rates were USD 0.106/CU-hour and USD 0.35/GB-month. The research estimated about USD 21/month at 0.25 CU continuously and 5 GB of storage. |
 | VPS size | The research estimated 4 GB RAM as a practical minimum with container memory limits, and 8 GB as a more comfortable size. |
 | VPS costs | Published examples for 4 GB were USD 24/month on DigitalOcean Basic and EUR 26.99/month on Hetzner CPX22 in Singapore. DigitalOcean availability for that plan in-region was unverified. The Hetzner order page showed unavailable at the time. |
-| Production host (current) | VPS and managed PostgreSQL costs are deferred while the owner's HP machine hosts the backend ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)). |
+| Production host (current) | VPS and managed PostgreSQL costs are deferred while the plan uses the owner's ASUS workstation to host the backend ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)). |
 
 Plan for roughly USD 20–25/month for the database once snapshot storage grows. Pick and price the VPS and database together in the same region at the production planning stage.
 
