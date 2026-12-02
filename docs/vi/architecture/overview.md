@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 8bc32c48a3f7a6c7f8461e18866ab677c4adecd90fcf23b1904edbd4a8604775
+source_sha256: de180e8f35617e74c2b1ddaf54ae4d04a65021ba132ed393ef9e5a79296da85d
 ---
 
 # Tổng quan kiến trúc
@@ -9,7 +9,7 @@ source_sha256: 8bc32c48a3f7a6c7f8461e18866ab677c4adecd90fcf23b1904edbd4a8604775
 
 ## Bối cảnh hệ thống
 
-Trình duyệt nhận trang render phía máy chủ từ Cloudflare Workers. Lệnh gọi API của ứng dụng web đi qua BFF trên Workers ([Ứng dụng web và BFF](#ứng-dụng-web-và-bff)). Hai host .NET dùng chung PostgreSQL, gọi trực tiếp qua gRPC và chuyển sự kiện qua RabbitMQ. Aspire khởi động các dịch vụ local, gồm bộ Grafana (local, hoặc nội bộ trên máy production) nhận telemetry. Xem [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) và [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
+Trình duyệt nhận trang render phía máy chủ từ Cloudflare Workers. Lệnh gọi API của ứng dụng web đi qua BFF trên Workers ([Ứng dụng web và BFF](#ứng-dụng-web-và-bff)). Hai host .NET dùng chung PostgreSQL, gọi trực tiếp qua gRPC và chuyển sự kiện qua RabbitMQ. Aspire khởi động các dịch vụ local, gồm bộ Grafana (local, hoặc nội bộ trên máy production) nhận telemetry. Xem [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) và [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md).
 
 ```mermaid
 flowchart TD
@@ -30,11 +30,11 @@ flowchart TD
 
 ## Runtime production
 
-Ở production trên máy HP của chủ dự án ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)), toàn bộ lưu lượng API công khai (`feed-api.ariadnev.com`) đi qua Cloudflare Tunnel kết cuối tại `cloudflared` (`172.30.250.10`), rồi chuyển tới `api:8080` (`172.30.250.20`). Các dải mạng cố định trong `172.30.224.0/19` cho phép truy vấn DNS máy chủ (`172.17.0.1:53`) trong khi luật `ufw route deny` và `ariadnev-container-tailnet-drop.service` chặn kết nối từ container ra LAN (`192.168.0.0/16`), `10.0.0.0/8`, Tailscale (`100.64.0.0/10`) và link-local (`169.254.0.0/16`). Các volume đặt tên lưu trữ dữ liệu PostgreSQL, RabbitMQ và telemetry; các timer người dùng systemd chạy sao lưu hằng đêm, kiểm thử khôi phục hằng tuần và kiểm tra bảo mật máy chủ.
+Trong phương án production trên máy ASUS của chủ dự án ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), toàn bộ lưu lượng API công khai (`feed-api.ariadnev.com`) đi qua Cloudflare Tunnel kết cuối tại `cloudflared` (`172.30.250.10`), rồi chuyển tới `api:8080` (`172.30.250.20`). Các dải mạng cố định trong `172.30.224.0/19` cho phép truy vấn DNS máy chủ (`172.17.0.1:53`) trong khi luật `ufw route deny` và `ariadnev-container-tailnet-drop.service` chặn kết nối từ container ra LAN (`192.168.0.0/16`), `10.0.0.0/8`, Tailscale (`100.64.0.0/10`) và link-local (`169.254.0.0/16`). Các volume đặt tên lưu trữ dữ liệu PostgreSQL, RabbitMQ và telemetry; các timer người dùng systemd chạy sao lưu hằng đêm, kiểm thử khôi phục hằng tuần và kiểm tra bảo mật máy chủ.
 
 ```mermaid
 flowchart TD
-    accTitle: Runtime production trên HP sau Cloudflare Tunnel
+    accTitle: Runtime production trên ASUS sau Cloudflare Tunnel
     accDescr: Lưu lượng HTTPS công khai đi qua biên Cloudflare vào cloudflared trong mạng edge tới .NET API, rồi giao tiếp với Ingestion, Postgres, RabbitMQ, Valkey và otel-lgtm qua các mạng internal và egress dưới các luật tường lửa máy chủ cùng các volume bền vững và timer sao lưu systemd.
     Internet["Internet / Workers BFF"] -->|"HTTPS (feed-api.ariadnev.com)"| CfEdge["Biên Cloudflare (bỏ qua cache + chuyển hướng HTTPS)"]
     subgraph Edge["Mạng: edge (172.30.250.0/24)"]

@@ -50,7 +50,7 @@ Looked up on 2026-11-24 from the Docker Hub tag API, MCR manifests (`Docker-Cont
 | `grafana/otel-lgtm` | `0.41.1` | `Apache-2.0` (bundles `AGPL-3.0-only` Grafana, Loki, Tempo) | internal observability stack (standalone, unmodified) | `sha256:1b852b77d7bcadb7699bfe7c78a51d059dff85168de674728cf7abf4474645e5` |
 | `cloudflare/cloudflared` | `2026.11.2` | `Apache-2.0` | outbound Cloudflare Tunnel connector (standalone) | `sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6` |
 
-Container images are pinned by digest in `backend/Dockerfile` and `backend/deploy/hp/compose.yaml`; updated by hand (DEP-05).
+Container images are pinned by digest in `backend/Dockerfile` and `backend/deploy/host/compose.yaml`; updated by hand (DEP-05).
 
 ## CI runner image and host binaries
 

@@ -1,0 +1,15 @@
+---
+title: "Development and repository preparation"
+status: todo
+---
+
+# Development and repository preparation
+
+1. Activate the workspace pins on ASUS in an attended session. Resolve the missing .NET SDK 10.0.404, Aspire 17.0.0, k6 2.4.0, oasdiff 1.39.0, OpenTofu 1.13.9 and the gh resolution error. Use the existing helper for Node 24.22.3 and pnpm 12.21.0. Run doctor, locked backend restore and a focused unit build/test, and the frontend unit test/build. Before an approved local runtime test, inventory Aspire and frontend ports against live listeners. Use feed-only projects and available loopback ports.
+2. Workspace owns the next ADR and its Vietnamese translation under `docs/vi/adr/`. Supersede the HP-specific host, firewall, vault and operations decisions in ADR 0032, cross-link both decisions and update the bilingual docs navigation and active hosting references identified in the inventory. Keep the historical evidence and release records. ADR 0033 remains the CI architecture reference.
+3. Backend owns `deploy/hp/` and its consumers. Move the active bundle to `deploy/host/`. Update hardcoded paths in deploy/rollback scripts, existing systemd units, tests, generated overlay ignore entries, README and bilingual hosting runbook. Keep Compose IDs `ariadnev-feed`, `ariadnev-feed-rehearsal` and `ariadnev-feed-test`, runtime root `/home/vchun/srv/ariadnev-feed`, production ref prefix `ARIADNEV_PROD_`, and release/state conventions. Validate native Docker socket/project labels and resolve ASUS Wi-Fi and host-audit settings from actual interfaces. Review secret transport before execution. The present host audit passes vault JSON to Python via argv, so use an approved metadata-only route or pipe through stdin without emitting values. Verify noninteractive certificate-expiry monitoring independently of boot.
+4. Obtain owner approval before updating the two `deploy/hp` references in backend `.github/workflows/ci.yml`. Keep all static checks, required jobs and rulesets intact. Test the install/deploy and rollback paths across the release layout change. First ASUS deployment has no previous tag. Confirm annotated backend release tag is reachable from `origin/main` and record the commit and resulting image IDs.
+5. Frontend owns the Workers BFF. Verify `wrangler.jsonc`, server env and auth tests against the existing public URLs. The proposed same-hostname move needs no frontend source change. Only update the bilingual runtime runbook/README if its documented operator route changes. Workers secret changes are owner operations.
+6. Infra owns `stacks/github` and its rule tests. The inventory found no HP coupling in infra. The tunnel remains a documented manual Cloudflare operation under ADR 0032, with any later IaC adoption governed by ADR 0016. Confirm rule and runner conformance before release, with existing rulesets and CI wiring.
+
+Use GitFlow, English Conventional Commits and required CI checks. Quote current owner consent for any merge into `main`. Run shellcheck and hosting static tests, bilingual docs parity/link checks and workspace conformance. Stage 1 creates only this plan and reports.

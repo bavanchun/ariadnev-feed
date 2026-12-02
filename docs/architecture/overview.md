@@ -4,7 +4,7 @@ This is the agreed architecture for the foundation and the stages that build on 
 
 ## System context
 
-The browser receives server-rendered pages from Cloudflare Workers. The web app's calls to the API go through the BFF on Workers ([Web application and BFF](#web-application-and-bff)). The two .NET hosts share PostgreSQL and use gRPC for direct calls and RabbitMQ for events. Aspire starts the local services, including the Grafana stack (local, or internal on the production host) that receives telemetry. See [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) and [ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md).
+The browser receives server-rendered pages from Cloudflare Workers. The web app's calls to the API go through the BFF on Workers ([Web application and BFF](#web-application-and-bff)). The two .NET hosts share PostgreSQL and use gRPC for direct calls and RabbitMQ for events. Aspire starts the local services, including the Grafana stack (local, or internal on the production host) that receives telemetry. See [ADR 0006](../adr/0006-share-clean-architecture-layers.md), [ADR 0013](../adr/0013-use-aspire-for-local-development.md), [ADR 0014](../adr/0014-use-tanstack-start-workers-bff.md) and [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md).
 
 ```mermaid
 flowchart TD
@@ -25,11 +25,11 @@ flowchart TD
 
 ## Production runtime
 
-In production on the owner's HP machine ([ADR 0032](../adr/0032-host-the-backend-on-the-owners-machine.md)), all inbound public API traffic (`feed-api.ariadnev.com`) arrives through a Cloudflare Tunnel terminating on `cloudflared` (`172.30.250.10`), which forwards to `api:8080` (`172.30.250.20`). Fixed stack subnets inside `172.30.224.0/19` permit host DNS (`172.17.0.1:53`) while `ufw route deny` rules and `ariadnev-container-tailnet-drop.service` block container egress to the LAN (`192.168.0.0/16`), `10.0.0.0/8`, Tailscale (`100.64.0.0/10`), and link-local (`169.254.0.0/16`). Named volumes store PostgreSQL, RabbitMQ, and telemetry data; systemd user timers run nightly backups, weekly restore verification, and host security audits.
+In the planned production deployment on the owner's ASUS workstation ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), all inbound public API traffic (`feed-api.ariadnev.com`) arrives through a Cloudflare Tunnel terminating on `cloudflared` (`172.30.250.10`), which forwards to `api:8080` (`172.30.250.20`). Fixed stack subnets inside `172.30.224.0/19` permit host DNS (`172.17.0.1:53`) while `ufw route deny` rules and `ariadnev-container-tailnet-drop.service` block container egress to the LAN (`192.168.0.0/16`), `10.0.0.0/8`, Tailscale (`100.64.0.0/10`), and link-local (`169.254.0.0/16`). Named volumes store PostgreSQL, RabbitMQ, and telemetry data; systemd user timers run nightly backups, weekly restore verification, and host security audits.
 
 ```mermaid
 flowchart TD
-    accTitle: Production runtime on HP behind Cloudflare Tunnel
+    accTitle: Production runtime on ASUS behind Cloudflare Tunnel
     accDescr: Public HTTPS traffic crosses Cloudflare edge through cloudflared inside the edge subnet to the .NET API, connecting across isolated internal data and egress subnets under host egress firewall rules alongside persistent volumes and systemd backup timers.
     Internet["Internet / Workers BFF"] -->|"HTTPS (feed-api.ariadnev.com)"| CfEdge["Cloudflare edge (cache bypass + HTTPS redirect)"]
     subgraph Edge["Network: edge (172.30.250.0/24)"]

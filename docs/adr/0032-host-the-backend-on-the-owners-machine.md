@@ -4,6 +4,8 @@
 
 Accepted on 2026-11-24 under the project owner's decision (`"Host công khai luôn"`, 2026-11-24 10:22 +07), accepted owner recommendations `Q1–Q18` (`"Đồng ý thay đổi backend ci.yml C1 và C2, và chấp nhận các khuyến nghị Q1–Q18"`, 2026-11-24 11:39 +07), and the project manager's delegated decisions for `Q2` and `Q6` under the owner's 11:55 delegation. Amends [ADR 0008](0008-use-postgresql-ef-core-and-dapper.md), [ADR 0013](0013-use-aspire-for-local-development.md) and [ADR 0027](0027-issue-tokens-to-the-bff-through-openiddict.md).
 
+The host-specific decisions are superseded by [ADR 0034](0034-host-ariadnevfeed-on-asus.md).
+
 ## Context
 
 The owner decided to host the AriadnevFeed backend publicly from the owner's HP notebook (`vchun-hp`) rather than provisioning a Stage 9 VPS and managed PostgreSQL first, requiring four concrete outcomes: public HTTPS reachability, a non-localhost GitHub OAuth callback, a dedicated production GitHub OAuth App with production secrets in the `ak` vault, and unattended stack survival across reboots once unlocked.

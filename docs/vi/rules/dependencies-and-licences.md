@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: 739b6abff71dafcc027aa510a4539a1501c4eba7069c9a4bad38a64680f43b3e
+source_sha256: e05a6275285812085856c7ea2f29fbd3aac5694e8a99a957b061e5b7f0766bb6
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -54,7 +54,7 @@ Tra cứu ngày 2026-11-24 từ Docker Hub tag API, manifest MCR (`Docker-Conten
 | `grafana/otel-lgtm` | `0.41.1` | `Apache-2.0` (đóng gói `AGPL-3.0-only` Grafana, Loki, Tempo) | bộ công cụ giám sát nội bộ (độc lập, không sửa đổi) | `sha256:1b852b77d7bcadb7699bfe7c78a51d059dff85168de674728cf7abf4474645e5` |
 | `cloudflare/cloudflared` | `2026.11.2` | `Apache-2.0` | kết nối Cloudflare Tunnel đi ra (độc lập) | `sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6` |
 
-Ảnh container được ghim theo digest trong `backend/Dockerfile` và `backend/deploy/hp/compose.yaml`; cập nhật thủ công (DEP-05).
+Ảnh container được ghim theo digest trong `backend/Dockerfile` và `backend/deploy/host/compose.yaml`; cập nhật thủ công (DEP-05).
 
 ## Ảnh CI runner và binary trên máy chủ
 
