@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted host and database decisions on 2026-11-29 (Asia/Saigon). Repository preparation and cutover are tracked separately. Supersedes the host-specific portions of [ADR 0032](0032-host-the-backend-on-the-owners-machine.md). [ADR 0033](0033-run-ci-on-self-hosted-runners.md) continues to govern CI.
+Accepted host and database decisions on 2026-11-29 (Asia/Saigon). Repository preparation and cutover are tracked separately. Supersedes the host-specific portions of [ADR 0032](0032-host-the-backend-on-the-owners-machine.md). CI is governed by [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md), which superseded [ADR 0033](0033-run-ci-on-self-hosted-runners.md) on 2026-12-13 and no longer uses the host.
 
 ## Decision
 

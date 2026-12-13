@@ -51,15 +51,3 @@ Looked up on 2026-11-24 from the Docker Hub tag API, MCR manifests (`Docker-Cont
 | `cloudflare/cloudflared` | `2026.11.2` | `Apache-2.0` | outbound Cloudflare Tunnel connector (standalone) | `sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6` |
 
 Container images are pinned by digest in `backend/Dockerfile` and `backend/deploy/host/compose.yaml`; updated by hand (DEP-05).
-
-## CI runner image and host binaries
-
-Looked up on 2026-11-24 from Docker Hub manifests, GitHub Releases (`actions/runner`, `docker/buildx`), and official static Docker tarballs (`download.docker.com`). Verified against checksums before building the runner image or installing on ASUS (CORE-09, DEP-04); updated by hand (DEP-05).
-
-| Item | Version | Licence | Used for | Pin |
-|---|---|---|---|---|
-| `ubuntu` | `24.04` | `Multiple OSI (Ubuntu standalone container base)` | CI runner container base OS | `sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b` |
-| `actions/runner` | `v2.338.2` | `MIT` | self-hosted GitHub Actions runner agent (standalone) | `actions-runner-linux-x64-2.338.2.tar.gz` sha256 `baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40` |
-| `docker` (static CLI) | `29.9.2` | `Apache-2.0` | Docker CLI inside runner container (standalone) | `docker-29.9.2.tgz` sha256 `9ac259999fd5e863f7694c728ef23d480616b1e5639328fa309befd4243d69eb` |
-| `docker-rootless-extras` | `29.9.2` | `Apache-2.0` | rootless Docker daemon tooling for `gh-runner` (standalone) | `docker-rootless-extras-29.9.2.tgz` sha256 `f2663b230a7afc13dea88fc589685331d01f5f3fc458b92ab40e2388db452ed2` |
-| `docker/buildx` | `v0.39.1` | `Apache-2.0` | Docker Buildx CLI plugin inside runner container (standalone) | `buildx-v0.39.1.linux-amd64` sha256 `903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4` |

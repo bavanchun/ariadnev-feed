@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0002-use-four-repositories.md
-source_sha256: 2eced016ea0f2280176c0f4a5164a534dd7f737b9e155a014cdbfa8386973c15
+source_sha256: 7e007aba5d9835cecb38325c36c26f44acd62113ce636706fd12306196a191e4
 ---
 
 # 0002 Dùng bốn repo
@@ -8,6 +8,8 @@ source_sha256: 2eced016ea0f2280176c0f4a5164a534dd7f737b9e155a014cdbfa8386973c15
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-22.
+
+Được [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) sửa đổi ngày 2026-12-13: bốn repo là repo công khai.
 
 ## Bối cảnh
 

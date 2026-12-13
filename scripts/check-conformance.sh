@@ -161,8 +161,8 @@ check_branches() {
     printf 'GitHub repository or branch metadata is unavailable. Authenticate gh with read access.\n'
     return 2
   fi
-  if [[ $settings != $'develop\ttrue' ]] || ! grep -Fxq main <<< "$branches" || ! grep -Fxq develop <<< "$branches"; then
-    printf 'Keep the repo private and both main and develop on GitHub. Set develop as the default branch.\n'
+  if [[ $settings != $'develop\tfalse' ]] || ! grep -Fxq main <<< "$branches" || ! grep -Fxq develop <<< "$branches"; then
+    printf 'Keep the repo public and both main and develop on GitHub. Set develop as the default branch.\n'
     return 1
   fi
 }
