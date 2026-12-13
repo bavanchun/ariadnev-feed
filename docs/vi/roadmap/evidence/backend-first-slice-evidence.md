@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/evidence/backend-first-slice-evidence.md
-source_sha256: d16ea91b4cdd49660e7d84880a234fc4b5bfc0e1f6d45e1453b53dbadf63a5b3
+source_sha256: 96389cb1e5a8cd6aa3b7f84ab0f934f77a6ab04cf1b41ff6df48e7eeff90158b
 ---
 
 # Báo cáo bằng chứng thoát Giai đoạn 1A
@@ -9,6 +9,7 @@ source_sha256: d16ea91b4cdd49660e7d84880a234fc4b5bfc0e1f6d45e1453b53dbadf63a5b3
 - **Revision backend đã kiểm chứng:** `20acfc8cf9afdea10c803956dfacf16f4c3377db` (`bavanchun/ariadnev-feed-backend` `develop`; mã nguồn không đổi kể từ `ae9ce24c` trừ `ba9b3e74` gia cố test/transport `#28` và `20acfc8c` tài liệu `AGENTS.md` `#27`)
 - **Revision workspace đã kiểm chứng:** `3b6c4502bd21a7c3b52d0731b286aea8a0273f07` (`bavanchun/ariadnev-feed` `develop`)
 - **Trạng thái chung:** **Bằng chứng thoát đã hoàn tất (`2026-11-24`); bản phát hành backend `v0.2.0` đang tiến hành** — Lát cắt backend lõi, nạp RSS trực tiếp, chuyển phát outbox/RabbitMQ, trace phân tán trên Grafana Tempo, đăng nhập bằng OIDC stand-in cho phát triển (cùng bằng chứng biến môi trường `SecretParameterAliases` sau khi dọn dẹp), đăng nhập OAuth GitHub thật (`Step 7b`), Dependency Dashboard của Renovate và các PR được kích hoạt đã qua `policy` (`Step 9`), và bài kiểm thử tải smoke bằng k6 đều **đạt**. Không còn điều kiện tiên quyết nào của chủ dự án hay mục kiểm chứng nào của Giai đoạn 1A chưa hoàn tất.
+- **Theo dõi API-09 (`2026-12-13`):** frontend [#53](https://github.com/bavanchun/ariadnev-feed-frontend/pull/53) đã đồng bộ hợp đồng ngày `2026-11-25` (`openapi/SOURCE` ghi commit backend `56f385c8ecf5539672ef76e8327ce5aa9f224de5`). Lệnh `bash scripts/check-conformance.sh`, chạy lúc `2026-12-13T07:21Z` với backend `origin/develop` `aa3cde6e9eb1a15848839c51d9f9c5c0814dffbe` và frontend `origin/develop` `3c8149d56873924b0e10bf5262a122ed95938f5d`, báo `API-09 | 0 | PASS` cho cả hai repo và không có luật nào lỗi. Giai đoạn 1A đã hoàn thành.
 
 ## Các pull request đã merge được tính đến
 
