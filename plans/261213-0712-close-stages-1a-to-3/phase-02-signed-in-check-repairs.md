@@ -3,7 +3,7 @@ phase: 2
 title: "Phase 2: Signed-in check repairs"
 status: todo
 priority: P1
-effort: 2d
+effort: 3d
 dependencies: []
 ---
 
@@ -38,6 +38,8 @@ The fix-attempt branch from 2026-11-26 is gone; rebuild from the issue comments.
 1. Frontend branch `bugfix/signed-in-member-state`: fix the first-paint spec's context. It will then fail on the real layout shift (#67); that failure is the expected red state for phase 3 and is not hidden.
 2. Frontend branch `test/account-frame-geometry` for #68: decide what the account frames prove (layout geometry, spacing, header structure) and write that check; keep or retire the pixel comparison with the reason written in the spec header and in `docs/design-system.md` (both languages). No tolerance change.
 <!-- Updated: Validation Session 1 - admin stand-in approved -->
+<!-- Updated: Validation Session 2 - roles field on /v1/me approved, grant compiled out of Release -->
+3a. Backend PR: add `roles: string[]` to `GET /v1/me` through the contract change process (`oasdiff breaking` passes); frontend `api:sync` follows after the backend merge.
 3. Admin frames: backend branch `feature/dev-admin-stand-in` adds an admin option to the development stand-in, with a test that it is refused outside the development environment and is absent from the host bundle; then frontend setup creates `E2E_ADMIN_STATE` from it so `admin.visual.spec.ts` runs with an admin session.
 4. Run the `signed-in-visual` project locally three times against the development sign-in through `ak host gate --`; record counts in the PRs.
 

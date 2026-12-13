@@ -3,7 +3,7 @@ title: "Close roadmap stages 1A, 1B and 3"
 description: "Clear every open item left after the backend first slice and the frontend web shell, fix the debt that was recorded as known limits for frontend 0.2.0, and close Stages 1A, 1B and 3 in the roadmap with evidence."
 status: in-progress
 priority: P1
-effort: 6.75d
+effort: 7.75d
 branch: develop
 tags: [docs, frontend, backend, bugfix, tech-debt]
 blockedBy: []
@@ -86,5 +86,16 @@ See the Validation Log for the answers.
 | 4 | Frontend `v0.2.1` | Release it; the merge into `main` still needs the owner's agreement in session (CORE-05) |
 
 Propagated to phases 2, 4 and 6. Sweep: phase dependencies, file lists and success criteria agree with these answers; effort raised by 0.5d for the admin stand-in.
+
+### Session 2 (2026-12-13)
+
+The phase 2 worker found that no backend code assigns roles and `GET /v1/me` has no `roles` field, while the frontend grants admin access only from that field. An admin stand-in alone would still show the 403 screen.
+
+| # | Question | Owner's answer |
+|---|---|---|
+| 5 | Add `roles: string[]` to `GET /v1/me` ahead of Stage 5 (additive contract change) | Approved; backend first, frontend `api:sync` after the backend merge |
+| 6 | Where the development admin grant lives | Compiled out of Release builds (`#if DEBUG`); Development only, only while the stand-in is active, guarded at startup and logged |
+
+Phase 2 delivers three PRs: backend `/v1/me` roles, backend development admin flag and grant, frontend admin session. Effort raised by 1d.
 
 <!-- slug: close-stages-1a-to-3 -->
