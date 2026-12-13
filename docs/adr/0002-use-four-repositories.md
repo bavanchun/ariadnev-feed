@@ -4,6 +4,8 @@
 
 Accepted on 2026-11-22.
 
+Amended by [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) on 2026-12-13: the four repositories are public.
+
 ## Context
 
 The project needs a home for shared governance and separate delivery histories for the backend, web and infrastructure.

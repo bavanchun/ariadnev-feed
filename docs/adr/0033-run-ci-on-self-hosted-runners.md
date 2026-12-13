@@ -4,6 +4,8 @@
 
 Accepted on 2026-11-24 under the project owner's agreement (`"Ừ nhỉ hợp lý đặt gh-runner trên máy asus đi"`, 2026-11-24 14:11 +07). Updates [ADR 0003](0003-use-gitflow-and-github-pro.md).
 
+Superseded by [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) on 2026-12-13: the reinstall of the ASUS host on 2026-12-04 removed the runner fleet, and CI moved to GitHub-hosted `ubuntu-24.04` runners in public repositories. The runner runbook and the runner image pins this record cited are retired.
+
 ## Context
 
 The GitHub Actions hosted runner budget on the shared personal account (`bavanchun`) was exhausted across the four repositories (`ariadnev-feed`, `ariadnev-feed-backend`, `ariadnev-feed-frontend`, and `ariadnev-feed-infra`). Because `bavanchun` is a personal GitHub user account rather than a GitHub Organization ([ADR 0003](0003-use-gitflow-and-github-pro.md)), GitHub Actions runner registrations are scoped per repository rather than pooled across an organization.
@@ -62,6 +64,5 @@ The owner chose to run CI on the owner's ASUS Arch/Omarchy workstation (`vchun-a
 
 - [ADR 0003 Use GitFlow and GitHub Pro with a shared account](0003-use-gitflow-and-github-pro.md)
 - [ADR 0032 Host the backend on the owner's machine behind a Cloudflare Tunnel](0032-host-the-backend-on-the-owners-machine.md)
-- [CI runners runbook](../architecture/ci-runners.md)
 - [Dependencies and licences rules](../rules/dependencies-and-licences.md)
 - [Git workflow rules](../rules/git-workflow.md)

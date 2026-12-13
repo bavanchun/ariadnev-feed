@@ -4,6 +4,8 @@
 
 Accepted on 2026-11-22.
 
+Amended by [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) on 2026-12-13: the configuration declares the four repositories public.
+
 ## Context
 
 Repository governance is managed as code. The stack needs shared state, concurrency protection and encryption for state and saved plans.

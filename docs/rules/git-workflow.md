@@ -34,7 +34,7 @@ Every repo has `.github/workflows/ci.yml` that satisfies `check-ci-contract.sh <
 required:
   if: always()
   needs: [policy, build]
-  runs-on: [self-hosted, ariadnev]
+  runs-on: ubuntu-24.04
   permissions: {}
   steps:
     - name: Every job succeeded
