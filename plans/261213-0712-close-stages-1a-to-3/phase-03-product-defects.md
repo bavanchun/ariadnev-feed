@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Phase 3: Product defects"
-status: todo
+status: done
 priority: P1
 effort: 1.5d
 dependencies: [2]
@@ -38,10 +38,10 @@ Unknown digest, repository and compare items answer HTTP 404 with the not-found 
 
 ## Todo
 
-- [ ] Three routes answer 404 with the not-found screen
-- [ ] Cause of the phone layout shift proven
-- [ ] Layout shift fixed and proven by the first-paint spec
-- [ ] #63 and #67 closed by their PRs
+- [x] Three routes answer 404 with the not-found screen (frontend #80; the end-to-end 404 check waits for the first digests or repositories source, so #63 stays open)
+- [x] Cause of the phone layout shift proven (no home loader, so three tiles streamed in; latest-news rows drawn only after measurement)
+- [x] Layout shift fixed and proven by the first-paint spec (frontend #90: phone 3348/3348, spec 6 of 6)
+- [x] #67 closed by #90; #63 stays open only for its end-to-end check, which waits for the first digests or repositories source
 
 ## Risk
 

@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Phase 1: Roadmap sync and Stage 1A closure"
-status: todo
+status: done
 priority: P1
 effort: 0.25d
 dependencies: []
@@ -39,9 +39,9 @@ Make the roadmap match the evidence: close Stage 1A, record frontend `v0.2.0` as
 
 ## Todo
 
-- [ ] Conformance rerun and evidence recorded
-- [ ] Roadmap updated in both languages
-- [ ] PR merged into `develop`
+- [x] Conformance rerun and evidence recorded
+- [x] Roadmap updated in both languages
+- [x] PR merged into `develop`
 
 ## Success Criteria
 

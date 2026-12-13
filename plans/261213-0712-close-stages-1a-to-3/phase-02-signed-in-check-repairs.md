@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Phase 2: Signed-in check repairs"
-status: todo
+status: done
 priority: P1
 effort: 3d
 dependencies: []
@@ -11,7 +11,7 @@ dependencies: []
 
 ## Goal
 
-Every spec in `frontend/tests/e2e/signed-in/` passes locally against the backend's development sign-in, with no spec skipped, deleted or loosened (#66, #68).
+Every spec in `frontend/tests/e2e/signed-in/` runs locally against the backend's development sign-in with the right session, with no spec skipped, deleted or loosened (#66, #68). Every spec passes except the admin frames, which show the designed "admin unavailable" screen until an admin API exists and belong to frontend #83 (Validation Session 3, answer 9), and the first-paint phone cases until #67 lands.
 
 ## Context
 
@@ -50,11 +50,11 @@ The fix-attempt branch from 2026-11-26 is gone; rebuild from the issue comments.
 
 ## Todo
 
-- [ ] First-paint spec uses the member session
-- [ ] Account frame check redesigned with a written reason (#68)
-- [ ] Account accessibility confirmed green after #69
-- [ ] Admin development sign-in added and admin frames pass
-- [ ] #66 and #68 closed by their PRs
+- [x] First-paint spec uses the member session (frontend #85)
+- [x] Account frame check redesigned with a written reason (#68, closed by frontend #86)
+- [x] Account accessibility confirmed green after #69 (three local signed-in runs on the pre-merge branches, 76 passed each; the 34 failures are the admin frames and #67)
+- [x] Admin development sign-in added (backend #68 and #71, frontend #89) and `admin.visual.spec.ts` runs with the admin session (frame match moves to the stage that builds the admin API, frontend #83: owner decision, Validation Session 3, answer 9, because every admin route shows the designed "admin unavailable" screen until that API exists)
+- [x] #66 and #68 closed (#68 by #86; #66 closed 2026-12-13 after the owner's answer, README updated in frontend #92, contract synced in #91 with API-09 PASS)
 
 ## Risk
 
