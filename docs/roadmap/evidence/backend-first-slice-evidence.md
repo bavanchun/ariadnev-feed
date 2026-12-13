@@ -4,6 +4,7 @@
 - **Backend revision verified:** `20acfc8cf9afdea10c803956dfacf16f4c3377db` (`bavanchun/ariadnev-feed-backend` `develop`; code unchanged since `ae9ce24c` except `ba9b3e74` test/transport hardening `#28` and `20acfc8c` `AGENTS.md` docs `#27`)
 - **Workspace revision verified:** `3b6c4502bd21a7c3b52d0731b286aea8a0273f07` (`bavanchun/ariadnev-feed` `develop`)
 - **Overall status:** **Exit evidence complete (`2026-11-24`); backend release `v0.2.0` in progress** — Core backend slice, live RSS ingestion, outbox/RabbitMQ delivery, Grafana Tempo distributed traces, development stand-in OIDC sign-in (and post-cleanup `SecretParameterAliases` env-var proof), real GitHub OAuth sign-in (`Step 7b`), Renovate Dependency Dashboards and triggered `policy`-verified PRs (`Step 9`), and k6 smoke load test all **passed**. Zero owner prerequisites or Stage 1A verification items remain incomplete.
+- **API-09 follow-up (`2026-12-13`):** frontend [#53](https://github.com/bavanchun/ariadnev-feed-frontend/pull/53) synced the contract on `2026-11-25` (`openapi/SOURCE` records backend commit `56f385c8ecf5539672ef76e8327ce5aa9f224de5`). `bash scripts/check-conformance.sh`, run at `2026-12-13T07:21Z` against backend `origin/develop` `aa3cde6e9eb1a15848839c51d9f9c5c0814dffbe` and frontend `origin/develop` `3c8149d56873924b0e10bf5262a122ed95938f5d`, reports `API-09 | 0 | PASS` for both repositories and no failing rule. Stage 1A is complete.
 
 ## Merged Pull Requests Covered
 
