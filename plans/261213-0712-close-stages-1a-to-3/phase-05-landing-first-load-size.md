@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Phase 5: Landing first-load size"
-status: todo
+status: done
 priority: P2
 effort: 1d
 dependencies: []
@@ -33,13 +33,13 @@ One Lighthouse 13.6.0 load of `/` on `dd6f3c5` (mobile, local preview, no backen
 ## Verification
 
 - `pnpm build`, `pnpm vitest run`, full `pnpm playwright test` (visual specs must stay green)
-- Before/after table of gzip bytes and Lighthouse performance and CLS for the three routes
+- Before/after table of gzip bytes for the three routes (frontend #84). No Lighthouse rerun was made: the before/after gzip bytes from the build and hosted run 49104272854 stand in for it, and the closure evidence says so
 
 ## Todo
 
-- [ ] Per-route measurement method in place
-- [ ] Largest avoidable chunks removed from `/`
-- [ ] Result recorded; #72 closed
+- [x] Per-route measurement method in place (`scripts/measure-first-load.mjs`, frontend #84)
+- [x] Largest avoidable chunks removed from `/` (335.6 to 294.2 kB gzip, frontend #84)
+- [x] Result recorded on #72; owner decided on 2026-12-13 to accept the current size for this closure, so #72 stays open with the 200 kB limit unchanged
 
 ## Risk
 

@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Phase 4: CI reliability and open pull requests"
-status: todo
+status: done
 priority: P2
 effort: 1.5d
 dependencies: []
@@ -45,11 +45,11 @@ Remove the three known flaky tests by fixing their causes (#65, #71, backend #52
 
 ## Todo
 
-- [ ] #65 cause proven and fixed
-- [ ] #71 fixed without changing the timeout
-- [ ] #52 cause proven and fixed
-- [ ] PR #75 green and merged, owner agreement quoted
-- [ ] PR #49 merged or closed with measured reason
+- [x] #65 cause proven: host overload during the 356-file precache install, not a defect; closed with data (precache scope is frontend #82)
+- [x] #71 fixed without changing the timeout (frontend #78)
+- [x] #52 cause proven and fixed (backend #70)
+- [x] PR #75 green and merged (1f5ec9e), owner agreement quoted in the squash body; input list fixed to follow `import.meta.glob`
+- [x] PR #49 merged (c6e3fa1): 956 tests unchanged; slowest shard 1.23, 1.10 and 1.21 times the mean in three hosted runs, against 1.13 to 1.78 on develop
 
 ## Risk
 

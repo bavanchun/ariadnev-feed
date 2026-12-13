@@ -28,12 +28,12 @@ Evidence gathered on 2026-12-13:
 
 | # | Phase | Status |
 |---|-------|--------|
-| 1 | [Roadmap sync and Stage 1A closure](./phase-01-roadmap-sync.md) | Pending |
-| 2 | [Signed-in check repairs](./phase-02-signed-in-check-repairs.md) | Pending |
-| 3 | [Product defects](./phase-03-product-defects.md) | Pending |
-| 4 | [CI reliability and open pull requests](./phase-04-ci-reliability-and-open-pull-requests.md) | Pending |
-| 5 | [Landing first-load size](./phase-05-landing-first-load-size.md) | Pending |
-| 6 | [Stage 1B and Stage 3 closure](./phase-06-stage-closure.md) | Pending |
+| 1 | [Roadmap sync and Stage 1A closure](./phase-01-roadmap-sync.md) | Done |
+| 2 | [Signed-in check repairs](./phase-02-signed-in-check-repairs.md) | Done |
+| 3 | [Product defects](./phase-03-product-defects.md) | Done |
+| 4 | [CI reliability and open pull requests](./phase-04-ci-reliability-and-open-pull-requests.md) | Done |
+| 5 | [Landing first-load size](./phase-05-landing-first-load-size.md) | Done |
+| 6 | [Stage 1B and Stage 3 closure](./phase-06-stage-closure.md) | In progress |
 
 Order: phase 1 first (docs only, unblocks nothing else but removes stale status). Phase 2 before phase 3, because the `#67` proof uses the first-paint spec that phase 2 repairs. Phases 4 and 5 can run alongside 2 and 3: their files do not overlap. Phase 6 runs last.
 
@@ -60,7 +60,7 @@ Order: phase 1 first (docs only, unblocks nothing else but removes stale status)
 ## Success Criteria
 
 - [ ] Roadmap shows Stage 1A closed with the API-09 evidence, and frontend 0.2.0 as released.
-- [ ] Frontend issues #63, #65, #66, #67, #68, #71, #72 and backend #52 are closed by merged PRs, each with its proof.
+- [ ] Frontend issues #66, #67, #68, #71 and backend #52 are closed by merged PRs, each with its proof. #63 keeps only its end-to-end check, which waits for the first digests or repositories source; #65 is closed with measurements as host load, not a defect; #72 stays open by the owner's decision (Validation Session 3, answer 8).
 - [ ] PR #75 and draft PR #49 are merged or closed with a written reason.
 - [ ] #73 is recorded with all ten lines "yes", and the fidelity closure is approved.
 - [ ] Roadmap shows Stages 1B and 3 closed, in both languages; docs parity, docs check and conformance pass.
@@ -97,5 +97,17 @@ The phase 2 worker found that no backend code assigns roles and `GET /v1/me` has
 | 6 | Where the development admin grant lives | Compiled out of Release builds (`#if DEBUG`); Development only, only while the stand-in is active, guarded at startup and logged |
 
 Phase 2 delivers three PRs: backend `/v1/me` roles, backend development admin flag and grant, frontend admin session. Effort raised by 1d.
+
+### Session 3 (2026-12-13)
+
+Execution changed three earlier assumptions; the owner answered in session.
+
+| # | Question | Owner's answer |
+|---|---|---|
+| 7 | Backend #66 moved the EF Core packages to 10.0.16 while `ci.yml` installed `dotnet-ef` 10.0.15, so the migration check failed. Change the workflow pin? | "Allow the change (Recommended)": the pin moved to 10.0.16 in #66 |
+| 8 | `/` is 294.2 kB gzip after frontend #84; 200 kB needs Base UI and animations deferred | "Accept for now (Recommended)": the stage closes at the current size, the 200 kB limit stays, #72 stays open |
+| 9 | The admin stand-in (answer 1) is built, but every admin route shows the designed "admin unavailable" screen until an admin API exists, so the 32 admin frames cannot match without a fake API or a weaker check | "Move to the admin API stage (Recommended)": the frames fail honestly here and become the acceptance check of the stage that builds the admin API (frontend #83) |
+
+Propagated: phase 2 goal (admin frames run with the admin session; their match belongs to #83), phase 5 success criterion (#72 recorded, not closed), and the Stage 3 evidence lists the 200 kB limit as unmet and accepted.
 
 <!-- slug: close-stages-1a-to-3 -->
