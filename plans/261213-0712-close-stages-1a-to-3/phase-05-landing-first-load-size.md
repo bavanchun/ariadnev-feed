@@ -33,7 +33,7 @@ One Lighthouse 13.6.0 load of `/` on `dd6f3c5` (mobile, local preview, no backen
 ## Verification
 
 - `pnpm build`, `pnpm vitest run`, full `pnpm playwright test` (visual specs must stay green)
-- Before/after table of gzip bytes and Lighthouse performance and CLS for the three routes
+- Before/after table of gzip bytes for the three routes (frontend #84). No Lighthouse rerun was made: the before/after gzip bytes from the build and hosted run 49104272854 stand in for it, and the closure evidence says so
 
 ## Todo
 

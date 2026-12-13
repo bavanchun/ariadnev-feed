@@ -46,7 +46,7 @@ The fix-attempt branch from 2026-11-26 is gone; rebuild from the issue comments.
 ## Verification
 
 - `pnpm tsc --noEmit`, `pnpm biome ci`, `pnpm vitest run`
-- `E2E_SIGNED_IN=1 pnpm playwright test --project signed-in-visual` (3 runs; all pass except the first-paint spec until phase 3 lands)
+- `E2E_SIGNED_IN=1 pnpm playwright test --project signed-in-visual` (3 runs; every spec passes except the 32 admin frames, which belong to frontend #83 by the owner's decision in Validation Session 3; one run on merged develop is part of phase 6)
 
 ## Todo
 

@@ -28,12 +28,12 @@ Evidence gathered on 2026-12-13:
 
 | # | Phase | Status |
 |---|-------|--------|
-| 1 | [Roadmap sync and Stage 1A closure](./phase-01-roadmap-sync.md) | Pending |
-| 2 | [Signed-in check repairs](./phase-02-signed-in-check-repairs.md) | Pending |
-| 3 | [Product defects](./phase-03-product-defects.md) | Pending |
-| 4 | [CI reliability and open pull requests](./phase-04-ci-reliability-and-open-pull-requests.md) | Pending |
-| 5 | [Landing first-load size](./phase-05-landing-first-load-size.md) | Pending |
-| 6 | [Stage 1B and Stage 3 closure](./phase-06-stage-closure.md) | Pending |
+| 1 | [Roadmap sync and Stage 1A closure](./phase-01-roadmap-sync.md) | Done |
+| 2 | [Signed-in check repairs](./phase-02-signed-in-check-repairs.md) | Done |
+| 3 | [Product defects](./phase-03-product-defects.md) | Done |
+| 4 | [CI reliability and open pull requests](./phase-04-ci-reliability-and-open-pull-requests.md) | Done |
+| 5 | [Landing first-load size](./phase-05-landing-first-load-size.md) | Done |
+| 6 | [Stage 1B and Stage 3 closure](./phase-06-stage-closure.md) | In progress |
 
 Order: phase 1 first (docs only, unblocks nothing else but removes stale status). Phase 2 before phase 3, because the `#67` proof uses the first-paint spec that phase 2 repairs. Phases 4 and 5 can run alongside 2 and 3: their files do not overlap. Phase 6 runs last.
 
