@@ -19,7 +19,7 @@ env:
 
 jobs:
   policy:
-    runs-on: [self-hosted, ariadnev]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read

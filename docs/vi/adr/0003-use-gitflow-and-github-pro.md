@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0003-use-gitflow-and-github-pro.md
-source_sha256: ec08e5abf55de48d1fed03703240362ff76cee9e927d381b4412eba7f92a82b8
+source_sha256: 3467d006d322bfde7ebb88f1dc4dcaab67ff3e31022a79001db07d44049257c9
 ---
 
 # 0003 Dùng GitFlow và GitHub Pro với tài khoản chung
@@ -10,6 +10,8 @@ source_sha256: ec08e5abf55de48d1fed03703240362ff76cee9e927d381b4412eba7f92a82b8
 Đã chấp thuận ngày 2026-11-22.
 
 Được [ADR 0031](0031-name-the-git-agent-as-the-only-main-merger.md) sửa đổi ngày 2026-11-24: chỉ agent git được merge vào `main`, kèm lời đồng ý của chủ dự án cho repo và phiên bản đó.
+
+Được [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) sửa đổi ngày 2026-12-13: bốn repo là repo công khai và CI chạy trên runner do GitHub host. Mô hình dùng chung danh tính và không cần phê duyệt khi review vẫn giữ nguyên.
 
 ## Bối cảnh
 

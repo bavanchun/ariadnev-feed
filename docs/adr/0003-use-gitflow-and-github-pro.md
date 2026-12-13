@@ -6,6 +6,8 @@ Accepted on 2026-11-22.
 
 Amended by [ADR 0031](0031-name-the-git-agent-as-the-only-main-merger.md) on 2026-11-24: only the git agent merges into `main`, quoting the owner's agreement for that repository and version.
 
+Amended by [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) on 2026-12-13: the four repositories are public and CI runs on GitHub-hosted runners. The shared identity and zero-approval review model are unchanged.
+
 ## Context
 
 The project uses private repositories under one owner identity. GitHub Pro supports branch rulesets for them. The owner and agents share `bavanchun`, and a pull request author cannot approve their own pull request.

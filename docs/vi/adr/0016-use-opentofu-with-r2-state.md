@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0016-use-opentofu-with-r2-state.md
-source_sha256: 3832268b8522c859000e293963b130e0a69e83c9572aad95c4645f53880966a2
+source_sha256: 3d8b83bd510223baaf94722a14e7039598f0b426e250a7bf4bef5af024544be3
 ---
 
 # 0016 Dùng OpenTofu với state mã hoá trên R2
@@ -8,6 +8,8 @@ source_sha256: 3832268b8522c859000e293963b130e0a69e83c9572aad95c4645f53880966a2
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-22.
+
+Được [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) sửa đổi ngày 2026-12-13: cấu hình khai báo bốn repo là công khai.
 
 ## Bối cảnh
 

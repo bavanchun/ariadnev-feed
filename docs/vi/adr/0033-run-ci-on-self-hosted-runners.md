@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0033-run-ci-on-self-hosted-runners.md
-source_sha256: b5cad3f0618cc52545ef74b32dca3cd1d49077498dad32cca9c625ca2a73344d
+source_sha256: 117b3d9acaa32af2d537614ef30b3bb9d78d6cfd1396626ce07f905ef44e4b5b
 ---
 
 # 0033 Chạy CI trên các runner tự host dùng một lần trên ASUS
@@ -8,6 +8,8 @@ source_sha256: b5cad3f0618cc52545ef74b32dca3cd1d49077498dad32cca9c625ca2a73344d
 ## Trạng thái
 
 Đã chấp thuận ngày 2026-11-24 theo sự đồng ý của chủ dự án (`"Ừ nhỉ hợp lý đặt gh-runner trên máy asus đi"`, 2026-11-24 14:11 +07). Cập nhật [ADR 0003](0003-use-gitflow-and-github-pro.md).
+
+Được [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) thay thế ngày 2026-12-13: việc cài lại máy ASUS ngày 2026-12-04 đã xoá toàn bộ runner, và CI chuyển sang runner `ubuntu-24.04` do GitHub host trong các repo công khai. Sổ tay vận hành runner và các pin của ảnh runner mà hồ sơ này trích dẫn đã ngừng sử dụng.
 
 ## Bối cảnh
 
@@ -67,6 +69,5 @@ Chủ dự án quyết định chạy CI trên máy trạm ASUS Arch/Omarchy c�
 
 - [ADR 0003 Dùng GitFlow và GitHub Pro với tài khoản chung](0003-use-gitflow-and-github-pro.md)
 - [ADR 0032 Lưu trữ backend trên máy chủ sở hữu phía sau Cloudflare Tunnel](0032-host-the-backend-on-the-owners-machine.md)
-- [Sổ tay vận hành CI runner](../architecture/ci-runners.md)
 - [Luật phụ thuộc và giấy phép](../rules/dependencies-and-licences.md)
 - [Luật quy trình Git](../rules/git-workflow.md)
