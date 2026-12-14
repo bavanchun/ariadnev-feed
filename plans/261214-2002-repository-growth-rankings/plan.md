@@ -184,4 +184,11 @@ Propagated to phase 4 (cap displacement, archive threshold and star floor, the `
 
 This settles items 2 and 4 under "Kept for the owner" in session 1. It grants no release and no merge into `main`.
 
+### Session 3 (2026-12-15, resume and exclusion binding)
+
+| Item | Outcome (decided by Fable 5.2 under the owner's delegation; the ADR 0037 amendment awaits the owner's approval) |
+|---|---|
+| Resume of paused repositories | A repository paused after quiet days or displaced at the cap returns through normal admission after gaining at least `Eviction:PauseBelowGain` (10) stars since its last read before the pause, under the cap; history is kept and nothing is interpolated. Not chosen: meeting the admission criteria again |
+| Exclusion binding | An exclusion binds to the GitHub node ID when the listed name first meets a candidate or tracked row; `excluded` rows take no place under the cap and never resume; removing a name does not lift it. Accepted residual risk: a rename before the listed name ever appears as a candidate |
+
 <!-- slug: repository-growth-rankings -->

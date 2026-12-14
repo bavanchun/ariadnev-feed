@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0037-collect-star-snapshots-and-rank-repositories.md
-source_sha256: 272cc0c987496edd9e7fb60bfd8de16739628b0847b89cac3d3f77b8312c13c2
+source_sha256: a8c0a2cc84a205facea205013a86985889c51b11348b233ee85e945af9a1b40f
 ---
 
 # 0037 Thu thập ảnh chụp số sao và xếp hạng repository
@@ -8,6 +8,7 @@ source_sha256: 272cc0c987496edd9e7fb60bfd8de16739628b0847b89cac3d3f77b8312c13c2
 ## Trạng thái
 
 Được chủ dự án chấp thuận ngày 2026-12-14 (Asia/Saigon). Dựa trên [ADR 0019](0019-define-product-scope-and-sources.md), vốn đã chấp thuận ảnh chụp số sao từ GitHub API để tính điểm tăng trưởng, cùng Search API và GH Archive để khám phá ứng viên.
+Đã sửa đổi ngày 2026-12-15 (chờ chủ dự án duyệt): repository đã tạm dừng có thể hoạt động lại, và việc loại trừ gắn với chính repository thay vì với tên được liệt kê (xem Khám phá và theo dõi). Trưởng dự án quyết định cả hai luật theo ủy quyền của chủ dự án; ủy quyền đó không duyệt ADR nào.
 
 Các lựa chọn dưới đây được chốt trong phiên xác thực của [kế hoạch xếp hạng tăng trưởng repository](../../../plans/261214-2002-repository-growth-rankings/plan.md), theo ủy quyền của chủ dự án. Ủy quyền đó không duyệt ADR nào, không cho phép merge vào `main` và không tạo tài khoản nào.
 
@@ -33,6 +34,8 @@ Số đo ngày 2026-12-14 cho biết cỡ của tập ứng viên. Truy vấn `s
 - Một repository từ GH Archive được tra cứu khi có ít nhất 5 bản ghi `WatchEvent` trong một ngày UTC, và được nhận khi có ít nhất 50 sao. GH Archive chỉ là gợi ý, không bao giờ là nguồn số liệu xếp hạng.
 - Loại bỏ repository fork, đã lưu trữ, bị vô hiệu hóa và mirror. Một danh sách loại trừ thủ công trong cấu hình xử lý lạm dụng và cày sao; Giai đoạn 2 không có phát hiện tự động. Mọi ngưỡng đều là giá trị cấu hình.
 - Tối đa 50.000 repository ở trạng thái hoạt động. Một repository bị tạm dừng sau 60 ngày có mức tăng ròng trong 30 ngày dưới 10 sao và không có vị trí trong top 1.000, và vẫn giữ lịch sử. Khi chạm trần, ứng viên mới đẩy ra repository đang hoạt động có mức tăng ròng 30 ngày thấp nhất trong số đã được theo dõi ít nhất 30 ngày và không có vị trí trong top 1.000.
+- Một repository đã tạm dừng, dù do nhiều ngày ít biến động hay bị đẩy ra khi chạm trần, quay lại qua quy trình nhận thông thường khi đã tăng ít nhất `Eviction:PauseBelowGain` (10) sao kể từ lần đọc cuối trước khi tạm dừng. Trần áp dụng cho nó như cho mọi ứng viên mới, và lịch sử được giữ lại. Thời gian tạm dừng để lại một khoảng trống và không nội suy gì: repository vào bảng xếp hạng ngày sau một ngày, nhưng chỉ vào bảng tuần và tháng khi ngày đầu cửa sổ tương ứng có ảnh chụp. Sau đợt tạm dừng dài hơn 30 ngày, job bảo trì hằng ngày đo mức tăng so với ảnh chụp cuối cùng trước khi tạm dừng. Chỉ đáp ứng lại tiêu chí nhận là chưa đủ, vì một repository 500 sao ít biến động nhưng vẫn push sẽ tự đảo ngược việc bị loại ra của mình mỗi ngày.
+- Việc loại trừ gắn với node ID GitHub của repository ngay lần đầu tên được liệt kê khớp với một ứng viên hoặc một bản ghi đang theo dõi. Nó được lưu thành một bản ghi `excluded` không chiếm chỗ dưới trần, job bảo trì hằng ngày cũng so khớp cả bí danh, và bản ghi đã loại trừ không bao giờ hoạt động lại. Xóa tên khỏi danh sách không gỡ việc loại trừ đã có; việc đó cần một thay đổi trạng thái thủ công, có sao lưu. Rủi ro còn lại được chấp nhận: repository nằm trong danh sách mà đổi tên trước khi từng xuất hiện làm ứng viên dưới tên đã liệt kê thì không bị bắt. Muốn khép khoảng hở này, job bảo trì phải tra các tên được liệt kê qua GitHub, điều mà Giai đoạn 2 không bổ sung.
 - Mỗi ngày một đợt quét, bắt đầu lúc 00:00 UTC, đọc mọi repository đang theo dõi. Không có nhóm nóng quét theo giờ.
 - Repository đổi tên được theo dõi bằng node ID, và tên cũ trỏ sang tài nguyên mới. Repository chỉ chuyển sang `gone` khi GitHub báo không tìm thấy node, không bao giờ do lỗi khác. Nó được đọc lại mỗi ngày trong 30 ngày, trở về `active` nếu có phản hồi, nếu không thì ảnh chụp của nó bị xóa.
 
