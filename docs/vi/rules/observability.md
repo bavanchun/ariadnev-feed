@@ -1,6 +1,6 @@
 ---
 source: docs/rules/observability.md
-source_sha256: 940cf3e26adb366fb422a18fa09fbf5105278d354b00cf80beb28f732a2beb56
+source_sha256: 10e2f03aaed36d62b295350f145393a584fde0cf560faa5b7589e3634c4576b8
 ---
 # Luật quan sát hệ thống
 
@@ -20,7 +20,7 @@ Nhóm OBS. Áp dụng cho repo `backend`.
 - **`AriadnevFeed.Platform.Messaging`** (ActivitySource + Meter): các span `send platform.events` và `process platform.events`; các metric `ariadnevfeed.outbox.oldest_unpublished_age`, `ariadnevfeed.outbox.parked`, `ariadnevfeed.outbox.publish_failures`, `ariadnevfeed.inbox.retries` và `ariadnevfeed.inbox.dead_lettered`.
 - **`AriadnevFeed.Ingestion`** (ActivitySource + Meter): span `poll feed source`; các metric `ariadnevfeed.ingestion.fetches` (nhãn `outcome`: `updated`, `not_modified`, `failed`), `ariadnevfeed.ingestion.entries_discovered` và `ariadnevfeed.ingestion.entries_skipped`.
 - **`AriadnevFeed.Feed`** (Meter): các metric `ariadnevfeed.feed.items_created`, `ariadnevfeed.feed.items_revised` và `ariadnevfeed.feed.revisions_ignored`.
-- **`AriadnevFeed.Repositories`** (ActivitySource + Meter): các metric của client GitHub `ariadnevfeed.repositories.github.requests` (nhãn `api`: `graphql`, `search`, và nhãn `outcome`: `ok`, `rate_limited`, `failed`), `ariadnevfeed.repositories.github.points_remaining` và `ariadnevfeed.repositories.github.token_expires_in_days` (chỉ khi GitHub gửi header hạn của token). Mỗi yêu cầu đơn lẻ dùng span HTTP client chuẩn, không thêm span riêng (OBS-04).
+- **`AriadnevFeed.Repositories`** (ActivitySource + Meter): các metric của client GitHub `ariadnevfeed.repositories.github.requests` (nhãn `api`: `graphql`, `search`, và nhãn `outcome`: `ok`, `rate_limited`, `failed`), `ariadnevfeed.repositories.github.points_remaining` và `ariadnevfeed.repositories.github.token_expires_in_days` (chỉ khi GitHub gửi header hạn của token). Mỗi yêu cầu đơn lẻ dùng span HTTP client chuẩn, không thêm span riêng (OBS-04). Các job thu thập thêm các span nội bộ `discover repositories`, `import gh archive`, `collect star snapshots` và `maintain repositories` (nhãn `ariadnevfeed.job.run_key` và `ariadnevfeed.job.outcome`), cùng các metric `ariadnevfeed.repositories.candidates` (nhãn `source`: `search`, `archive`, nhãn `outcome`: `admitted`, `displaced`, `skipped`, và `reason` khi bị bỏ qua), `ariadnevfeed.repositories.tracked` (gauge theo `state`), `ariadnevfeed.repositories.snapshots_written`, `ariadnevfeed.repositories.sweep_coverage` (gauge, từ 0 đến 1), `ariadnevfeed.repositories.sweep_duration` (giây) và `ariadnevfeed.repositories.partition_failures`.
 - **`Identity`** dùng telemetry chuẩn của ASP.NET Core, HTTP client và Npgsql cùng các nhóm `ILogger` có cấu trúc dưới `AriadnevFeed.Api.Identity.*` (chưa có activity source hay meter riêng).
 
 OBS-02 và OBS-04 vẫn chủ yếu cưỡng chế bằng review: liệu một dòng log tuỳ ý có chứa dữ liệu cá nhân hay mọi tên span mới có theo quy ước ngữ nghĩa hay không phụ thuộc vào ý nghĩa mà không analyzer nào trong stack hiện tại kiểm được.

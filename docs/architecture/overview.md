@@ -100,7 +100,7 @@ flowchart TD
 
 ## Modules and schemas
 
-Both .NET hosts share one PostgreSQL database partitioned into five module-owned schemas (`platform`, `ingestion`, `feed`, `identity`, and `repositories`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. `Repositories` holds the storage for repository growth rankings (tracked repositories, name aliases, star snapshots partitioned by month, job runs, ranking runs, entries and publications); no job or endpoint uses it yet, and it shares no types with the other feature modules ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../roadmap/evidence/backend-first-slice-evidence.md).
+Both .NET hosts share one PostgreSQL database partitioned into five module-owned schemas (`platform`, `ingestion`, `feed`, `identity`, and `repositories`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. `Repositories` holds the storage for repository growth rankings (tracked repositories, name aliases, star snapshots partitioned by month, job runs, ranking runs, entries and publications), which the Ingestion host's collection jobs fill; no endpoint serves it yet, and it shares no types with the other feature modules ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../roadmap/evidence/backend-first-slice-evidence.md).
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ flowchart LR
         IngestionMod["Ingestion · Poller, AddressGuard, Parser"]
         FeedMod["Feed · Read model, Queries, Processor"]
         IdentityMod["Identity · ASP.NET Identity, OpenIddict"]
-        RepositoriesMod["Repositories · Snapshot and ranking storage"]
+        RepositoriesMod["Repositories · Discovery, snapshots and ranking storage"]
     end
     subgraph Postgres["PostgreSQL (platform database)"]
         PlatformSchema[("schema: platform")]
@@ -167,6 +167,35 @@ sequenceDiagram
     Inbox-->>Broker: BasicAck
     Api->>Pg: Keyset query on feed.items (IX_items_listed_at_id)
     Api-->>Api: Serialize HAL-FORMS/HAL + strong ETag + Cache-Control
+```
+
+### Repository discovery and snapshots
+
+`RepositoryCollectionService` runs in the Ingestion host, the only one with public egress. Each job claims its run for the day, so a second instance does not repeat it, and resumes from what is stored. GitHub and GH Archive are read outside any transaction through `AddressGuard` ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). Days are UTC days.
+
+```mermaid
+sequenceDiagram
+    accTitle: Repository discovery and daily star snapshots
+    accDescr: Ingestion claims each job run, keeps partitions ahead, searches GitHub and optionally counts GH Archive watch events to find repositories, stores one star count per active repository in batches, then applies exclusions, eviction and retention.
+    participant Jobs as Ingestion · RepositoryCollectionService
+    participant Pg as PostgreSQL (repositories)
+    participant Gh as GitHub (or local stand-in)
+    participant Arc as GH Archive
+    Jobs->>Pg: Claim the job run in job_runs (one owner per job and day)
+    Jobs->>Pg: Create the snapshot partitions two months ahead
+    Jobs->>Gh: Search recently created and established repositories
+    Gh-->>Jobs: Up to 1,000 results per star range
+    Jobs->>Pg: One transaction per page: admit candidates under the cap
+    opt Archive switched on, from 01:00 UTC
+        Jobs->>Arc: Stream the previous day's 24 hourly files and count watch events
+        Jobs->>Gh: Resolve unknown names by GraphQL
+        Jobs->>Pg: Admit those with enough stars
+    end
+    loop Active repositories without today's count, 100 at a time
+        Jobs->>Gh: Read by node ID (outside tx)
+        Jobs->>Pg: One transaction per batch: snapshot, fields, rename alias or gone
+    end
+    Jobs->>Pg: After the sweep: exclusions, eviction, retention
 ```
 
 ### GitHub sign-in and BFF token issuance
