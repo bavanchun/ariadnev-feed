@@ -1,6 +1,6 @@
 ---
 source: docs/rules/api-contract.md
-source_sha256: eb54b824230ea53b24a1d730a20dea68f202a09a7dc26b29022376af98913e16
+source_sha256: f395ae350f895ddbf7bfbbc1c65c385f263875942a50d0a66fbdfcf13fe51ef6
 ---
 # Luật hợp đồng API
 
@@ -9,7 +9,7 @@ Nhóm API. Áp dụng cho repo `backend` (bên sinh) và repo `frontend` (bên d
 | Mã | Luật | Lý do | Cưỡng chế bằng |
 |---|---|---|---|
 | API-01 | Mọi đường dẫn route bắt đầu bằng `/v1`. Thay đổi phá vỡ phát hành thành `/v2`; `/v1` vẫn chạy cho đến khi lộ trình cho nghỉ. | Client ghim một phiên bản và không bị vỡ mỗi lần deploy. | Test hợp đồng; so khác biệt OpenAPI. |
-| API-02 | Trả về `application/prs.hal-forms+json` hoặc `application/hal+json` và tôn trọng thương lượng nội dung giữa hai loại. | Agent và client sinh tự động khám phá hành động từ media type. | Test hợp đồng; test tích hợp. |
+| API-02 | Trả về `application/prs.hal-forms+json` hoặc `application/hal+json` và tôn trọng thương lượng nội dung giữa hai loại, trừ quan hệ `liveUpdates`, trả về `text/event-stream` như [ADR 0038](../adr/0038-deliver-ranking-changes-over-server-sent-events.md) mô tả. | Agent và client sinh tự động khám phá hành động từ media type. | Test hợp đồng; test tích hợp. |
 | API-03 | Tài nguyên mang `_links`; tài nguyên liên quan nằm trong `_embedded`; hành động khả dụng kèm trường nhập nằm trong `_templates`. Mọi tài nguyên có link `self`. | Hypermedia mức 3 cho client đi theo link thay vì ghi cứng đường dẫn. | Test hợp đồng trên tài nguyên gốc; review với tài nguyên mới. |
 | API-04 | Lỗi dùng Problem Details theo RFC 9457 (`application/problem+json`). | Một dạng lỗi cho mọi client. | Test tích hợp; review. |
 | API-05 | Tập hợp phân trang bằng cursor mờ, không bao giờ bằng offset. | Offset bị trôi và chậm trên bảng lớn. | Test tích hợp (`FeedApiTests`, `FeedReadModelIntegrationTests`); review endpoint tập hợp mới. |

@@ -67,9 +67,9 @@ The owner has answered D1-D24, and the answers are recorded in the plan's Valida
 
 ## Acceptance criteria
 
-- [ ] The Validation Log has an answer for every one of D1-D24, and the phase files agree with it.
+- [x] The Validation Log has an answer for every one of D1-D24, and the phase files agree with it.
 - [ ] ADR 0037 and ADR 0038 are Accepted, with an English source and a Vietnamese translation each.
-- [ ] API-02 names the event-stream exception, in both languages.
+- [x] API-02 names the event-stream exception, in both languages.
 - [ ] The docs checks are green and the PR is merged into workspace `develop`.
 
 ## Risk
