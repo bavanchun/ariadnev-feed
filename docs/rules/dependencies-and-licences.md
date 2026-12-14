@@ -34,6 +34,13 @@ Versions and checksums were looked up on 2026-11-22 from the official release pa
 
 The `policy.yml` workflow installs the four CI binaries itself from the pinned URL and checksum above; it does not use an install script.
 
+## External data providers
+
+| Provider | Terms | Used for |
+|---|---|---|
+| GitHub REST Search and GraphQL APIs | Hosted service under GitHub's terms of service; no software is linked or distributed | repository discovery and star snapshots ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)) |
+| GH Archive (`data.gharchive.org`) | Code and documentation MIT, site content CC-BY-4.0. The dataset is not covered and "may be subject to third party rights" ([project page](https://github.com/igrigorik/gharchive.org), 2026-12-14) | counting `WatchEvent` records as a discovery hint; no archive content is stored. The owner accepted this use at event-count level only on 2026-12-14; legal review at Stage 9 |
+
 ## Container images and deploy tooling
 
 Looked up on 2026-11-24 from the Docker Hub tag API, MCR manifests (`Docker-Content-Digest`), .NET release metadata (`10.0.16` / SDK `10.0.405`), and upstream GitHub releases. The .NET images were looked up again on 2026-12-14.

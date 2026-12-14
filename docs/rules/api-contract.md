@@ -5,7 +5,7 @@ Group API. Applies to the `backend` repo (producer) and the `frontend` repo (con
 | Code | Rule | Why | Enforced by |
 |---|---|---|---|
 | API-01 | Every route path starts with `/v1`. A breaking change ships as `/v2`; `/v1` keeps working until the roadmap retires it. | Clients pin a version and are not broken by a deploy. | Contract test; OpenAPI diff. |
-| API-02 | Respond with `application/prs.hal-forms+json` or `application/hal+json` and honour content negotiation between them. | Agents and generated clients discover actions from the media type. | Contract test; integration test. |
+| API-02 | Respond with `application/prs.hal-forms+json` or `application/hal+json` and honour content negotiation between them, except the `liveUpdates` relation, which answers `text/event-stream` as [ADR 0038](../adr/0038-deliver-ranking-changes-over-server-sent-events.md) describes. | Agents and generated clients discover actions from the media type. | Contract test; integration test. |
 | API-03 | Resources carry `_links`; related resources go in `_embedded`; available actions with their input fields go in `_templates`. Every resource has a `self` link. | Hypermedia level 3 lets a client follow links instead of hard-coding paths. | Contract test on the root resource; review for new resources. |
 | API-04 | Errors use Problem Details as defined in RFC 9457 (`application/problem+json`). | One error shape for every client. | Integration test; review. |
 | API-05 | Collections paginate with an opaque cursor, never with offsets. | Offsets drift and get slow on large tables. | Integration tests (`FeedApiTests`, `FeedReadModelIntegrationTests`); review of new collection endpoints. |

@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: ce9472abdbea58bb199f0e8ea2b11c27890f3c4c810f59dbe026a07b1fdca49e
+source_sha256: 86a9876d0bf6da839995134d58afa40b8327c30d18c335d58383bff7c1e0ac53
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -37,6 +37,13 @@ Phiên bản và checksum được tra ngày 2026-11-22 từ trang phát hành c
 | Renovate (ứng dụng lưu trữ) | 44.257.9 (CLI kiểm cấu hình); GitHub App lưu trữ | AGPL-3.0-only | cập nhật phụ thuộc tự động (dịch vụ độc lập) | preset dùng chung `renovate/default.json`; trình kiểm cấu hình ghim ở `renovate@44.257.9` |
 
 Workflow `policy.yml` tự cài bốn binary CI từ URL và checksum đã ghim ở trên; nó không dùng script cài đặt.
+
+## Nhà cung cấp dữ liệu bên ngoài
+
+| Nhà cung cấp | Điều khoản | Dùng để |
+|---|---|---|
+| API Search (REST) và GraphQL của GitHub | Dịch vụ host theo điều khoản dịch vụ của GitHub; không liên kết hay phân phối phần mềm nào | khám phá repository và chụp số sao ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)) |
+| GH Archive (`data.gharchive.org`) | Mã nguồn và tài liệu theo MIT, nội dung trang theo CC-BY-4.0. Tập dữ liệu không nằm trong đó và "may be subject to third party rights" (có thể chịu quyền của bên thứ ba) ([trang dự án](https://github.com/igrigorik/gharchive.org), 2026-12-14) | đếm bản ghi `WatchEvent` làm gợi ý khám phá; không lưu nội dung nào của archive. Ngày 2026-12-14 chủ dự án chấp nhận cách dùng này, chỉ ở mức đếm số sự kiện; rà soát pháp lý ở Giai đoạn 9 |
 
 ## Ảnh container và công cụ triển khai
 
