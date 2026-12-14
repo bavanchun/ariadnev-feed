@@ -21,7 +21,7 @@ Use GitFlow, English Conventional Commits and required CI checks. Quote current 
 | 1 Local tooling | Open | Tools installed and doctor passes with them on `PATH`; build and test not run |
 | 2 ADR and docs | Done | Workspace #46 |
 | 3 Bundle move | Open | Code merged (backend #58, #62, #63); host validation open |
-| 4 CI paths and release | Open | CI paths and static tests done; no release tag |
+| 4 CI paths and release | Done | Backend `v0.4.0` tagged on `main`; image IDs not recorded yet |
 | 5 Frontend check | Done | Repository side only; deployed Workers values are an owner check |
 | 6 Infra check | Done | No HP coupling; rule and conformance checks pass |
 
@@ -50,8 +50,9 @@ Use GitFlow, English Conventional Commits and required CI checks. Quote current 
 
 - [x] Owner approval for the two `ci.yml` paths is quoted in backend #58. The required jobs passed on #58, #62 and #63.
 - [x] Install, deploy and rollback across the release layout change are covered by `deploy/host/tests/run.sh`, run by the `deploy-scripts` CI job. No live deployment has run.
-- [ ] Create the annotated backend release tag reachable from `origin/main`. Merge commit `ea47cbb` (#58) is not in `origin/main`.
-- [ ] Record the release commit and the image IDs.
+- [x] Annotated tag `v0.4.0` is on merge commit `2fb2c04` in `origin/main` (backend #76; `main` push run `49290271326` passed). It contains `ea47cbb` (#58). Back-merge #77 (`fbf191e`; `develop` push run `49291609820` passed). See the [release evidence](../../docs/roadmap/evidence/backend-release-0-4-0.md).
+- [x] Record the release commit: `2fb2c046a7221862569c3a16c595614a9c1121c6`.
+- [ ] Record the image IDs. No image has been built on ASUS.
 
 ### 5. Frontend check
 

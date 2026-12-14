@@ -29,7 +29,7 @@ Stage 0 creates the foundation. Each later stage gets its own implementation pla
   - Web-to-API journey through the BFF: [#62](https://github.com/bavanchun/ariadnev-feed-frontend/pull/62), [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64). It ran locally against the backend's development sign-in (results in [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64)); CI has no backend and does not run it.
   - **Pending**: the owner's one real GitHub sign-in through the web app has not been recorded ([#73](https://github.com/bavanchun/ariadnev-feed-frontend/issues/73)). The closure review and approval follow it.
   - Known limits, listed in the [evidence](evidence/web-shell-evidence.md#standing-exceptions): admin frames ([#83](https://github.com/bavanchun/ariadnev-feed-frontend/issues/83)), first load of `/` ([#72](https://github.com/bavanchun/ariadnev-feed-frontend/issues/72)) and the deferred 404 end-to-end check ([#63](https://github.com/bavanchun/ariadnev-feed-frontend/issues/63)).
-- **Backend host migration**. HP hosted the backend from 2026-11-25. Its [deployment evidence](evidence/hp-hosting-evidence.md) is historical. ASUS is the approved destination under [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md).
+- **Backend host migration**. HP hosted the backend from 2026-11-25. Its [deployment evidence](evidence/hp-hosting-evidence.md) is historical. ASUS is the approved destination under [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md). Backend `v0.4.0`, which carries the ASUS host bundle, was released on `2026-12-14` and is not deployed yet ([release evidence](evidence/backend-release-0-4-0.md)).
 
 ## Test layers by stage
 
