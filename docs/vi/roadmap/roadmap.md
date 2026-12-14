@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/roadmap.md
-source_sha256: a309e14792f7d9adf5d5fc9aa627c5d92557e5d286211cb056dcf7f71bb7a09e
+source_sha256: 528fd5ecd5feb93a9012e928fab49c4b61bdf436ff024d30afaa96420f0cba8c
 ---
 
 # Lộ trình triển khai
@@ -34,6 +34,7 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
   - Luồng từ web tới API qua BFF: [#62](https://github.com/bavanchun/ariadnev-feed-frontend/pull/62), [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64). Luồng chạy local với đăng nhập phát triển của backend (kết quả ở [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64)); CI không có backend nên không chạy.
   - **Đang chờ**: lần đăng nhập GitHub thật duy nhất của chủ dự án qua ứng dụng web chưa được ghi nhận ([#73](https://github.com/bavanchun/ariadnev-feed-frontend/issues/73)). Việc rà soát và duyệt đóng giai đoạn diễn ra sau đó.
   - Các giới hạn đã biết, liệt kê trong [bằng chứng](evidence/web-shell-evidence.md#các-ngoại-lệ-đang-áp-dụng): khung admin ([#83](https://github.com/bavanchun/ariadnev-feed-frontend/issues/83)), lượt tải đầu của `/` ([#72](https://github.com/bavanchun/ariadnev-feed-frontend/issues/72)) và bài kiểm E2E cho 404 được hoãn ([#63](https://github.com/bavanchun/ariadnev-feed-frontend/issues/63)).
+- **Giai đoạn 2**: Đang thực hiện (trạng thái ngày `2026-12-15`). Backend `v0.5.0` đã phát hành ngày `2026-12-15` ([bằng chứng phát hành](evidence/backend-release-0-5-0.md)): khám phá repository ứng viên, chụp số sao mỗi ngày và bảng xếp hạng ngày, tuần, tháng, không thay đổi API. Bản này chưa được triển khai nên việc thu thập dữ liệu chưa bắt đầu: còn chờ token GitHub và máy chủ ASUS. Tiếp theo là API, cập nhật trực tiếp và các trang frontend. Kế hoạch là [repository-growth-rankings](../../../plans/261214-2002-repository-growth-rankings/plan.md).
 - **Chuyển máy chủ backend**. HP chạy backend từ ngày 25-11-2026. [Hồ sơ triển khai HP](evidence/hp-hosting-evidence.md) được giữ để tham khảo. ASUS là đích chuyển đã duyệt theo [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md). Backend `v0.4.0`, mang theo gói máy chủ cho ASUS, đã phát hành ngày `2026-12-14` và chưa được triển khai ([bằng chứng phát hành](evidence/backend-release-0-4-0.md)).
 
 ## Lớp kiểm thử theo giai đoạn

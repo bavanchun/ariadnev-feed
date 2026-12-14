@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Phase 5: Ranking computation and backend release 0.5.0"
-status: pending
+status: in-progress
 priority: P1
 effort: 2d
 dependencies: [4]
@@ -69,9 +69,9 @@ Span `compute rankings`. Metrics: `ariadnevfeed.repositories.rankings_published`
 
 ## Acceptance criteria
 
-- [ ] The integration test ranks a hand-computed fixture exactly, ties included.
-- [ ] A day with low coverage waits, then publishes late with the late counter raised. It never publishes twice.
-- [ ] `v0.5.0` is tagged on `main` with the owner's quoted agreement, deployed on the D18 host, and the first publication exists.
+- [x] The integration test ranks a hand-computed fixture exactly, ties included (backend #83).
+- [x] A day with low coverage waits, then publishes late with the late counter raised. It never publishes twice (backend #83).
+- [ ] `v0.5.0` is tagged on `main` with the owner's quoted agreement, deployed on the D18 host, and the first publication exists. Tagged on 2026-12-15 (backend #84); not deployed, because the GitHub token and the ASUS host are not ready (owner, 2026-12-15).
 
 ## Docs impact
 

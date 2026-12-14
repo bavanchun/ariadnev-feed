@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Phase 3: GitHub client, token and development stand-in"
-status: pending
+status: done
 priority: P1
 effort: 2d
 dependencies: [2]

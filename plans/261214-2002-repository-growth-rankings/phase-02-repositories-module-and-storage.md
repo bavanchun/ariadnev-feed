@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Phase 2: Repositories module and snapshot storage"
-status: pending
+status: done
 priority: P1
 effort: 2d
 dependencies: [1]

@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Phase 4: Candidate discovery and star snapshot collection"
-status: pending
+status: done
 priority: P1
 effort: 3d
 dependencies: [3]
