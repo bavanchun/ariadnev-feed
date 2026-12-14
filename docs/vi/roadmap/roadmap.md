@@ -1,6 +1,6 @@
 ---
 source: docs/roadmap/roadmap.md
-source_sha256: ce6350108e72e915214c9da98b651b4bdfb82b31d373c062dbdd2c25e77113be
+source_sha256: a309e14792f7d9adf5d5fc9aa627c5d92557e5d286211cb056dcf7f71bb7a09e
 ---
 
 # Lộ trình triển khai
@@ -34,7 +34,7 @@ Giai đoạn 0 dựng nền móng. Mỗi giai đoạn sau có kế hoạch tri�
   - Luồng từ web tới API qua BFF: [#62](https://github.com/bavanchun/ariadnev-feed-frontend/pull/62), [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64). Luồng chạy local với đăng nhập phát triển của backend (kết quả ở [#64](https://github.com/bavanchun/ariadnev-feed-frontend/pull/64)); CI không có backend nên không chạy.
   - **Đang chờ**: lần đăng nhập GitHub thật duy nhất của chủ dự án qua ứng dụng web chưa được ghi nhận ([#73](https://github.com/bavanchun/ariadnev-feed-frontend/issues/73)). Việc rà soát và duyệt đóng giai đoạn diễn ra sau đó.
   - Các giới hạn đã biết, liệt kê trong [bằng chứng](evidence/web-shell-evidence.md#các-ngoại-lệ-đang-áp-dụng): khung admin ([#83](https://github.com/bavanchun/ariadnev-feed-frontend/issues/83)), lượt tải đầu của `/` ([#72](https://github.com/bavanchun/ariadnev-feed-frontend/issues/72)) và bài kiểm E2E cho 404 được hoãn ([#63](https://github.com/bavanchun/ariadnev-feed-frontend/issues/63)).
-- **Chuyển máy chủ backend**. HP chạy backend từ ngày 25-11-2026. [Hồ sơ triển khai HP](evidence/hp-hosting-evidence.md) được giữ để tham khảo. ASUS là đích chuyển đã duyệt theo [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md).
+- **Chuyển máy chủ backend**. HP chạy backend từ ngày 25-11-2026. [Hồ sơ triển khai HP](evidence/hp-hosting-evidence.md) được giữ để tham khảo. ASUS là đích chuyển đã duyệt theo [ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md). Backend `v0.4.0`, mang theo gói máy chủ cho ASUS, đã phát hành ngày `2026-12-14` và chưa được triển khai ([bằng chứng phát hành](evidence/backend-release-0-4-0.md)).
 
 ## Lớp kiểm thử theo giai đoạn
 
