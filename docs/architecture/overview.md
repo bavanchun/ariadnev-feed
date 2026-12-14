@@ -25,18 +25,18 @@ flowchart TD
 
 ## Production runtime
 
-In the planned production deployment on the owner's ASUS workstation ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), all inbound public API traffic (`feed-api.ariadnev.com`) arrives through a Cloudflare Tunnel terminating on `cloudflared` (`172.30.250.10`), which forwards to `api:8080` (`172.30.250.20`). Fixed stack subnets sit inside `172.30.224.0/19`. A dedicated nftables table (`inet ariadnev_feed`, loaded by `ariadnev-feed-firewall.service`) filters traffic from the feed bridges: the host accepts only UDP DNS on `172.17.0.1:53` and replies to the loopback Grafana connection, and forwarding to private, LAN, Tailscale (`100.64.0.0/10`) and link-local (`169.254.0.0/16`) addresses is dropped. Outbound public traffic is limited to TCP 443, plus TCP and UDP 7844 for the tunnel connector. Named volumes store PostgreSQL, RabbitMQ, and telemetry data; systemd user timers run nightly backups, weekly restore verification, and host security audits.
+In the planned production deployment on the owner's ASUS workstation ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), all inbound public API traffic (`feed-api.ariadnev.com`) arrives through a Cloudflare Tunnel terminating on `cloudflared` (`10.130.250.10`), which forwards to `api:8080` (`10.130.250.20`). Fixed stack subnets sit inside `10.130.224.0/19` ([ADR 0036](../adr/0036-move-the-feed-subnets-out-of-the-docker-address-pool.md)). A dedicated nftables table (`inet ariadnev_feed`, loaded by `ariadnev-feed-firewall.service`) filters traffic from the feed bridges: the host accepts only UDP DNS on `172.17.0.1:53` and replies to the loopback Grafana connection, and forwarding to private, LAN, Tailscale (`100.64.0.0/10`) and link-local (`169.254.0.0/16`) addresses is dropped. Outbound public traffic is limited to TCP 443, plus TCP and UDP 7844 for the tunnel connector. Named volumes store PostgreSQL, RabbitMQ, and telemetry data; systemd user timers run nightly backups, weekly restore verification, and host security audits.
 
 ```mermaid
 flowchart TD
     accTitle: Production runtime on ASUS behind Cloudflare Tunnel
     accDescr: Public HTTPS traffic crosses Cloudflare edge through cloudflared inside the edge subnet to the .NET API, connecting across isolated internal data and egress subnets under host egress firewall rules alongside persistent volumes and systemd backup timers.
     Internet["Internet / Workers BFF"] -->|"HTTPS (feed-api.ariadnev.com)"| CfEdge["Cloudflare edge (cache bypass + HTTPS redirect)"]
-    subgraph Edge["Network: edge (172.30.250.0/24)"]
-        Cf["cloudflared (172.30.250.10)"] -->|"HTTP api:8080"| ProdApi["AriadnevFeed.Api (172.30.250.20)"]
+    subgraph Edge["Network: edge (10.130.250.0/24)"]
+        Cf["cloudflared (10.130.250.10)"] -->|"HTTP api:8080"| ProdApi["AriadnevFeed.Api (10.130.250.20)"]
     end
     CfEdge <-->|"Outbound Cloudflare Tunnel"| Cf
-    subgraph Data["Network: data (172.30.251.0/24, internal, no egress)"]
+    subgraph Data["Network: data (10.130.251.0/24, internal, no egress)"]
         ProdApi -->|"gRPC"| ProdIng["AriadnevFeed.Ingestion"]
         ProdApi --> ProdPg["PostgreSQL 18 (pgvector)"]
         ProdIng --> ProdPg
@@ -47,12 +47,12 @@ flowchart TD
         ProdApi -->|"OTLP"| ProdOtel["otel-lgtm 0.41.1"]
         ProdIng -->|"OTLP"| ProdOtel
     end
-    subgraph Egress["Network: egress (172.30.252.0/24)"]
+    subgraph Egress["Network: egress (10.130.252.0/24)"]
         ProdIng --> EgressGw["Egress via AddressGuard"]
     end
     PublicWeb["Public Internet"]
     EgressGw -->|"Approved RSS feeds"| PublicWeb
-    subgraph Ops["Network: ops (172.30.253.0/24)"]
+    subgraph Ops["Network: ops (10.130.253.0/24)"]
         ProdOtel --> OpsLoop["Grafana loopback endpoint"]
     end
     GrafanaOp["Local operator Grafana"]
@@ -64,8 +64,8 @@ flowchart TD
         Timers["systemd user timers: nightly backup, weekly restore-check, weekly host-audit"] --> VolPg
     end
     Blocked["LAN / Tailnet / Link-local"]
-    Edge -->|"Firewall boundary (172.30.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
-    Egress -->|"Firewall boundary (172.30.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
+    Edge -->|"Firewall boundary (10.130.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
+    Egress -->|"Firewall boundary (10.130.224.0/19 DENY LAN/tailnet/link-local)"| Blocked
 ```
 
 ## Web application and BFF

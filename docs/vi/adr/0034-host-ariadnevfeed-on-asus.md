@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0034-host-ariadnevfeed-on-asus.md
-source_sha256: d08cee6838d2511db00606d23d9b11448336c96e7aa6a0e44d988655bcf41e15
+source_sha256: 4c98ad16d1aee89af4cf74bdda200f91274a92febd75f0e611459f2077790248
 ---
 
 # 0034 Chạy AriadnevFeed trên ASUS
@@ -8,6 +8,8 @@ source_sha256: d08cee6838d2511db00606d23d9b11448336c96e7aa6a0e44d988655bcf41e15
 ## Trạng thái
 
 Các quyết định về máy chủ và cơ sở dữ liệu được chấp thuận ngày 29-11-2026 (Asia/Saigon). Công việc chuẩn bị repo và chuyển production có theo dõi riêng. Thay thế các nội dung riêng cho máy HP trong [ADR 0032](0032-host-the-backend-on-the-owners-machine.md). CI do [ADR 0035](0035-run-ci-on-github-hosted-runners-in-public-repositories.md) điều chỉnh; ADR này thay thế [ADR 0033](0033-run-ci-on-self-hosted-runners.md) ngày 2026-12-13 và không còn dùng máy chủ này.
+
+Được [ADR 0036](0036-move-the-feed-subnets-out-of-the-docker-address-pool.md) sửa đổi ngày 2026-12-14: subnet của feed chuyển từ `172.30.224.0/19` sang `10.130.224.0/19`, và feed chạy trên Docker engine gốc của hệ thống.
 
 ## Quyết định
 

@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 1ff860e47a0487c22d08510a21d061fd2e68f34de23109302ad6d8727c63e258
+source_sha256: d0be7dd6f3a61377821a937afffa8d2377180f74ab23801fc83950d3c482e091
 ---
 
 # Tổng quan kiến trúc
@@ -30,18 +30,18 @@ flowchart TD
 
 ## Runtime production
 
-Trong phương án production trên máy ASUS của chủ dự án ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), toàn bộ lưu lượng API công khai (`feed-api.ariadnev.com`) đi qua Cloudflare Tunnel kết cuối tại `cloudflared` (`172.30.250.10`), rồi chuyển tới `api:8080` (`172.30.250.20`). Các dải mạng cố định nằm trong `172.30.224.0/19`. Một bảng nftables riêng (`inet ariadnev_feed`, do `ariadnev-feed-firewall.service` nạp) lọc lưu lượng từ các bridge của feed: máy chủ chỉ nhận DNS qua UDP tại `172.17.0.1:53` và gói trả lời cho kết nối Grafana trên loopback; chuyển tiếp tới địa chỉ riêng, LAN, Tailscale (`100.64.0.0/10`) và link-local (`169.254.0.0/16`) bị chặn. Lưu lượng công khai đi ra chỉ gồm TCP 443, cùng TCP và UDP 7844 cho tunnel connector. Các volume đặt tên lưu trữ dữ liệu PostgreSQL, RabbitMQ và telemetry; các timer người dùng systemd chạy sao lưu hằng đêm, kiểm thử khôi phục hằng tuần và kiểm tra bảo mật máy chủ.
+Trong phương án production trên máy ASUS của chủ dự án ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), toàn bộ lưu lượng API công khai (`feed-api.ariadnev.com`) đi qua Cloudflare Tunnel kết cuối tại `cloudflared` (`10.130.250.10`), rồi chuyển tới `api:8080` (`10.130.250.20`). Các dải mạng cố định nằm trong `10.130.224.0/19` ([ADR 0036](../adr/0036-move-the-feed-subnets-out-of-the-docker-address-pool.md)). Một bảng nftables riêng (`inet ariadnev_feed`, do `ariadnev-feed-firewall.service` nạp) lọc lưu lượng từ các bridge của feed: máy chủ chỉ nhận DNS qua UDP tại `172.17.0.1:53` và gói trả lời cho kết nối Grafana trên loopback; chuyển tiếp tới địa chỉ riêng, LAN, Tailscale (`100.64.0.0/10`) và link-local (`169.254.0.0/16`) bị chặn. Lưu lượng công khai đi ra chỉ gồm TCP 443, cùng TCP và UDP 7844 cho tunnel connector. Các volume đặt tên lưu trữ dữ liệu PostgreSQL, RabbitMQ và telemetry; các timer người dùng systemd chạy sao lưu hằng đêm, kiểm thử khôi phục hằng tuần và kiểm tra bảo mật máy chủ.
 
 ```mermaid
 flowchart TD
     accTitle: Runtime production trên ASUS sau Cloudflare Tunnel
     accDescr: Lưu lượng HTTPS công khai đi qua biên Cloudflare vào cloudflared trong mạng edge tới .NET API, rồi giao tiếp với Ingestion, Postgres, RabbitMQ, Valkey và otel-lgtm qua các mạng internal và egress dưới các luật tường lửa máy chủ cùng các volume bền vững và timer sao lưu systemd.
     Internet["Internet / Workers BFF"] -->|"HTTPS (feed-api.ariadnev.com)"| CfEdge["Biên Cloudflare (bỏ qua cache + chuyển hướng HTTPS)"]
-    subgraph Edge["Mạng: edge (172.30.250.0/24)"]
-        Cf["cloudflared (172.30.250.10)"] -->|"HTTP api:8080"| ProdApi["AriadnevFeed.Api (172.30.250.20)"]
+    subgraph Edge["Mạng: edge (10.130.250.0/24)"]
+        Cf["cloudflared (10.130.250.10)"] -->|"HTTP api:8080"| ProdApi["AriadnevFeed.Api (10.130.250.20)"]
     end
     CfEdge <-->|"Cloudflare Tunnel đi ra"| Cf
-    subgraph Data["Mạng: data (172.30.251.0/24, nội bộ, không egress)"]
+    subgraph Data["Mạng: data (10.130.251.0/24, nội bộ, không egress)"]
         ProdApi -->|"gRPC"| ProdIng["AriadnevFeed.Ingestion"]
         ProdApi --> ProdPg["PostgreSQL 18 (pgvector)"]
         ProdIng --> ProdPg
@@ -52,12 +52,12 @@ flowchart TD
         ProdApi -->|"OTLP"| ProdOtel["otel-lgtm 0.41.1"]
         ProdIng -->|"OTLP"| ProdOtel
     end
-    subgraph Egress["Mạng: egress (172.30.252.0/24)"]
+    subgraph Egress["Mạng: egress (10.130.252.0/24)"]
         ProdIng --> EgressGw["Đường ra qua AddressGuard"]
     end
     PublicWeb["Internet công khai"]
     EgressGw -->|"Nguồn RSS đã duyệt"| PublicWeb
-    subgraph Ops["Mạng: ops (172.30.253.0/24)"]
+    subgraph Ops["Mạng: ops (10.130.253.0/24)"]
         ProdOtel --> OpsLoop["Điểm nghe Grafana loopback"]
     end
     GrafanaOp["Grafana cho người vận hành trên máy"]
@@ -69,8 +69,8 @@ flowchart TD
         Timers["Timer người dùng systemd: sao lưu hằng đêm, kiểm thử khôi phục và rà soát máy hằng tuần"] --> VolPg
     end
     Blocked["LAN / Tailnet / Link-local"]
-    Edge -->|"Ranh giới tường lửa (chặn 172.30.224.0/19 tới LAN/tailnet/link-local)"| Blocked
-    Egress -->|"Ranh giới tường lửa (chặn 172.30.224.0/19 tới LAN/tailnet/link-local)"| Blocked
+    Edge -->|"Ranh giới tường lửa (chặn 10.130.224.0/19 tới LAN/tailnet/link-local)"| Blocked
+    Egress -->|"Ranh giới tường lửa (chặn 10.130.224.0/19 tới LAN/tailnet/link-local)"| Blocked
 ```
 
 ## Ứng dụng web và BFF

@@ -33,7 +33,7 @@ Each phase depends on the preceding phase passing and coordinator approval. [HP 
 ## Needed from the owner for phases 2 to 4
 
 - [ ] Agreement to merge the backend release into `main`, so that the release tag can be created.
-- [ ] A decision on which Docker engine runs the feed, and on the overlapping `172.30.0.0/16` network.
+- [x] A decision on which Docker engine runs the feed, and on the overlapping `172.30.0.0/16` network: [ADR 0036](../../docs/adr/0036-move-the-feed-subnets-out-of-the-docker-address-pool.md).
 - [ ] Attended `sudo`: the host firewall snapshot, the feed firewall install, the lid-switch setting and the missing host packages (phases 2 and 3).
 - [ ] `ak` vault on ASUS: approval to provision, rehearsal and production secrets and certificates, provider values and exec grants (phases 2 and 3).
 - [ ] Cloudflare: the `ariadnev-feed-asus` tunnel, its token, the DNS cutover and the edge rules (phase 3). Also the Workers variables and secret, and a production deploy of the web app, which does not exist yet.
