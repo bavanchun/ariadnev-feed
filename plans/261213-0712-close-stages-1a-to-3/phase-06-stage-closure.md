@@ -47,13 +47,13 @@ Record the owner's real GitHub sign-in (#73), get the closure approved, and mark
 
 ## Todo
 
-- [ ] Plan state and owner sheet committed (workspace #50)
-- [ ] #81 overlay flake fixed
+- [x] Plan state and owner sheet committed (workspace #50)
+- [x] #81 overlay flake fixed
 - [ ] #73 record received, all ten lines yes
-- [ ] Final suite counts recorded
+- [x] Final suite counts recorded
 - [ ] Closure review written by the project lead
 - [ ] Roadmap and evidence updated in both languages
-- [ ] Frontend v0.2.1 released and merged back
+- [x] Frontend v0.2.1 released and merged back
 
 ## Risk
 
