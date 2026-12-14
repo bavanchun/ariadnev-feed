@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: b92a574d6a3b1494137689eaf5a90e77d33d47c983e1d62e454825b83f5e1a42
+source_sha256: ce9472abdbea58bb199f0e8ea2b11c27890f3c4c810f59dbe026a07b1fdca49e
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -40,14 +40,14 @@ Workflow `policy.yml` tự cài bốn binary CI từ URL và checksum đã ghim 
 
 ## Ảnh container và công cụ triển khai
 
-Tra cứu ngày 2026-11-24 từ Docker Hub tag API, manifest MCR (`Docker-Content-Digest`), dữ liệu phát hành .NET (`10.0.15` / SDK `10.0.404`) và trang phát hành GitHub chính thức.
+Tra cứu ngày 2026-11-24 từ Docker Hub tag API, manifest MCR (`Docker-Content-Digest`), dữ liệu phát hành .NET (`10.0.16` / SDK `10.0.405`) và trang phát hành GitHub chính thức. Các ảnh .NET được tra cứu lại ngày 2026-12-14.
 
 | Mục | Phiên bản | Giấy phép | Dùng cho | Ghim |
 |---|---|---|---|---|
 | `shellcheck` | `0.11.0` | `GPL-3.0-only` | lint script triển khai trong CI backend (độc lập) | `shellcheck-v0.11.0.linux.x86_64.tar.xz` sha256 `8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198` |
 | `docker/compose` (plugin CLI) | `v5.6.1` | `Apache-2.0` | kiểm tra tĩnh cấu hình compose của script triển khai trong CI backend (độc lập) | `docker-compose-linux-x86_64` sha256 `47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0` |
-| `mcr.microsoft.com/dotnet/sdk` | `10.0.404` | `MIT` | bước build và kiểm thử .NET (công cụ build và kiểm tra) | `sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d` |
-| `mcr.microsoft.com/dotnet/aspnet` | `10.0.15-noble-chiseled-extra` | `MIT` | runtime container API và Ingestion (độc lập) | `sha256:cae5b962bfb786606def03d250c6a645cc98839095c89e806e4bd8978a68115b` |
+| `mcr.microsoft.com/dotnet/sdk` | `10.0.405` | `MIT` | bước build và kiểm thử .NET (công cụ build và kiểm tra) | `sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd` |
+| `mcr.microsoft.com/dotnet/aspnet` | `10.0.16-noble-chiseled-extra` | `MIT` | runtime container API và Ingestion (độc lập) | `sha256:ec3eec864c197dc642d95cb0c5439cf4c8b8b2d12a1de3d93438580f3dace63e` |
 | `pgvector/pgvector` | `0.8.7-pg18` | `PostgreSQL` | cơ sở dữ liệu PostgreSQL production và diễn tập (độc lập) | `sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782` |
 | `rabbitmq` | `4.3.7` | `MPL-2.0` | hàng đợi thông điệp (độc lập) | `sha256:6c988780c85e08b7f12395973b89bda8fb3fe2f656498a74b1479a37f9903e48` |
 | `valkey/valkey` | `9.2.0` | `BSD-3-Clause` | bộ nhớ đệm phân tán (độc lập) | `sha256:1c2b25b09f354c66fe994733acdf12fcfd4bdf6f3bd92b88a93a70378d884056` |
