@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: d0be7dd6f3a61377821a937afffa8d2377180f74ab23801fc83950d3c482e091
+source_sha256: c7be96e4de1a7a48180e7a7a5bb5a6a96b12766cbd0d235edd43290206bccbd7
 ---
 
 # Tổng quan kiến trúc
@@ -105,12 +105,12 @@ flowchart TD
 
 ## Các module và schema
 
-Hai host .NET dùng chung một database PostgreSQL chia thành bốn schema thuộc quyền sở hữu của từng module (`platform`, `ingestion`, `feed` và `identity`), mỗi schema có `IModuleDbContext` và bảng `<schema>.__ef_migrations` riêng. `ModuleConnection` theo phạm vi và `UnitOfWork` đưa mọi `DbContext` của module vào cùng một transaction PostgreSQL để thay đổi trạng thái và ghi outbox/inbox commit nguyên tử. `Feed` chỉ cập nhật mô hình đọc từ sự kiện `ingestion.feed-entry-discovered.v1` và không bao giờ đọc trực tiếp schema `ingestion`. Xem [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md) và [bằng chứng lát cắt Giai đoạn 1A](../roadmap/evidence/backend-first-slice-evidence.md).
+Hai host .NET dùng chung một database PostgreSQL chia thành năm schema thuộc quyền sở hữu của từng module (`platform`, `ingestion`, `feed`, `identity` và `repositories`), mỗi schema có `IModuleDbContext` và bảng `<schema>.__ef_migrations` riêng. `ModuleConnection` theo phạm vi và `UnitOfWork` đưa mọi `DbContext` của module vào cùng một transaction PostgreSQL để thay đổi trạng thái và ghi outbox/inbox commit nguyên tử. `Feed` chỉ cập nhật mô hình đọc từ sự kiện `ingestion.feed-entry-discovered.v1` và không bao giờ đọc trực tiếp schema `ingestion`. `Repositories` giữ phần lưu trữ cho bảng xếp hạng tăng trưởng repository (repository được theo dõi, tên cũ, snapshot sao phân vùng theo tháng, các lần chạy job, lần xếp hạng, dòng xếp hạng và lần công bố); chưa job hay endpoint nào dùng đến, và nó không chia sẻ kiểu nào với các module tính năng khác ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). Xem [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md) và [bằng chứng lát cắt Giai đoạn 1A](../roadmap/evidence/backend-first-slice-evidence.md).
 
 ```mermaid
 flowchart LR
     accTitle: Các module, host backend và schema PostgreSQL
-    accDescr: Host API nạp Platform, Feed và Identity. Host Ingestion nạp Platform kèm nhắn tin, Ingestion và Feed kèm consumer inbox. Mỗi module sở hữu một schema trong PostgreSQL.
+    accDescr: Host API nạp Platform, Feed, Identity và Repositories. Host Ingestion nạp Platform kèm nhắn tin, Ingestion, Feed kèm consumer inbox và Repositories. Mỗi module sở hữu một schema trong PostgreSQL.
     subgraph Hosts["Các host backend"]
         ApiHost["AriadnevFeed.Api"]
         IngHost["AriadnevFeed.Ingestion"]
@@ -120,23 +120,28 @@ flowchart LR
         IngestionMod["Ingestion · Poller, AddressGuard, Parser"]
         FeedMod["Feed · Mô hình đọc, Truy vấn, Processor"]
         IdentityMod["Identity · ASP.NET Identity, OpenIddict"]
+        RepositoriesMod["Repositories · Lưu trữ snapshot và xếp hạng"]
     end
     subgraph Postgres["PostgreSQL (database platform)"]
         PlatformSchema[("schema: platform")]
         IngestionSchema[("schema: ingestion")]
         FeedSchema[("schema: feed")]
         IdentitySchema[("schema: identity")]
+        RepositoriesSchema[("schema: repositories")]
     end
     ApiHost --> PlatformMod
     ApiHost --> FeedMod
     ApiHost --> IdentityMod
+    ApiHost --> RepositoriesMod
     IngHost --> PlatformMod
     IngHost --> IngestionMod
     IngHost --> FeedMod
+    IngHost --> RepositoriesMod
     PlatformMod --> PlatformSchema
     IngestionMod --> IngestionSchema
     FeedMod --> FeedSchema
     IdentityMod --> IdentitySchema
+    RepositoriesMod --> RepositoriesSchema
     PlatformMod <-->|"platform.events · retry · dead"| Broker["RabbitMQ"]
 ```
 
