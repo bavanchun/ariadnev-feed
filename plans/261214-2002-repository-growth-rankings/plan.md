@@ -1,7 +1,7 @@
 ---
 title: "Stage 2: Repository growth rankings"
 description: "Discover candidate GitHub repositories, store daily star snapshots, publish daily, weekly and monthly growth rankings over /v1, show star history on repository pages and push ranking changes over SSE through the BFF."
-status: pending
+status: in-progress
 priority: P1
 effort: 18d plus a 30-day data wait before closure
 branch: develop
@@ -28,10 +28,10 @@ What already exists, verified on 2026-12-14:
 | # | Phase | Repo | Status | Effort |
 |---|-------|------|--------|--------|
 | 1 | [Owner decisions, ADRs and rule amendment](./phase-01-decisions-adrs-and-rule-amendment.md) | workspace | Done | 1d |
-| 2 | [Repositories module and snapshot storage](./phase-02-repositories-module-and-storage.md) | backend | Pending | 2d |
-| 3 | [GitHub client, token and development stand-in](./phase-03-github-client-token-and-stand-in.md) | backend | Pending | 2d |
-| 4 | [Candidate discovery and star snapshot collection](./phase-04-discovery-and-snapshot-collection.md) | backend | Pending | 3d |
-| 5 | [Ranking computation and backend release 0.5.0](./phase-05-ranking-computation-and-release.md) | backend | Pending | 2d |
+| 2 | [Repositories module and snapshot storage](./phase-02-repositories-module-and-storage.md) | backend | Done | 2d |
+| 3 | [GitHub client, token and development stand-in](./phase-03-github-client-token-and-stand-in.md) | backend | Done | 2d |
+| 4 | [Candidate discovery and star snapshot collection](./phase-04-discovery-and-snapshot-collection.md) | backend | Done | 3d |
+| 5 | [Ranking computation and backend release 0.5.0](./phase-05-ranking-computation-and-release.md) | backend | Released, not deployed | 2d |
 | 6 | [Rankings, repository and star-history API](./phase-06-rankings-and-repository-api.md) | backend | Pending | 2.5d |
 | 7 | [Ranking changes over SSE and backend release 0.6.0](./phase-07-ranking-changes-over-sse.md) | backend | Pending | 2d |
 | 8 | [Frontend view models for measurable data](./phase-08-frontend-view-models.md) | frontend | Pending | 1d |
@@ -191,5 +191,14 @@ This settles items 2 and 4 under "Kept for the owner" in session 1. It grants no
 | Resume of paused repositories | A repository paused after quiet days or displaced at the cap returns through normal admission after gaining at least `Eviction:PauseBelowGain` (10) stars since its last read before the pause, under the cap; history is kept and nothing is interpolated. Not chosen: meeting the admission criteria again |
 | Exclusion binding | An exclusion binds to the GitHub node ID when the listed name first meets a candidate or tracked row; `excluded` rows take no place under the cap and never resume; removing a name does not lift it. Accepted residual risk: a rename before the listed name ever appears as a candidate |
 | Owner approval of the ADR 0037 amendment | Approved by the owner in the working session on 2026-12-15 at 02:4x (Asia/Saigon), choosing verbatim: "Duyệt bổ sung (Recommended)", meaning "Approve the ADR 0037 amendment on resuming paused repositories and binding exclusions to the node id, accepting the residual risk; drop 'pending owner approval' and merge." |
+
+### Session 4 (2026-12-15, release R1)
+
+| Item | Owner's answer |
+|---|---|
+| Cut backend `v0.5.0` now, about 04:52 Asia/Saigon | "Release now (Recommended)". Released through backend #84, tagged `v0.5.0`, merged back through #85 ([evidence](../../docs/roadmap/evidence/backend-release-0-5-0.md)) |
+| Token status for the deployment | "Not yet". The release stays undeployed until the owner provisions `GITHUB_API_TOKEN` and the ASUS host is ready, so the 30-day count of phase 10 has not started. Phase 6 goes ahead meanwhile |
+
+This settles item 3 of "Kept for the owner" in session 1 for `v0.5.0` only. Items 1 and 5 stay open.
 
 <!-- slug: repository-growth-rankings -->
