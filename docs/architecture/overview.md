@@ -100,12 +100,12 @@ flowchart TD
 
 ## Modules and schemas
 
-Both .NET hosts share one PostgreSQL database partitioned into four module-owned schemas (`platform`, `ingestion`, `feed`, and `identity`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../roadmap/evidence/backend-first-slice-evidence.md).
+Both .NET hosts share one PostgreSQL database partitioned into five module-owned schemas (`platform`, `ingestion`, `feed`, `identity`, and `repositories`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. `Repositories` holds the storage for repository growth rankings (tracked repositories, name aliases, star snapshots partitioned by month, job runs, ranking runs, entries and publications); no job or endpoint uses it yet, and it shares no types with the other feature modules ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../roadmap/evidence/backend-first-slice-evidence.md).
 
 ```mermaid
 flowchart LR
     accTitle: Backend modules, hosts and PostgreSQL schemas
-    accDescr: The API host loads Platform, Feed and Identity. The Ingestion host loads Platform with messaging, Ingestion and Feed with its inbox consumer. Each module owns one schema in PostgreSQL.
+    accDescr: The API host loads Platform, Feed, Identity and Repositories. The Ingestion host loads Platform with messaging, Ingestion, Feed with its inbox consumer and Repositories. Each module owns one schema in PostgreSQL.
     subgraph Hosts["Backend hosts"]
         ApiHost["AriadnevFeed.Api"]
         IngHost["AriadnevFeed.Ingestion"]
@@ -115,23 +115,28 @@ flowchart LR
         IngestionMod["Ingestion · Poller, AddressGuard, Parser"]
         FeedMod["Feed · Read model, Queries, Processor"]
         IdentityMod["Identity · ASP.NET Identity, OpenIddict"]
+        RepositoriesMod["Repositories · Snapshot and ranking storage"]
     end
     subgraph Postgres["PostgreSQL (platform database)"]
         PlatformSchema[("schema: platform")]
         IngestionSchema[("schema: ingestion")]
         FeedSchema[("schema: feed")]
         IdentitySchema[("schema: identity")]
+        RepositoriesSchema[("schema: repositories")]
     end
     ApiHost --> PlatformMod
     ApiHost --> FeedMod
     ApiHost --> IdentityMod
+    ApiHost --> RepositoriesMod
     IngHost --> PlatformMod
     IngHost --> IngestionMod
     IngHost --> FeedMod
+    IngHost --> RepositoriesMod
     PlatformMod --> PlatformSchema
     IngestionMod --> IngestionSchema
     FeedMod --> FeedSchema
     IdentityMod --> IdentitySchema
+    RepositoriesMod --> RepositoriesSchema
     PlatformMod <-->|"platform.events · retry · dead"| Broker["RabbitMQ"]
 ```
 
