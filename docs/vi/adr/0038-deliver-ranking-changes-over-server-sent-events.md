@@ -1,13 +1,13 @@
 ---
 source: docs/adr/0038-deliver-ranking-changes-over-server-sent-events.md
-source_sha256: 5e059fffaf71129c1a8d59bf8021a9a799d6a80158b1bac151f79f31a3d60b4b
+source_sha256: 7aa37bfb8fd0afaef3b220a2fb194f4b12bdee331a492c79aade680b732d99ca
 ---
 
 # 0038 Đẩy thay đổi xếp hạng qua server-sent events
 
 ## Trạng thái
 
-Đề xuất ngày 2026-12-14 (Asia/Saigon). Được chấp thuận khi chủ dự án duyệt pull request thêm ADR này. Lần duyệt đó cũng bao gồm ngoại lệ cho luật API-02 trong [luật hợp đồng API](../rules/api-contract.md).
+Được chủ dự án chấp thuận ngày 2026-12-14 (Asia/Saigon). Sự chấp thuận này cũng bao gồm ngoại lệ cho luật API-02 trong [luật hợp đồng API](../rules/api-contract.md).
 
 ## Bối cảnh
 
@@ -62,7 +62,7 @@ Chỉ quan hệ `liveUpdates` được trả `text/event-stream`. Mọi tài ngu
 - **Phát tán qua Durable Object:** thêm nhiều thành phần cho khoảng một sự kiện mỗi ngày.
 - **Exchange fan-out của RabbitMQ hoặc pub/sub của Valkey:** thêm topology hay kênh mới cho một sự kiện mà cơ sở dữ liệu đã ghi lại.
 - **Mỗi kết nối tự hỏi cơ sở dữ liệu:** tải tăng theo số client.
-- **Tài nguyên HAL "lần công bố mới nhất" do BFF hỏi định kỳ:** lộ trình yêu cầu SSE. Đây vẫn là phương án dự phòng nếu chủ dự án từ chối ngoại lệ.
+- **Tài nguyên HAL "lần công bố mới nhất" do BFF hỏi định kỳ:** lộ trình yêu cầu SSE. Đây là phương án dự phòng nếu chủ dự án đã từ chối ngoại lệ.
 
 ## Nguồn
 

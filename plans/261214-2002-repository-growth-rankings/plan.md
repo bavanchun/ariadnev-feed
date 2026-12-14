@@ -27,7 +27,7 @@ What already exists, verified on 2026-12-14:
 
 | # | Phase | Repo | Status | Effort |
 |---|-------|------|--------|--------|
-| 1 | [Owner decisions, ADRs and rule amendment](./phase-01-decisions-adrs-and-rule-amendment.md) | workspace | Pending | 1d |
+| 1 | [Owner decisions, ADRs and rule amendment](./phase-01-decisions-adrs-and-rule-amendment.md) | workspace | Done | 1d |
 | 2 | [Repositories module and snapshot storage](./phase-02-repositories-module-and-storage.md) | backend | Pending | 2d |
 | 3 | [GitHub client, token and development stand-in](./phase-03-github-client-token-and-stand-in.md) | backend | Pending | 2d |
 | 4 | [Candidate discovery and star snapshot collection](./phase-04-discovery-and-snapshot-collection.md) | backend | Pending | 3d |
@@ -175,5 +175,13 @@ Kept for the owner:
 6. Any spend. The plan adds none: storage stays on ASUS (about 2.5-3.5 GB a year at the cap), GitHub use is about 500 of 120,000 daily points, and GH Archive is about 117 MB a day of download.
 
 Propagated to phase 4 (cap displacement, archive threshold and star floor, the `gone` rule, the measured archive size) and phase 5 (zero baseline for repositories created inside the window, its integration test case, the D18 host), and to the phase 10 risk row for D18. No effort change. The decision table above this log keeps the original recommended defaults; this log prevails where they differ.
+
+### Session 2 (2026-12-14, owner approval)
+
+| Item | Owner's answer |
+|---|---|
+| Workspace PR #60, 2026-12-14 20:31 Asia/Saigon | "Duyệt cả hai (Recommended)", meaning "Approve ADR 0037 and ADR 0038 including the API-02 exception; accept using GH Archive at event-count level only, with the legal review at Stage 9; switch both ADRs to Accepted and merge." |
+
+This settles items 2 and 4 under "Kept for the owner" in session 1. It grants no release and no merge into `main`.
 
 <!-- slug: repository-growth-rankings -->

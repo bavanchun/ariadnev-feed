@@ -39,7 +39,7 @@ The `policy.yml` workflow installs the four CI binaries itself from the pinned U
 | Provider | Terms | Used for |
 |---|---|---|
 | GitHub REST Search and GraphQL APIs | Hosted service under GitHub's terms of service; no software is linked or distributed | repository discovery and star snapshots ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)) |
-| GH Archive (`data.gharchive.org`) | Code and documentation MIT, site content CC-BY-4.0. The dataset is not covered and "may be subject to third party rights" ([project page](https://github.com/igrigorik/gharchive.org), 2026-12-14) | counting `WatchEvent` records as a discovery hint; no archive content is stored. Open item for the owner and the Stage 9 legal review |
+| GH Archive (`data.gharchive.org`) | Code and documentation MIT, site content CC-BY-4.0. The dataset is not covered and "may be subject to third party rights" ([project page](https://github.com/igrigorik/gharchive.org), 2026-12-14) | counting `WatchEvent` records as a discovery hint; no archive content is stored. The owner accepted this use at event-count level only on 2026-12-14; legal review at Stage 9 |
 
 ## Container images and deploy tooling
 

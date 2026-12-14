@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed on 2026-12-14 (Asia/Saigon). It is accepted when the owner approves the pull request that adds it. Builds on [ADR 0019](0019-define-product-scope-and-sources.md), which already approves GitHub API star snapshots for growth scores, and the Search API and GH Archive for candidate discovery.
+Accepted on 2026-12-14 (Asia/Saigon) by the project owner. Builds on [ADR 0019](0019-define-product-scope-and-sources.md), which already approves GitHub API star snapshots for growth scores, and the Search API and GH Archive for candidate discovery.
 
 The choices below were settled in the validation session of the [repository growth rankings plan](../../plans/261214-2002-repository-growth-rankings/plan.md), under the owner's delegation. That delegation approves no ADR, grants no merge into `main` and creates no account.
 
@@ -70,9 +70,9 @@ Checked against official documentation on 2026-12-14.
 | A fine-grained token can read public repository data through GraphQL. | Verified from two pages read together: GraphQL accepts a [personal access token](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql), and every [fine-grained token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) includes read access to public repositories. Confirm with a live call before relying on it. |
 | GitHub sends a response header with the token's expiry date. | `[UNVERIFIED]`: not found in the documentation pages checked. |
 
-## Open legal item: GH Archive dataset terms
+## GH Archive dataset terms
 
-The GH Archive project [states](https://github.com/igrigorik/gharchive.org) that its code and documentation are MIT and its site content CC-BY-4.0, and that the dataset "includes material that may be subject to third party rights". Those licences therefore do not cover the data itself. AriadnevFeed only counts events and stores no archive content. This stays open for the owner and for the Stage 9 legal review. The owner can switch GH Archive off at any time.
+The GH Archive project [states](https://github.com/igrigorik/gharchive.org) that its code and documentation are MIT and its site content CC-BY-4.0, and that the dataset "includes material that may be subject to third party rights". Those licences therefore do not cover the data itself. AriadnevFeed only counts events and stores no archive content. On 2026-12-14 the owner accepted the use of GH Archive at the level of event counts only, with the legal review of the dataset terms at Stage 9. The owner can switch GH Archive off at any time.
 
 ## Consequences
 

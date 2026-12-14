@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed on 2026-12-14 (Asia/Saigon). It is accepted when the owner approves the pull request that adds it. That approval also covers the exception to rule API-02 in [the API contract rules](../rules/api-contract.md).
+Accepted on 2026-12-14 (Asia/Saigon) by the project owner. The acceptance also covers the exception to rule API-02 in [the API contract rules](../rules/api-contract.md).
 
 ## Context
 
@@ -57,7 +57,7 @@ Checked against official documentation on 2026-12-14.
 - **A Durable Object fan-out:** more moving parts for about one event a day.
 - **A RabbitMQ fan-out exchange or Valkey pub/sub:** a new topology or channel for an event the database already records.
 - **Database polling per connection:** load grows with the number of clients.
-- **A HAL "latest publication" resource polled by the BFF:** the roadmap asks for SSE. It remains the fallback if the owner declines the exception.
+- **A HAL "latest publication" resource polled by the BFF:** the roadmap asks for SSE. It was the fallback had the owner declined the exception.
 
 ## Sources
 

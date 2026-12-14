@@ -1,6 +1,6 @@
 ---
 source: docs/rules/dependencies-and-licences.md
-source_sha256: 16646c898863e57c5993afc2e453990f88e1e4a5e93eca8bc648f7ab90735e6e
+source_sha256: 86a9876d0bf6da839995134d58afa40b8327c30d18c335d58383bff7c1e0ac53
 ---
 # Luật phụ thuộc và giấy phép
 
@@ -43,7 +43,7 @@ Workflow `policy.yml` tự cài bốn binary CI từ URL và checksum đã ghim 
 | Nhà cung cấp | Điều khoản | Dùng để |
 |---|---|---|
 | API Search (REST) và GraphQL của GitHub | Dịch vụ host theo điều khoản dịch vụ của GitHub; không liên kết hay phân phối phần mềm nào | khám phá repository và chụp số sao ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)) |
-| GH Archive (`data.gharchive.org`) | Mã nguồn và tài liệu theo MIT, nội dung trang theo CC-BY-4.0. Tập dữ liệu không nằm trong đó và "may be subject to third party rights" (có thể chịu quyền của bên thứ ba) ([trang dự án](https://github.com/igrigorik/gharchive.org), 2026-12-14) | đếm bản ghi `WatchEvent` làm gợi ý khám phá; không lưu nội dung nào của archive. Mục còn mở cho chủ dự án và đợt rà soát pháp lý Giai đoạn 9 |
+| GH Archive (`data.gharchive.org`) | Mã nguồn và tài liệu theo MIT, nội dung trang theo CC-BY-4.0. Tập dữ liệu không nằm trong đó và "may be subject to third party rights" (có thể chịu quyền của bên thứ ba) ([trang dự án](https://github.com/igrigorik/gharchive.org), 2026-12-14) | đếm bản ghi `WatchEvent` làm gợi ý khám phá; không lưu nội dung nào của archive. Ngày 2026-12-14 chủ dự án chấp nhận cách dùng này, chỉ ở mức đếm số sự kiện; rà soát pháp lý ở Giai đoạn 9 |
 
 ## Ảnh container và công cụ triển khai
 

@@ -21,7 +21,7 @@ D16 (audience, payload, caps), D17 (API-02 exception), D24 (release). The archit
 
 - The API host has no egress and no RabbitMQ consumer (`Program.cs` registers `AddPlatform()` but not `AddPlatformMessaging()`; see `Infrastructure/Platform/PlatformServices.cs:19,51`). Publications are written by the Ingestion host in phase 5.
 - ASP.NET Core in .NET 10 is believed to offer a built-in server-sent events result (`TypedResults.ServerSentEvents` over `System.Net.ServerSentEvents.SseItem<T>`) `[UNVERIFIED]`. Confirm it with `ak-docs-seeker` and check how it appears in the generated OpenAPI. If it is missing, write the `text/event-stream` framing by hand. It is a few lines, and no package is needed.
-- Cloudflare closes idle proxied connections after about 100 seconds `[UNVERIFIED]`. Heartbeats every 20 seconds stay well inside that figure.
+- Cloudflare's proxy read timeout is 125 seconds ([connection limits](https://developers.cloudflare.com/fundamentals/reference/connection-limits/)). Heartbeats every 20 seconds stay well inside that figure.
 
 ## Design
 
@@ -75,7 +75,7 @@ D16 (audience, payload, caps), D17 (API-02 exception), D24 (release). The archit
 - [ ] A new publication reaches a connected test client within poll interval plus 2 seconds.
 - [ ] Reconnect with `Last-Event-ID` replays exactly the missed publications.
 - [ ] The connection cap, the bounded channels and shutdown are proven by tests.
-- [ ] Through Cloudflare, a stream stays open past 100 seconds with heartbeats.
+- [ ] Through Cloudflare, a stream stays open past 150 seconds with heartbeats, longer than the 125-second proxy read timeout.
 - [ ] `v0.6.0` is released with the owner's quoted agreement.
 
 ## Docs impact

@@ -1,13 +1,13 @@
 ---
 source: docs/adr/0037-collect-star-snapshots-and-rank-repositories.md
-source_sha256: f079e777184864f8c147489ffea9426dc8632465390fe167170f2fc91a7ee015
+source_sha256: 272cc0c987496edd9e7fb60bfd8de16739628b0847b89cac3d3f77b8312c13c2
 ---
 
 # 0037 Thu thập ảnh chụp số sao và xếp hạng repository
 
 ## Trạng thái
 
-Đề xuất ngày 2026-12-14 (Asia/Saigon). Được chấp thuận khi chủ dự án duyệt pull request thêm ADR này. Dựa trên [ADR 0019](0019-define-product-scope-and-sources.md), vốn đã chấp thuận ảnh chụp số sao từ GitHub API để tính điểm tăng trưởng, cùng Search API và GH Archive để khám phá ứng viên.
+Được chủ dự án chấp thuận ngày 2026-12-14 (Asia/Saigon). Dựa trên [ADR 0019](0019-define-product-scope-and-sources.md), vốn đã chấp thuận ảnh chụp số sao từ GitHub API để tính điểm tăng trưởng, cùng Search API và GH Archive để khám phá ứng viên.
 
 Các lựa chọn dưới đây được chốt trong phiên xác thực của [kế hoạch xếp hạng tăng trưởng repository](../../../plans/261214-2002-repository-growth-rankings/plan.md), theo ủy quyền của chủ dự án. Ủy quyền đó không duyệt ADR nào, không cho phép merge vào `main` và không tạo tài khoản nào.
 
@@ -75,9 +75,9 @@ Số đo ngày 2026-12-14 cho biết cỡ của tập ứng viên. Truy vấn `s
 | Token fine-grained đọc được dữ liệu repository công khai qua GraphQL. | Đã xác minh khi đọc hai trang cùng nhau: GraphQL nhận [personal access token](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql), và mọi [token fine-grained](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) đều có quyền đọc repository công khai. Cần xác nhận bằng một lần gọi thật trước khi dựa vào. |
 | GitHub gửi header phản hồi chứa ngày hết hạn của token. | `[UNVERIFIED]`: không tìm thấy trong các trang tài liệu đã kiểm tra. |
 
-## Mục pháp lý còn mở: điều khoản tập dữ liệu GH Archive
+## Điều khoản tập dữ liệu GH Archive
 
-Dự án GH Archive [nêu rõ](https://github.com/igrigorik/gharchive.org) rằng mã nguồn và tài liệu theo MIT, nội dung trang theo CC-BY-4.0, còn tập dữ liệu "includes material that may be subject to third party rights" (có nội dung có thể chịu quyền của bên thứ ba). Vì vậy các giấy phép đó không bao trùm chính dữ liệu. AriadnevFeed chỉ đếm sự kiện và không lưu nội dung nào của archive. Mục này còn mở cho chủ dự án và đợt rà soát pháp lý Giai đoạn 9. Chủ dự án có thể tắt GH Archive bất cứ lúc nào.
+Dự án GH Archive [nêu rõ](https://github.com/igrigorik/gharchive.org) rằng mã nguồn và tài liệu theo MIT, nội dung trang theo CC-BY-4.0, còn tập dữ liệu "includes material that may be subject to third party rights" (có nội dung có thể chịu quyền của bên thứ ba). Vì vậy các giấy phép đó không bao trùm chính dữ liệu. AriadnevFeed chỉ đếm sự kiện và không lưu nội dung nào của archive. Ngày 2026-12-14, chủ dự án chấp nhận dùng GH Archive chỉ ở mức đếm số sự kiện, và việc rà soát pháp lý điều khoản tập dữ liệu thực hiện ở Giai đoạn 9. Chủ dự án có thể tắt GH Archive bất cứ lúc nào.
 
 ## Hệ quả
 
