@@ -36,14 +36,14 @@ The `policy.yml` workflow installs the four CI binaries itself from the pinned U
 
 ## Container images and deploy tooling
 
-Looked up on 2026-11-24 from the Docker Hub tag API, MCR manifests (`Docker-Content-Digest`), .NET release metadata (`10.0.15` / SDK `10.0.404`), and upstream GitHub releases.
+Looked up on 2026-11-24 from the Docker Hub tag API, MCR manifests (`Docker-Content-Digest`), .NET release metadata (`10.0.16` / SDK `10.0.405`), and upstream GitHub releases. The .NET images were looked up again on 2026-12-14.
 
 | Item | Version | Licence | Used for | Pin |
 |---|---|---|---|---|
 | `shellcheck` | `0.11.0` | `GPL-3.0-only` | deploy script lint in backend CI (standalone) | `shellcheck-v0.11.0.linux.x86_64.tar.xz` sha256 `8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198` |
 | `docker/compose` (CLI plugin) | `v5.6.1` | `Apache-2.0` | deploy script static compose validation in backend CI (standalone) | `docker-compose-linux-x86_64` sha256 `47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0` |
-| `mcr.microsoft.com/dotnet/sdk` | `10.0.404` | `MIT` | .NET build and test stage (build and check tool) | `sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d` |
-| `mcr.microsoft.com/dotnet/aspnet` | `10.0.15-noble-chiseled-extra` | `MIT` | API and Ingestion container runtime (standalone) | `sha256:cae5b962bfb786606def03d250c6a645cc98839095c89e806e4bd8978a68115b` |
+| `mcr.microsoft.com/dotnet/sdk` | `10.0.405` | `MIT` | .NET build and test stage (build and check tool) | `sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd` |
+| `mcr.microsoft.com/dotnet/aspnet` | `10.0.16-noble-chiseled-extra` | `MIT` | API and Ingestion container runtime (standalone) | `sha256:ec3eec864c197dc642d95cb0c5439cf4c8b8b2d12a1de3d93438580f3dace63e` |
 | `pgvector/pgvector` | `0.8.7-pg18` | `PostgreSQL` | production and rehearsal PostgreSQL database (standalone) | `sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782` |
 | `rabbitmq` | `4.3.7` | `MPL-2.0` | message broker (standalone) | `sha256:6c988780c85e08b7f12395973b89bda8fb3fe2f656498a74b1479a37f9903e48` |
 | `valkey/valkey` | `9.2.0` | `BSD-3-Clause` | distributed cache (standalone) | `sha256:1c2b25b09f354c66fe994733acdf12fcfd4bdf6f3bd92b88a93a70378d884056` |
