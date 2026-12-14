@@ -1,6 +1,6 @@
 ---
 source: docs/adr/0037-collect-star-snapshots-and-rank-repositories.md
-source_sha256: a8c0a2cc84a205facea205013a86985889c51b11348b233ee85e945af9a1b40f
+source_sha256: b786f942ba369c2f2ec11fce91b31b49a56703ada70533f38d6480f5e29231f8
 ---
 
 # 0037 Thu thập ảnh chụp số sao và xếp hạng repository
@@ -8,7 +8,7 @@ source_sha256: a8c0a2cc84a205facea205013a86985889c51b11348b233ee85e945af9a1b40f
 ## Trạng thái
 
 Được chủ dự án chấp thuận ngày 2026-12-14 (Asia/Saigon). Dựa trên [ADR 0019](0019-define-product-scope-and-sources.md), vốn đã chấp thuận ảnh chụp số sao từ GitHub API để tính điểm tăng trưởng, cùng Search API và GH Archive để khám phá ứng viên.
-Đã sửa đổi ngày 2026-12-15 (chờ chủ dự án duyệt): repository đã tạm dừng có thể hoạt động lại, và việc loại trừ gắn với chính repository thay vì với tên được liệt kê (xem Khám phá và theo dõi). Trưởng dự án quyết định cả hai luật theo ủy quyền của chủ dự án; ủy quyền đó không duyệt ADR nào.
+Đã sửa đổi ngày 2026-12-15 (chủ dự án đã duyệt): repository đã tạm dừng có thể hoạt động lại, và việc loại trừ gắn với chính repository thay vì với tên được liệt kê (xem Khám phá và theo dõi). Trưởng dự án quyết định cả hai luật theo ủy quyền của chủ dự án; ủy quyền đó không duyệt ADR nào.
 
 Các lựa chọn dưới đây được chốt trong phiên xác thực của [kế hoạch xếp hạng tăng trưởng repository](../../../plans/261214-2002-repository-growth-rankings/plan.md), theo ủy quyền của chủ dự án. Ủy quyền đó không duyệt ADR nào, không cho phép merge vào `main` và không tạo tài khoản nào.
 

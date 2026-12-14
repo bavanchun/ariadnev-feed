@@ -3,7 +3,7 @@
 ## Status
 
 Accepted on 2026-12-14 (Asia/Saigon) by the project owner. Builds on [ADR 0019](0019-define-product-scope-and-sources.md), which already approves GitHub API star snapshots for growth scores, and the Search API and GH Archive for candidate discovery.
-Amended on 2026-12-15 (pending owner approval): a paused repository can resume, and an exclusion binds to the repository rather than to its listed name (see Discovery and tracking). The project lead decided both rules under the owner's delegation, which approves no ADR.
+Amended on 2026-12-15 (approved by the owner): a paused repository can resume, and an exclusion binds to the repository rather than to its listed name (see Discovery and tracking). The project lead decided both rules under the owner's delegation, which approves no ADR.
 
 The choices below were settled in the validation session of the [repository growth rankings plan](../../plans/261214-2002-repository-growth-rankings/plan.md), under the owner's delegation. That delegation approves no ADR, grants no merge into `main` and creates no account.
 
