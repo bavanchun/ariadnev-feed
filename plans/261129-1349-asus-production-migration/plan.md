@@ -1,7 +1,7 @@
 ---
 title: "Move AriadnevFeed development and production to ASUS"
 description: "Restore the backend on ASUS with a clean production database."
-status: pending
+status: in-progress
 priority: P1
 effort: "Four gated phases"
 tags: [hosting, migration]
@@ -16,12 +16,29 @@ The owner selected ASUS for development and production on 2026-11-29. Start with
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | [Development and repository preparation](phase-01-start.md) | Pending |
+| 1 | [Development and repository preparation](phase-01-start.md) | In progress |
 | 2 | [Private rehearsal and host isolation](phase-02-private-rehearsal.md) | Pending |
 | 3 | [Production cutover and owner approvals](phase-03-production-cutover.md) | Pending |
 | 4 | [Recovery, reboot and handoff](phase-04-recovery-handoff.md) | Pending |
 
 Each phase depends on the preceding phase passing and coordinator approval. [HP dependency inventory](hp-inventory.md) records the Stage 1 inspection.
+
+## State on 2026-12-14
+
+- Phase 1 is in progress. The ADR and the backend bundle are merged into `develop` (workspace #46; backend #58, #62, #63). Local build and test on ASUS, shell activation and the release tag are open. See the [step status](phase-01-start.md#step-status-on-2026-12-14).
+- Production is not running. One request to `https://feed-api.ariadnev.com/v1` on 2026-12-14 11:25:14 +07 returned HTTP 530. There is no `~/srv/ariadnev-feed` on ASUS and no `ariadnev*` user unit.
+- A backend release tag must exist before any deployment (ADR 0034: an annotated tag reachable from `origin/main`). The newest tag, `v0.3.3`, does not contain `deploy/host/`. Merging the release into `main` needs the owner's agreement in session.
+- Phase 2 cannot start on the current host state: a Docker network on the current Docker context overlaps the reserved feed subnets, and several host gates fail. See [phase 2](phase-02-private-rehearsal.md#blockers-found-on-2026-12-14).
+
+## Needed from the owner for phases 2 to 4
+
+- [ ] Agreement to merge the backend release into `main`, so that the release tag can be created.
+- [ ] A decision on which Docker engine runs the feed, and on the overlapping `172.30.0.0/16` network.
+- [ ] Attended `sudo`: the host firewall snapshot, the feed firewall install, the lid-switch setting and the missing host packages (phases 2 and 3).
+- [ ] `ak` vault on ASUS: approval to provision, rehearsal and production secrets and certificates, provider values and exec grants (phases 2 and 3).
+- [ ] Cloudflare: the `ariadnev-feed-asus` tunnel, its token, the DNS cutover and the edge rules (phase 3). Also the Workers variables and secret, and a production deploy of the web app, which does not exist yet.
+- [ ] GitHub: the production OAuth App, its credentials and account 2FA (phase 3).
+- [ ] A reboot window with console access to enter the LUKS passphrase (phase 4).
 
 ## Success Criteria
 

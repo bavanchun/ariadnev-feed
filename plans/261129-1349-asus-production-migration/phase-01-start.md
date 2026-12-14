@@ -1,6 +1,6 @@
 ---
 title: "Development and repository preparation"
-status: todo
+status: in-progress
 ---
 
 # Development and repository preparation
@@ -13,3 +13,51 @@ status: todo
 6. Infra owns `stacks/github` and its rule tests. The inventory found no HP coupling in infra. The tunnel remains a documented manual Cloudflare operation under ADR 0032, with any later IaC adoption governed by ADR 0016. Confirm rule and runner conformance before release, with existing rulesets and CI wiring.
 
 Use GitFlow, English Conventional Commits and required CI checks. Quote current owner consent for any merge into `main`. Run shellcheck and hosting static tests, bilingual docs parity/link checks and workspace conformance. Stage 1 creates only this plan and reports.
+
+## Step status on 2026-12-14
+
+| Step | Status | Summary |
+|---|---|---|
+| 1 Local tooling | Open | Tools installed and doctor passes with them on `PATH`; build and test not run |
+| 2 ADR and docs | Done | Workspace #46 |
+| 3 Bundle move | Open | Code merged (backend #58, #62, #63); host validation open |
+| 4 CI paths and release | Open | CI paths and static tests done; no release tag |
+| 5 Frontend check | Done | Repository side only; deployed Workers values are an owner check |
+| 6 Infra check | Done | No HP coupling; rule and conformance checks pass |
+
+### 1. Local tooling
+
+- [x] Pinned tools are installed. `bash scripts/doctor.sh` exits 0 with `~/.dotnet` on `PATH` under `mise exec`: .NET SDK 10.0.404, Aspire 17.0.0, k6 2.4.0, oasdiff 1.39.0, OpenTofu 1.13.9, gh 2.106.0, Node 24.22.3, pnpm 12.21.0.
+- [ ] Activate them in the shell. In a plain non-interactive shell doctor exits 1: `dotnet` is missing from `PATH` and `node` is 26.13.1.
+- [ ] Locked backend restore and a focused unit build and test on ASUS. Not run; no record of a run was found. CI runs on GitHub-hosted runners and does not prove the local setup.
+- [ ] Frontend unit test and build on ASUS. Not run.
+- [ ] Port inventory before an approved local runtime test. A listener snapshot on 2026-12-14 showed 3000, 13000 and 13100 free, 8080 and 8081 taken by other work, and 18081 taken on a container bridge address only. Repeat it before the test.
+
+### 2. ADR and docs
+
+- [x] [ADR 0034](../../docs/adr/0034-host-ariadnevfeed-on-asus.md) and its translation exist, ADR 0032 links to it, and the docs navigation, architecture overview, roadmap, cost page and dependency pins were updated (workspace #46). The firewall sentence in the architecture overview still described the HP rules and is corrected with this status update.
+
+### 3. Bundle move
+
+- [x] The bundle is in `deploy/host/`; `develop` has no file under `deploy/hp/`. Scripts, units, tests, ignore entries, README and the bilingual runbook follow (backend #58). Compose IDs, the runtime root and the `ARIADNEV_PROD_` prefix are unchanged.
+- [x] Secret transport: vault JSON reaches the parser on stdin (#58), and temporary secret files stay on tmpfs (#63).
+- [x] Feed-scoped nftables rules, a system unit, and install and rollback scripts (backend #62). Nothing is installed on the host.
+- [ ] Validate the Docker socket and project labels on ASUS. The current Docker context is `kiri`, not the native engine.
+- [ ] Settle the Wi-Fi and host-audit settings on the host. The interface name `wlp4s0` matches, but `iw` is not installed.
+- [ ] Verify noninteractive certificate-expiry monitoring independently of boot. The weekly timer and its static test exist; no certificate or unit exists on ASUS yet.
+
+### 4. CI paths and release
+
+- [x] Owner approval for the two `ci.yml` paths is quoted in backend #58. The required jobs passed on #58, #62 and #63.
+- [x] Install, deploy and rollback across the release layout change are covered by `deploy/host/tests/run.sh`, run by the `deploy-scripts` CI job. No live deployment has run.
+- [ ] Create the annotated backend release tag reachable from `origin/main`. Merge commit `ea47cbb` (#58) is not in `origin/main`.
+- [ ] Record the release commit and the image IDs.
+
+### 5. Frontend check
+
+- [x] `src/server/env.ts` reads `API_BASE_URL`, `PUBLIC_ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. `wrangler.jsonc` sets none of them, so the values belong to the Workers settings. Auth unit tests exist and CI passed on `develop` at `a490d6b`. No route change, so no runbook change.
+
+### 6. Infra check
+
+- [x] `infra` `develop` has no HP reference. CI passed on `develop` at `c5e0c47`, with the rule tests in `stacks/github/tests/`.
+- [x] `bash scripts/check-conformance.sh` on 2026-12-14: every row PASS or N/A with the .NET SDK on `PATH`. A first run without it could not evaluate the backend denied-packages row.

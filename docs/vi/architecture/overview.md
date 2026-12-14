@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: de180e8f35617e74c2b1ddaf54ae4d04a65021ba132ed393ef9e5a79296da85d
+source_sha256: 1ff860e47a0487c22d08510a21d061fd2e68f34de23109302ad6d8727c63e258
 ---
 
 # Tổng quan kiến trúc
@@ -30,7 +30,7 @@ flowchart TD
 
 ## Runtime production
 
-Trong phương án production trên máy ASUS của chủ dự án ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), toàn bộ lưu lượng API công khai (`feed-api.ariadnev.com`) đi qua Cloudflare Tunnel kết cuối tại `cloudflared` (`172.30.250.10`), rồi chuyển tới `api:8080` (`172.30.250.20`). Các dải mạng cố định trong `172.30.224.0/19` cho phép truy vấn DNS máy chủ (`172.17.0.1:53`) trong khi luật `ufw route deny` và `ariadnev-container-tailnet-drop.service` chặn kết nối từ container ra LAN (`192.168.0.0/16`), `10.0.0.0/8`, Tailscale (`100.64.0.0/10`) và link-local (`169.254.0.0/16`). Các volume đặt tên lưu trữ dữ liệu PostgreSQL, RabbitMQ và telemetry; các timer người dùng systemd chạy sao lưu hằng đêm, kiểm thử khôi phục hằng tuần và kiểm tra bảo mật máy chủ.
+Trong phương án production trên máy ASUS của chủ dự án ([ADR 0034](../adr/0034-host-ariadnevfeed-on-asus.md)), toàn bộ lưu lượng API công khai (`feed-api.ariadnev.com`) đi qua Cloudflare Tunnel kết cuối tại `cloudflared` (`172.30.250.10`), rồi chuyển tới `api:8080` (`172.30.250.20`). Các dải mạng cố định nằm trong `172.30.224.0/19`. Một bảng nftables riêng (`inet ariadnev_feed`, do `ariadnev-feed-firewall.service` nạp) lọc lưu lượng từ các bridge của feed: máy chủ chỉ nhận DNS qua UDP tại `172.17.0.1:53` và gói trả lời cho kết nối Grafana trên loopback; chuyển tiếp tới địa chỉ riêng, LAN, Tailscale (`100.64.0.0/10`) và link-local (`169.254.0.0/16`) bị chặn. Lưu lượng công khai đi ra chỉ gồm TCP 443, cùng TCP và UDP 7844 cho tunnel connector. Các volume đặt tên lưu trữ dữ liệu PostgreSQL, RabbitMQ và telemetry; các timer người dùng systemd chạy sao lưu hằng đêm, kiểm thử khôi phục hằng tuần và kiểm tra bảo mật máy chủ.
 
 ```mermaid
 flowchart TD
