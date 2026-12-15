@@ -215,7 +215,7 @@ The API host serves the published rankings, one repository and its star history 
 
 ### Ranking live updates
 
-The API host has no RabbitMQ consumer, so it learns of a new publication from PostgreSQL ([ADR 0038](../adr/0038-deliver-ranking-changes-over-server-sent-events.md)). In each API instance, `RankingPublicationWatcher` reads the latest row of `repositories.ranking_publications` every 15 seconds: one query per instance, whatever the number of streams. When the date is newer, `RankingEventHub` writes a notice into every subscriber's channel. Each channel holds 8 notices and drops the oldest, because a notice only says "reload". The root resource advertises the stream as `liveUpdates` with `type: text/event-stream`; it is the one API-02 exception.
+The API host has no RabbitMQ consumer, so it learns of a new publication from PostgreSQL ([ADR 0038](../adr/0038-deliver-ranking-changes-over-server-sent-events.md)). In each API instance, `RankingPublicationWatcher` reads the 7 newest rows of `repositories.ranking_publications` once at start and then every 15 seconds: one query per instance, whatever the number of streams. `RankingEventHub` keeps that list in memory and writes a notice into every subscriber's channel for each publication newer than the last one read. A stream never touches the database, so open streams hold no PostgreSQL connection. Each channel holds 8 notices and drops the oldest, because a notice only says "reload". The root resource advertises the stream as `liveUpdates` with `type: text/event-stream`; it is the one API-02 exception.
 
 ```mermaid
 sequenceDiagram
@@ -230,19 +230,19 @@ sequenceDiagram
     Jobs->>Pg: Commit the publication of the day
     Client->>Stream: GET with Accept text/event-stream (and Last-Event-ID after a reconnect)
     Stream->>Hub: Subscribe (refused with 503 and Retry-After 30 at the cap)
-    Stream->>Pg: Read the latest publications
-    Stream-->>Client: retry 10000, then replay after Last-Event-ID (at most 7)
+    Stream->>Hub: Read the 7 newest publications from memory
+    Stream-->>Client: retry 10000 (with id of the newest when nothing is replayed), then replay after Last-Event-ID (at most 7)
     loop Every 15 seconds
-        Watch->>Pg: Latest publication
-        Watch->>Hub: Broadcast when newer
+        Watch->>Pg: 7 newest publications
+        Watch->>Hub: Refresh the list and broadcast each newer one
     end
     Hub-->>Stream: Notice (bounded channel, drop oldest)
     Stream-->>Client: id asOf, event rankings-published, data
     Stream-->>Client: keep-alive comment every 20 seconds
-    Stream-->>Client: Complete after 15 minutes or on host stop
+    Stream-->>Client: Complete after 13.5 to 15 minutes or on host stop
 ```
 
-A stream subscribes before it reads the database, then compares each notice with what the client already has, so a publication that commits while a client connects is neither missed nor sent twice. Each instance holds at most 1,000 streams (`Repositories:Live:MaxConnections`); a stream ends after 15 minutes and the client reconnects with `Last-Event-ID`. The 20-second heartbeat keeps the connection inside Cloudflare's 125-second proxy read timeout. The web app is to reach the stream through the BFF; that relay is not built yet.
+A stream opens its queue before it reads the list, then compares each notice with what the client already has, so a publication that commits while a client connects is neither missed nor sent twice. Until the watcher's first read succeeds, new streams wait, and answer 503 with `Retry-After` if they end while waiting. When nothing is replayed, the opening frame carries the newest date as its `id`, so a client that has seen no event still reconnects with `Last-Event-ID`. Each instance holds at most 1,000 streams (`Repositories:Live:MaxConnections`); a stream ends up to 10% before its 15-minute lifetime, at random, so reconnects do not arrive together. The 20-second heartbeat keeps the connection inside Cloudflare's 125-second proxy read timeout. The web app is to reach the stream through the BFF; that relay is not built yet.
 
 ### GitHub sign-in and BFF token issuance
 

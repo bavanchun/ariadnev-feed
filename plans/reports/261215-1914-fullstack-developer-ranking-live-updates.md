@@ -42,3 +42,49 @@ The framing is written by hand. I checked the .NET 10 docs on Microsoft Learn: `
 - The backend `AGENTS.md` lists the API's registrations by name and now omits `AddRankingEvents` / `MapRankingEventEndpoints`, as it already omits the ranking and repository endpoints from the previous change. That file was outside my scope; consider updating it in the docs pass.
 - The workspace documentation for this change is still to be done, as the phase's "Docs impact" section describes: the `overview.md` SSE path and the four `live.*` metrics in `observability.md`, in English and Vietnamese.
 - Whether the stream passes through Cloudflare unbuffered is still unverified. That is the post-deploy `curl -N` check in the release section.
+
+## Review fixes
+
+These fixes answer the review in [261215-1940-code-reviewer-ranking-live-updates.md](261215-1940-code-reviewer-ranking-live-updates.md). They are commit `8e5549f` on `feature/ranking-live-updates`, and the PR body has a "Review fixes" section.
+
+### Outcome
+
+The merge blocker is fixed and proven by a regression test: open streams no longer hold database connections. On the previous code that test fails with an Npgsql pool timeout; I ran it against the old stream code with the new test file to check. The high, medium and low findings are all addressed. Every check passes locally; CI on `8e5549f` is green on every job (policy, build, integration, contract, licences, images, deploy-scripts, required).
+
+### What changed
+
+- **C1, database connections.** `RankingEventHub` keeps the 7 newest publications, and a stream reads them from memory.
+  - `RankingPublicationWatcher` reads them once in `StartAsync`, before the host finishes starting, and then on every poll. A failed poll leaves the last good list in place, and the next poll replaces it.
+  - A stream still opens its queue before it reads, so the no-miss and no-duplicate guarantee holds.
+  - Until the first successful read, streams wait. A stream that ends while waiting (lifetime, host stop) answers 503 with `Retry-After`; a client that leaves gets nothing.
+  - Test `OpenStreamsHoldNoDatabaseConnection`: with `Maximum Pool Size=2`, 5 open streams, `/v1/rankings/day` still answers within 5 s.
+- **H1, reconnect gap.** `RankingEventFormat.Opening(id)` writes `retry: 10000` plus `id: <newest asOf>` when nothing is replayed. When there is a replay, the opening frame has no `id:`, and the last replayed event carries the newest ID. Announcing it first would let a client that drops mid-replay skip the rest. The ID-only frame is not counted in `live.events_sent`. Test: a publication committed between two connections reaches the second one, through replay or live.
+- **M1, lifetime jitter.** `RankingEventFormat.Lifetime(max, sample)` shortens the lifetime by up to a fixed 10% (`LifetimeJitter`), using `Random.Shared` per stream. Unit tests check the bounds and refuse a sample outside [0, 1). The integration lifetime test checks the lower bound.
+- **M2, negotiation.** `HalNegotiation.TryParseAcceptHeader` and `Quality` are now `internal`, and the stream uses them. The old `TryParseStrictList` code is gone. Integration cases: malformed header (400, two kinds), `q=0` (406), `q=0, */*` (406), `q=0, text/event-stream` (200), `*/*` and `text/*` (200).
+- **Low findings:**
+  - **L1:** the cap is checked under the hub's lock, so it is exact. A hub test runs five refusals at the cap and closes a stream twice.
+  - **L2:** the watcher reads 7 publications per poll, and the hub queues every one newer than the last read, oldest first. Test: three publications inserted in one statement arrive as three events in order.
+  - **L3:** the slow-reader proof moved to `tests/AriadnevFeed.Api.ContractTests/RankingEventHubTests.cs` as a hub unit test, as the review suggested. That file also tests the wait for the first read and that the first read queues nothing.
+  - **L4:** OpenAPI declares an optional `Last-Event-ID` header parameter (`format: date`), and the contract test asserts it. `oasdiff` stays clean.
+  - **L5:** an `IOException` or cancellation while the token or `RequestAborted` has fired ends the stream quietly. Test: three streams dropped by the client leave no log entry at error level or above.
+- **Docs.** The README route row (English and Vietnamese, parity passes) describes the opening `id:`, the lifetime jitter, the memory-only read and the 503 before the first read.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `dotnet build AriadnevFeed.slnx -warnaserror` (gated) | Pass |
+| `dotnet format --verify-no-changes` (gated) | Pass |
+| Tests (gated, sequential) | Domain 80, Application 83, Architecture 17, Api.Contract 117, Api.Integration 131, Ingestion.Integration 155 + 1 existing skip; 0 failed |
+| `oasdiff breaking` 1.39.0 against develop | No breaking changes |
+| Docs parity, lefthook pre-commit and pre-push | Pass |
+
+### Deviations and notes
+
+- The spec's watcher query was `LIMIT 1`. It now reads `LIMIT 7`: still one small indexed query per instance per poll, and it serves both the snapshot and the "broadcast every newer publication" fix.
+- `HalNegotiation.cs` was changed minimally: two `private` methods became `internal`, with doc comments, as the coordinator allowed.
+- The lifetime jitter is fixed at 10%, not configurable.
+
+### Open questions
+
+- `EventSource` treats a non-200 answer as fatal, so a 429 or 503 stops live updates in that tab until a reload. The BFF route (frontend phase) should turn such answers into a retryable stream close. The client address the API sees behind the Tunnel and the Worker, which decides how often the per-IP rate limit is hit, is still unverified.

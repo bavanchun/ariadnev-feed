@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: cc278b52f3597b41b6a584ea04ee13e70c9841eb0163097c3a5b824703244da9
+source_sha256: 367de516e51764599f3a262212e8e05d13bdfc52169cc022cdaf53ae0ad20bba
 ---
 
 # Tổng quan kiến trúc
@@ -220,7 +220,7 @@ Host API phục vụ các bảng xếp hạng đã công bố, từng repository
 
 ### Cập nhật trực tiếp bảng xếp hạng
 
-Host API không có consumer RabbitMQ, nên nó biết có publication mới qua PostgreSQL ([ADR 0038](../adr/0038-deliver-ranking-changes-over-server-sent-events.md)). Trong mỗi instance API, `RankingPublicationWatcher` đọc dòng mới nhất của `repositories.ranking_publications` mỗi 15 giây: một truy vấn cho mỗi instance, bất kể số luồng. Khi ngày mới hơn, `RankingEventHub` ghi một thông báo vào channel của mọi subscriber. Mỗi channel giữ 8 thông báo và bỏ thông báo cũ nhất, vì thông báo chỉ có nghĩa "hãy tải lại". Resource gốc quảng bá luồng này là `liveUpdates` với `type: text/event-stream`; đây là ngoại lệ duy nhất của API-02.
+Host API không có consumer RabbitMQ, nên nó biết có publication mới qua PostgreSQL ([ADR 0038](../adr/0038-deliver-ranking-changes-over-server-sent-events.md)). Trong mỗi instance API, `RankingPublicationWatcher` đọc 7 dòng mới nhất của `repositories.ranking_publications` một lần khi khởi động rồi mỗi 15 giây: một truy vấn cho mỗi instance, bất kể số luồng. `RankingEventHub` giữ danh sách đó trong bộ nhớ và ghi một thông báo vào channel của mọi subscriber cho mỗi publication mới hơn lần đọc trước. Luồng không bao giờ chạm database, nên các luồng đang mở không giữ kết nối PostgreSQL nào. Mỗi channel giữ 8 thông báo và bỏ thông báo cũ nhất, vì thông báo chỉ có nghĩa "hãy tải lại". Resource gốc quảng bá luồng này là `liveUpdates` với `type: text/event-stream`; đây là ngoại lệ duy nhất của API-02.
 
 ```mermaid
 sequenceDiagram
@@ -235,19 +235,19 @@ sequenceDiagram
     Jobs->>Pg: Commit publication của ngày
     Client->>Stream: GET với Accept text/event-stream (và Last-Event-ID sau khi kết nối lại)
     Stream->>Hub: Đăng ký (bị từ chối bằng 503 và Retry-After 30 khi chạm giới hạn)
-    Stream->>Pg: Đọc các publication mới nhất
-    Stream-->>Client: retry 10000, rồi phát lại sau Last-Event-ID (tối đa 7)
+    Stream->>Hub: Đọc 7 publication mới nhất từ bộ nhớ
+    Stream-->>Client: retry 10000 (kèm id mới nhất khi không có gì để phát lại), rồi phát lại sau Last-Event-ID (tối đa 7)
     loop Mỗi 15 giây
-        Watch->>Pg: Publication mới nhất
-        Watch->>Hub: Phát đi khi mới hơn
+        Watch->>Pg: 7 publication mới nhất
+        Watch->>Hub: Làm mới danh sách và phát từng publication mới hơn
     end
     Hub-->>Stream: Thông báo (channel có giới hạn, bỏ cũ nhất)
     Stream-->>Client: id asOf, event rankings-published, data
     Stream-->>Client: Comment keep-alive mỗi 20 giây
-    Stream-->>Client: Kết thúc sau 15 phút hoặc khi host dừng
+    Stream-->>Client: Kết thúc sau 13,5 đến 15 phút hoặc khi host dừng
 ```
 
-Một luồng đăng ký trước khi đọc database, rồi so mỗi thông báo với những gì client đã có, nên publication commit đúng lúc client đang kết nối không bị lỡ và không bị gửi hai lần. Mỗi instance giữ tối đa 1.000 luồng (`Repositories:Live:MaxConnections`); luồng kết thúc sau 15 phút và client kết nối lại với `Last-Event-ID`. Heartbeat 20 giây giữ kết nối trong giới hạn đọc 125 giây của proxy Cloudflare. Ứng dụng web sẽ tới luồng này qua BFF; phần chuyển tiếp đó chưa được xây.
+Một luồng mở hàng đợi trước khi đọc danh sách, rồi so mỗi thông báo với những gì client đã có, nên publication commit đúng lúc client đang kết nối không bị lỡ và không bị gửi hai lần. Cho tới khi lần đọc đầu tiên của watcher thành công, luồng mới phải chờ, và trả 503 kèm `Retry-After` nếu kết thúc trong lúc chờ. Khi không có gì để phát lại, frame mở đầu mang ngày mới nhất làm `id`, nên client chưa nhận sự kiện nào vẫn kết nối lại với `Last-Event-ID`. Mỗi instance giữ tối đa 1.000 luồng (`Repositories:Live:MaxConnections`); luồng kết thúc sớm hơn thời hạn 15 phút tối đa 10%, ngẫu nhiên, để các lần kết nối lại không dồn cùng lúc. Heartbeat 20 giây giữ kết nối trong giới hạn đọc 125 giây của proxy Cloudflare. Ứng dụng web sẽ tới luồng này qua BFF; phần chuyển tiếp đó chưa được xây.
 
 ### Đăng nhập GitHub và cấp token cho BFF
 
