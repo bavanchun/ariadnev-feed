@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 7dc9c6261e7dc04e55b550ad7647ba93a1aba5ae4d374eae9bab1a250b200fb9
+source_sha256: 6775370d935d4e9de3819693f0c152bd68476435a50767aae7caeb45dfc1c257
 ---
 
 # Tổng quan kiến trúc
@@ -105,7 +105,7 @@ flowchart TD
 
 ## Các module và schema
 
-Hai host .NET dùng chung một database PostgreSQL chia thành năm schema thuộc quyền sở hữu của từng module (`platform`, `ingestion`, `feed`, `identity` và `repositories`), mỗi schema có `IModuleDbContext` và bảng `<schema>.__ef_migrations` riêng. `ModuleConnection` theo phạm vi và `UnitOfWork` đưa mọi `DbContext` của module vào cùng một transaction PostgreSQL để thay đổi trạng thái và ghi outbox/inbox commit nguyên tử. `Feed` chỉ cập nhật mô hình đọc từ sự kiện `ingestion.feed-entry-discovered.v1` và không bao giờ đọc trực tiếp schema `ingestion`. `Repositories` giữ phần lưu trữ cho bảng xếp hạng tăng trưởng repository (repository được theo dõi, tên cũ, snapshot sao phân vùng theo tháng, các lần chạy job, lần xếp hạng, dòng xếp hạng và lần công bố); các job thu thập của host Ingestion ghi vào đó, chưa endpoint nào phục vụ dữ liệu này, và nó không chia sẻ kiểu nào với các module tính năng khác ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). Xem [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md) và [bằng chứng lát cắt Giai đoạn 1A](../roadmap/evidence/backend-first-slice-evidence.md).
+Hai host .NET dùng chung một database PostgreSQL chia thành năm schema thuộc quyền sở hữu của từng module (`platform`, `ingestion`, `feed`, `identity` và `repositories`), mỗi schema có `IModuleDbContext` và bảng `<schema>.__ef_migrations` riêng. `ModuleConnection` theo phạm vi và `UnitOfWork` đưa mọi `DbContext` của module vào cùng một transaction PostgreSQL để thay đổi trạng thái và ghi outbox/inbox commit nguyên tử. `Feed` chỉ cập nhật mô hình đọc từ sự kiện `ingestion.feed-entry-discovered.v1` và không bao giờ đọc trực tiếp schema `ingestion`. `Repositories` giữ phần lưu trữ cho bảng xếp hạng tăng trưởng repository (repository được theo dõi, tên cũ, snapshot sao phân vùng theo tháng, các lần chạy job, lần xếp hạng, dòng xếp hạng và lần công bố); các job thu thập của host Ingestion ghi vào đó và host API đọc ra ([Luồng đọc bảng xếp hạng](#luồng-đọc-bảng-xếp-hạng)); nó không chia sẻ kiểu nào với các module tính năng khác ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). Xem [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md) và [bằng chứng lát cắt Giai đoạn 1A](../roadmap/evidence/backend-first-slice-evidence.md).
 
 ```mermaid
 flowchart LR
@@ -120,7 +120,7 @@ flowchart LR
         IngestionMod["Ingestion · Poller, AddressGuard, Parser"]
         FeedMod["Feed · Mô hình đọc, Truy vấn, Processor"]
         IdentityMod["Identity · ASP.NET Identity, OpenIddict"]
-        RepositoriesMod["Repositories · Khám phá, snapshot và lưu trữ xếp hạng"]
+        RepositoriesMod["Repositories · Khám phá, snapshot, xếp hạng và truy vấn đọc"]
     end
     subgraph Postgres["PostgreSQL (database platform)"]
         PlatformSchema[("schema: platform")]
@@ -202,6 +202,21 @@ sequenceDiagram
     end
     Jobs->>Pg: Sau lượt quét: loại trừ, tạm dừng, lưu giữ
 ```
+
+### Luồng đọc bảng xếp hạng
+
+Host API phục vụ các bảng xếp hạng đã công bố, từng repository và lịch sử sao của nó dưới `/v1`. Resource gốc quảng bá hai link dạng template `rankings` và `repositories`. `RepositoryReader` trong Infrastructure đọc schema `repositories` bằng lệnh Npgsql có tham số, và mỗi request tốn một số lệnh cố định bất kể kích thước trang: bốn lệnh cho một trang xếp hạng, bốn cho một repository và hai cho một trang lịch sử sao. Xu hướng 90 ngày của mọi repository trên một trang lấy từ một truy vấn gộp.
+
+| Resource | Route | Cache |
+|---|---|---|
+| `Ranking` | `GET /v1/rankings/{period}{?cursor,limit}`, `period` là `day`, `week` hoặc `month` | `public, max-age=300` kèm ETag mạnh |
+| `Repository` | `GET /v1/repositories/{owner}/{name}` | `public, max-age=300` kèm ETag mạnh |
+| `StarHistory` | `GET /v1/repositories/{owner}/{name}/star-history{?cursor}` | `public, max-age=3600` kèm ETag mạnh |
+
+- Cursor xếp hạng ghi lần chạy xếp hạng và hạng cuối đã đọc, nên việc phân trang vẫn ở trên một lần công bố khi đã có lần mới hơn. Chỉ tới được 100 hạng đầu. Trước lần công bố đầu tiên của một kỳ, API trả 404 với problem type `https://feed.ariadnev.com/problems/ranking-not-published`.
+- Repository được tìm theo tên hiện tại, rồi theo tên cũ; tên cũ trả về kèm link `self` theo tên chuẩn. Repository `gone` hoặc `excluded` trả 404 và bị bỏ khỏi trang xếp hạng, tổng theo ngôn ngữ và repository liên quan; hạng của các repository khác không được đánh lại.
+- Ngày không có số sao đã lưu để null trong `trend`, `weeklyRankHistory` và `dailyNetChange`; không nội suy gì cả.
+- Lịch sử sao phân trang lùi theo các cửa sổ tối đa 366 ngày, với cursor `previous` mã hóa ngày cuối của cửa sổ.
 
 ### Đăng nhập GitHub và cấp token cho BFF
 

@@ -37,7 +37,7 @@ D6 (the order comes from the API), D9 (previous rank per period), D10 (unstars a
    - The unstars arithmetic block renders only when `unstars` is present. Otherwise it shows the net gain alone.
    - The `collecting` state shows a catalogue message: "Not enough history for this period yet; rankings start on {date}".
 3. `RepositoryView`:
-   - `flow` items become `{ net: number; added?: number; removed?: number }`.
+   - `flow` items become `{ net: number | null; added?: number; removed?: number }`; a null `net` is a day without a stored count and draws a gap, never a zero bar.
    - The flow chart draws net bars, up and down, when `added` and `removed` are absent, and keeps the prototype drawing when they are present (kit).
    - `news` may be empty: hide the section, or reuse the existing empty state if the screen has one.
    - `trackedSince: string` and `totals: (number | null)[]`: the area chart starts at the first non-null point and labels "tracked since".

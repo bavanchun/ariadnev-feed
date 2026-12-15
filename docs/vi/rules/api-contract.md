@@ -1,6 +1,6 @@
 ---
 source: docs/rules/api-contract.md
-source_sha256: f395ae350f895ddbf7bfbbc1c65c385f263875942a50d0a66fbdfcf13fe51ef6
+source_sha256: 629db2527bfdf646c3b2c2a1843253994ef0a65ccc7f0ad42c8fa6cfe41debd2
 ---
 # Luật hợp đồng API
 
@@ -17,6 +17,8 @@ Nhóm API. Áp dụng cho repo `backend` (bên sinh) và repo `frontend` (bên d
 | API-07 | Route có giới hạn tần suất gửi các trường header giới hạn tần suất của IETF, và `Retry-After` khi trả 429. | Client biết lùi lại mà không phải đoán. | Test tích hợp; review. |
 | API-08 | Tài liệu OpenAPI 3.1 được sinh lúc build và commit tại `api/openapi/v1.json` trong `backend`. Không ai viết tay. | Tài liệu là hợp đồng; sinh tự động giữ nó luôn bằng code. | Job CI `contract` ở `backend` (sinh lại rồi so khác biệt). |
 | API-09 | Đổi hợp đồng theo thứ tự: backend đổi trước; `oasdiff breaking` kiểm tài liệu mới so với nhánh đích; rồi `frontend` chạy `api:sync` và sinh lại client. Client frontend là do sinh ra, không bao giờ viết tay. | Đổi theo một chiều ngăn hai repo trôi khỏi nhau. | Job CI `contract` ở cả hai repo; `check-conformance.sh` so hai bản. |
+
+Problem type riêng của API này là một URI tuyệt đối dạng `https://feed.ariadnev.com/problems/<slug>`, ví dụ `https://feed.ariadnev.com/problems/ranking-not-published`. Client rẽ nhánh theo `type`, không bao giờ theo `title` hay `detail`, nên một type đã công bố không bao giờ đổi tên trong `/v1`.
 
 File `.policy/contracts/openapi-seed-v1.json` là hợp đồng khởi đầu: nó chỉ mô tả `GET /v1`. `frontend` bắt đầu từ đó, và lần `api:sync` đầu tiên với backend thật sẽ thay nó.
 

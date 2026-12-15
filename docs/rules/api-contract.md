@@ -14,6 +14,8 @@ Group API. Applies to the `backend` repo (producer) and the `frontend` repo (con
 | API-08 | The OpenAPI 3.1 document is generated at build time and committed at `api/openapi/v1.json` in `backend`. Nobody writes it by hand. | The document is the contract; generating it keeps it equal to the code. | `contract` CI job in `backend` (regenerate and diff). |
 | API-09 | Change the contract in this order: backend first; `oasdiff breaking` checks the new document against the target branch; then `frontend` runs `api:sync` and regenerates its client. The frontend client is generated, never written by hand. | One direction of change stops the two repos from drifting. | `contract` CI jobs in both repos; `check-conformance.sh` compares the two copies. |
 
+A problem type specific to this API is an absolute URI of the form `https://feed.ariadnev.com/problems/<slug>`, for example `https://feed.ariadnev.com/problems/ranking-not-published`. Clients branch on `type`, never on `title` or `detail`, so a published type is never renamed within `/v1`.
+
 The `.policy/contracts/openapi-seed-v1.json` file is the starting contract: it describes only `GET /v1`. `frontend` begins from it, and the first `api:sync` against a real backend replaces it.
 
 OpenID Connect protocol endpoints under `/v1/connect` and `/v1/.well-known` are described by the OpenID Connect discovery document (`/v1/.well-known/openid-configuration`), not by OpenAPI.
