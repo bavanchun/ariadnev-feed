@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 6775370d935d4e9de3819693f0c152bd68476435a50767aae7caeb45dfc1c257
+source_sha256: 41b09db4774040227cfe0a6f1bbb5797fd6d93ad8ef400ba72aee159e25455d4
 ---
 
 # Tổng quan kiến trúc
@@ -217,6 +217,37 @@ Host API phục vụ các bảng xếp hạng đã công bố, từng repository
 - Repository được tìm theo tên hiện tại, rồi theo tên cũ; tên cũ trả về kèm link `self` theo tên chuẩn. Repository `gone` hoặc `excluded` trả 404 và bị bỏ khỏi trang xếp hạng, tổng theo ngôn ngữ và repository liên quan; hạng của các repository khác không được đánh lại.
 - Ngày không có số sao đã lưu để null trong `trend`, `weeklyRankHistory` và `dailyNetChange`; không nội suy gì cả.
 - Lịch sử sao phân trang lùi theo các cửa sổ tối đa 366 ngày, với cursor `previous` mã hóa ngày cuối của cửa sổ.
+
+### Cập nhật trực tiếp bảng xếp hạng
+
+Host API không có consumer RabbitMQ, nên nó biết có publication mới qua PostgreSQL ([ADR 0038](../adr/0038-deliver-ranking-changes-over-server-sent-events.md)). Trong mỗi instance API, `RankingPublicationWatcher` đọc 7 dòng mới nhất của `repositories.ranking_publications` một lần khi khởi động rồi mỗi 15 giây: một truy vấn cho mỗi instance, bất kể số luồng. `RankingEventHub` giữ danh sách đó trong bộ nhớ và ghi một thông báo vào channel của mọi subscriber cho mỗi publication mới hơn lần đọc trước. Luồng không bao giờ chạm database, nên các luồng đang mở không giữ kết nối PostgreSQL nào. Mỗi channel giữ 8 thông báo và bỏ thông báo cũ nhất, vì thông báo chỉ có nghĩa "hãy tải lại". Resource gốc quảng bá luồng này là `liveUpdates` với `type: text/event-stream`; đây là ngoại lệ duy nhất của API-02.
+
+```mermaid
+sequenceDiagram
+    accTitle: Từ publication xếp hạng tới server-sent event
+    accDescr: Host Ingestion commit một dòng publication; mỗi instance API thăm dò nó, phát thông báo tới các luồng đang mở, và mỗi luồng ghi một sự kiện rankings-published với id là ngày as-of.
+    participant Jobs as Ingestion · job xếp hạng
+    participant Pg as PostgreSQL (repositories.ranking_publications)
+    participant Watch as API · RankingPublicationWatcher
+    participant Hub as API · RankingEventHub
+    participant Stream as API · GET /v1/rankings/events
+    participant Client as Client
+    Jobs->>Pg: Commit publication của ngày
+    Client->>Stream: GET với Accept text/event-stream (và Last-Event-ID sau khi kết nối lại)
+    Stream->>Hub: Đăng ký (bị từ chối bằng 503 và Retry-After 30 khi chạm giới hạn)
+    Stream->>Hub: Đọc 7 publication mới nhất từ bộ nhớ
+    Stream-->>Client: retry 10000 (kèm id mới nhất khi không có gì để phát lại), rồi phát lại sau Last-Event-ID (tối đa 7)
+    loop Mỗi 15 giây
+        Watch->>Pg: 7 publication mới nhất
+        Watch->>Hub: Làm mới danh sách và phát từng publication mới hơn
+    end
+    Hub-->>Stream: Thông báo (channel có giới hạn, bỏ cũ nhất)
+    Stream-->>Client: id asOf, event rankings-published, data
+    Stream-->>Client: Comment keep-alive mỗi 20 giây
+    Stream-->>Client: Kết thúc sau 13,5 đến 15 phút hoặc khi host dừng
+```
+
+Một luồng mở hàng đợi trước khi đọc danh sách, rồi so mỗi thông báo với những gì client đã có, nên publication commit đúng lúc client đang kết nối không bị lỡ và không bị gửi hai lần. Cho tới khi lần đọc đầu tiên của watcher thành công, luồng mới chờ tối đa một chu kỳ thăm dò, không quá 10 giây, rồi trả 503 kèm `Retry-After: 30` và trả lại chỗ của nó. Khi không có gì để phát lại, frame mở đầu mang ngày mới nhất làm `id`, nên client chưa nhận sự kiện nào vẫn kết nối lại với `Last-Event-ID`. Mỗi instance giữ tối đa 1.000 luồng (`Repositories:Live:MaxConnections`); luồng kết thúc sớm hơn thời hạn 15 phút tối đa 10%, ngẫu nhiên, để các lần kết nối lại không dồn cùng lúc. Heartbeat 20 giây giữ kết nối trong giới hạn đọc 125 giây của proxy Cloudflare. Ứng dụng web sẽ tới luồng này qua BFF; phần chuyển tiếp đó chưa được xây.
 
 ### Đăng nhập GitHub và cấp token cho BFF
 

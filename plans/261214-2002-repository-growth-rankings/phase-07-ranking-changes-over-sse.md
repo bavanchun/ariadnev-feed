@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Phase 7: Ranking changes over SSE and backend release 0.6.0"
-status: pending
+status: in-progress
 priority: P1
 effort: 2d
 dependencies: [6]
@@ -38,6 +38,17 @@ D16 (audience, payload, caps), D17 (API-02 exception), D24 (release). The archit
 - Telemetry (`AriadnevFeed.Repositories`): `ariadnevfeed.repositories.live.connections` (up-down counter), `live.connections_rejected` (counter), `live.events_sent` (counter), `live.watch_failures` (counter). The request span is the standard ASP.NET Core one (`GET /v1/rankings/events`). No custom span per event.
 - OpenAPI: the operation is documented with a 200 `text/event-stream` response, a string schema, and a description of the event format, plus 406 and 503 problems. The contract test checks it.
 
+## As built (2026-12-15)
+
+The design above changed in review; the code in backend #87 is the authority.
+
+- A stream never reads the database. A stream that took the request-scoped `Dispatcher` held a PostgreSQL connection for its whole life, and production allows 50. `RankingEventHub` keeps the 7 newest publications in memory; the watcher reads them at start and on every poll, and broadcasts every publication newer than the last read. Until the first read succeeds, a new stream waits at most one poll interval, never more than 10 seconds, then answers 503 with `Retry-After: 30`.
+- When nothing is replayed, the opening frame carries `id:` with the newest date, so a client that saw no event still reconnects with `Last-Event-ID`.
+- The lifetime ends up to 10% early, at random, so reconnects do not arrive together, and never before one heartbeat interval.
+- The `Accept` check uses `HalNegotiation`; a malformed header answers 400.
+- The SSE framing is written by hand: `TypedResults.ServerSentEvents` cannot write comment lines, so it cannot send the heartbeat.
+- `Repositories:Live` has its own `RepositoryLiveOptions`, because the API host does not load `RepositoriesOptions`. The connection cap is an exact atomic counter. The format tests live in `Api.ContractTests`, which references the API project.
+
 ## Files (backend repo, owned by this phase)
 
 - Create in `src/AriadnevFeed.Api/Repositories/Live/`: `RankingEventEndpoints.cs`, `RankingEventHub.cs`, `RankingPublicationWatcher.cs`, `RankingEventFormat.cs`.
@@ -72,9 +83,9 @@ D16 (audience, payload, caps), D17 (API-02 exception), D24 (release). The archit
 
 ## Acceptance criteria
 
-- [ ] A new publication reaches a connected test client within poll interval plus 2 seconds.
-- [ ] Reconnect with `Last-Event-ID` replays exactly the missed publications.
-- [ ] The connection cap, the bounded channels and shutdown are proven by tests.
+- [x] A new publication reaches a connected test client within poll interval plus 2 seconds.
+- [x] Reconnect with `Last-Event-ID` replays exactly the missed publications.
+- [x] The connection cap, the bounded channels and shutdown are proven by tests.
 - [ ] Through Cloudflare, a stream stays open past 150 seconds with heartbeats, longer than the 125-second proxy read timeout.
 - [ ] `v0.6.0` is released with the owner's quoted agreement.
 
