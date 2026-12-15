@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Phase 6: Rankings, repository and star-history API"
-status: done
+status: done-with-open-check
 priority: P1
 effort: 2.5d
 dependencies: [5]
@@ -98,7 +98,7 @@ Compare needs no endpoint: the BFF reads up to four `Repository` resources (phas
 - [x] `GET /v1` carries `rankings` and `repositories`, and the frontend can detect both.
 - [x] All three resources pass the media-type, ETag, cursor and Problem Details tests.
 - [x] The OpenAPI diff is additive, and the contract job is green.
-- [x] A ranking page of 100 rows answers within the k6 threshold used for the feed.
+- [ ] A ranking page of 100 rows answers within the k6 threshold used for the feed. Open: the local stand-in tracks 40 repositories, so the k6 smoke on 2026-12-15 measured a 38-row page (p95 32.5 ms against the 100 ms threshold). The 100-row page is covered for shape and command count by the integration tests only; measure it with k6 once the deployed host has 100 or more ranked rows (phase 10).
 
 ## Docs impact
 
