@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Phase 7: Ranking changes over SSE and backend release 0.6.0"
-status: in-progress
+status: released-not-deployed
 priority: P1
 effort: 2d
 dependencies: [6]
@@ -87,7 +87,7 @@ The design above changed in review; the code in backend #87 is the authority.
 - [x] Reconnect with `Last-Event-ID` replays exactly the missed publications.
 - [x] The connection cap, the bounded channels and shutdown are proven by tests.
 - [ ] Through Cloudflare, a stream stays open past 150 seconds with heartbeats, longer than the 125-second proxy read timeout.
-- [ ] `v0.6.0` is released with the owner's quoted agreement.
+- [x] `v0.6.0` is released with the owner's quoted agreement.
 
 ## Docs impact
 
