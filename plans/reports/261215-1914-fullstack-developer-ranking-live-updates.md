@@ -88,3 +88,23 @@ The merge blocker is fixed and proven by a regression test: open streams no long
 ### Open questions
 
 - `EventSource` treats a non-200 answer as fatal, so a 429 or 503 stops live updates in that tab until a reload. The BFF route (frontend phase) should turn such answers into a retryable stream close. The client address the API sees behind the Tunnel and the Worker, which decides how often the per-IP rate limit is hit, is still unverified.
+
+### Re-review fix (commit `58bc72b`)
+
+R1 from the re-review is fixed. When the first read of the publications has failed, a new stream now answers promptly instead of staying silent until its lifetime ends.
+
+- **Bounded wait:** the wait is bounded by the poll interval, never more than 10 seconds. That is a fixed constant in `RankingEventEndpoints`; I added no new option, because the existing options already set the poll interval. When the wait expires, the stream answers 503 Problem Details with `Retry-After: 30`, and the existing `finally` gives its slot back. A client that leaves while waiting gets nothing.
+- **Lifetime floor:** `RankingEventFormat.Lifetime(max, sample, minimum)` never returns less than one heartbeat interval. When the heartbeat is longer than the lifetime, it returns the lifetime unjittered. This covers R3.
+- **Integration test:** `WhileThePublicationsCannotBeReadAStreamAnswersServiceUnavailableWithinOnePoll`.
+  - It renames the publications table before the host starts, so every read fails, including the one during start-up. The rest of the API starts normally. A fully unreachable database would also stop the identity start-up services, so it cannot be used here.
+  - It checks for a 503 with `Retry-After: 30` within one poll (1 s) plus a 5 s margin, and that no slot is held afterwards.
+  - It then restores the table and shows that the next stream opens with `id:` set to the newest publication.
+  - A `finally` restores the table if the test fails.
+- **Unit tests:** two new cases for the lifetime floor.
+- **README:** the English and Vietnamese route rows now state the bounded wait and the heartbeat floor. The parity check passes.
+- **Checks:**
+  - Build with `-warnaserror` and `dotnet format` are clean, and `oasdiff` reports no breaking changes.
+  - Tests: Domain 80, Application 83, Architecture 17, Api.Contract 120, Api.Integration 132, Ingestion.Integration 155 plus 1 existing skip, 0 failed.
+  - Lefthook pre-commit passes.
+  - CI on `58bc72b` is green on every job.
+- **R2:** a failed first read delays host start by up to the connect timeout. I left this as accepted in the re-review.

@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 367de516e51764599f3a262212e8e05d13bdfc52169cc022cdaf53ae0ad20bba
+source_sha256: 41b09db4774040227cfe0a6f1bbb5797fd6d93ad8ef400ba72aee159e25455d4
 ---
 
 # Tổng quan kiến trúc
@@ -247,7 +247,7 @@ sequenceDiagram
     Stream-->>Client: Kết thúc sau 13,5 đến 15 phút hoặc khi host dừng
 ```
 
-Một luồng mở hàng đợi trước khi đọc danh sách, rồi so mỗi thông báo với những gì client đã có, nên publication commit đúng lúc client đang kết nối không bị lỡ và không bị gửi hai lần. Cho tới khi lần đọc đầu tiên của watcher thành công, luồng mới phải chờ, và trả 503 kèm `Retry-After` nếu kết thúc trong lúc chờ. Khi không có gì để phát lại, frame mở đầu mang ngày mới nhất làm `id`, nên client chưa nhận sự kiện nào vẫn kết nối lại với `Last-Event-ID`. Mỗi instance giữ tối đa 1.000 luồng (`Repositories:Live:MaxConnections`); luồng kết thúc sớm hơn thời hạn 15 phút tối đa 10%, ngẫu nhiên, để các lần kết nối lại không dồn cùng lúc. Heartbeat 20 giây giữ kết nối trong giới hạn đọc 125 giây của proxy Cloudflare. Ứng dụng web sẽ tới luồng này qua BFF; phần chuyển tiếp đó chưa được xây.
+Một luồng mở hàng đợi trước khi đọc danh sách, rồi so mỗi thông báo với những gì client đã có, nên publication commit đúng lúc client đang kết nối không bị lỡ và không bị gửi hai lần. Cho tới khi lần đọc đầu tiên của watcher thành công, luồng mới chờ tối đa một chu kỳ thăm dò, không quá 10 giây, rồi trả 503 kèm `Retry-After: 30` và trả lại chỗ của nó. Khi không có gì để phát lại, frame mở đầu mang ngày mới nhất làm `id`, nên client chưa nhận sự kiện nào vẫn kết nối lại với `Last-Event-ID`. Mỗi instance giữ tối đa 1.000 luồng (`Repositories:Live:MaxConnections`); luồng kết thúc sớm hơn thời hạn 15 phút tối đa 10%, ngẫu nhiên, để các lần kết nối lại không dồn cùng lúc. Heartbeat 20 giây giữ kết nối trong giới hạn đọc 125 giây của proxy Cloudflare. Ứng dụng web sẽ tới luồng này qua BFF; phần chuyển tiếp đó chưa được xây.
 
 ### Đăng nhập GitHub và cấp token cho BFF
 
