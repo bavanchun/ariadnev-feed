@@ -100,7 +100,7 @@ flowchart TD
 
 ## Modules and schemas
 
-Both .NET hosts share one PostgreSQL database partitioned into five module-owned schemas (`platform`, `ingestion`, `feed`, `identity`, and `repositories`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. `Repositories` holds the storage for repository growth rankings (tracked repositories, name aliases, star snapshots partitioned by month, job runs, ranking runs, entries and publications), which the Ingestion host's collection jobs fill; no endpoint serves it yet, and it shares no types with the other feature modules ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../roadmap/evidence/backend-first-slice-evidence.md).
+Both .NET hosts share one PostgreSQL database partitioned into five module-owned schemas (`platform`, `ingestion`, `feed`, `identity`, and `repositories`), each with its own `IModuleDbContext` and `<schema>.__ef_migrations` table. A scoped `ModuleConnection` and `UnitOfWork` enlist every resolved module `DbContext` into a single PostgreSQL transaction so state changes and outbox/inbox writes commit atomically. `Feed` updates its read model only from `ingestion.feed-entry-discovered.v1` events and never reads the `ingestion` schema directly. `Repositories` holds the storage for repository growth rankings (tracked repositories, name aliases, star snapshots partitioned by month, job runs, ranking runs, entries and publications), which the Ingestion host's collection jobs fill and the API host reads ([Rankings read path](#rankings-read-path)); it shares no types with the other feature modules ([ADR 0037](../adr/0037-collect-star-snapshots-and-rank-repositories.md)). See [ADR 0026](../adr/0026-ingest-feeds-through-module-schemas-and-the-outbox.md), [ADR 0027](../adr/0027-issue-tokens-to-the-bff-through-openiddict.md), and the [Stage 1A slice evidence](../roadmap/evidence/backend-first-slice-evidence.md).
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ flowchart LR
         IngestionMod["Ingestion · Poller, AddressGuard, Parser"]
         FeedMod["Feed · Read model, Queries, Processor"]
         IdentityMod["Identity · ASP.NET Identity, OpenIddict"]
-        RepositoriesMod["Repositories · Discovery, snapshots and ranking storage"]
+        RepositoriesMod["Repositories · Discovery, snapshots, rankings and read queries"]
     end
     subgraph Postgres["PostgreSQL (platform database)"]
         PlatformSchema[("schema: platform")]
@@ -197,6 +197,21 @@ sequenceDiagram
     end
     Jobs->>Pg: After the sweep: exclusions, eviction, retention
 ```
+
+### Rankings read path
+
+The API host serves the published rankings, one repository and its star history under `/v1`. The root resource advertises the templated `rankings` and `repositories` links. `RepositoryReader` in Infrastructure reads the `repositories` schema with parameterised Npgsql commands, and each request costs a fixed number of commands whatever the page size: four for a ranking page, four for a repository and two for a star-history page. The 90-day trends of every repository on a page come from one batched query.
+
+| Resource | Route | Cache |
+|---|---|---|
+| `Ranking` | `GET /v1/rankings/{period}{?cursor,limit}`, `period` is `day`, `week` or `month` | `public, max-age=300` with a strong ETag |
+| `Repository` | `GET /v1/repositories/{owner}/{name}` | `public, max-age=300` with a strong ETag |
+| `StarHistory` | `GET /v1/repositories/{owner}/{name}/star-history{?cursor}` | `public, max-age=3600` with a strong ETag |
+
+- A ranking cursor names the ranking run and the last rank read, so paging stays on one publication after a newer one arrives. At most the first 100 places are reachable. Before the first publication of a period the API answers 404 with the problem type `https://feed.ariadnev.com/problems/ranking-not-published`.
+- A repository is found by its current name, then by a former name; a former name answers with the canonical `self` link. A `gone` or `excluded` repository answers 404 and is left out of ranking pages, language totals and related repositories; the ranks of the others are not renumbered.
+- Days without a stored count stay null in `trend`, `weeklyRankHistory` and `dailyNetChange`; nothing is interpolated.
+- Star history pages backwards through windows of at most 366 days, with a `previous` cursor that encodes the window end.
 
 ### GitHub sign-in and BFF token issuance
 

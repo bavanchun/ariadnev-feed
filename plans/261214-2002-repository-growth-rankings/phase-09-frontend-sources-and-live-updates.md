@@ -40,7 +40,7 @@ D16 (anonymous stream, notice-only events), D21 (home tiles), D24 (release).
    - `kind: "compare"` with 1-4 IDs reads each repository in parallel. If any answers 404, the whole load fails with 404 (frontend #63). With 0 IDs it calls no repository endpoint.
    - `candidates` come from the week ranking's first 10 rows in both cases.
    - Server function inputs are validated with the same owner and name patterns as the backend.
-4. Map `trend`, `totals`, `dailyNetChange` and `weeklyRankHistory` into the phase 8 types, and leave `unstars`, `added` and `removed` absent.
+4. Map `trend`, `totals`, `dailyNetChange` and `weeklyRankHistory` into the phase 8 types, and leave `unstars`, `added` and `removed` absent. A null day in `dailyNetChange` stays null (a gap), never 0.
 
 ### Live updates
 
