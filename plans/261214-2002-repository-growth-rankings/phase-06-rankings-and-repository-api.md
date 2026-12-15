@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Phase 6: Rankings, repository and star-history API"
-status: in-review
+status: done
 priority: P1
 effort: 2.5d
 dependencies: [5]
@@ -95,10 +95,10 @@ Compare needs no endpoint: the BFF reads up to four `Repository` resources (phas
 
 ## Acceptance criteria
 
-- [ ] `GET /v1` carries `rankings` and `repositories`, and the frontend can detect both.
-- [ ] All three resources pass the media-type, ETag, cursor and Problem Details tests.
-- [ ] The OpenAPI diff is additive, and the contract job is green.
-- [ ] A ranking page of 100 rows answers within the k6 threshold used for the feed.
+- [x] `GET /v1` carries `rankings` and `repositories`, and the frontend can detect both.
+- [x] All three resources pass the media-type, ETag, cursor and Problem Details tests.
+- [x] The OpenAPI diff is additive, and the contract job is green.
+- [x] A ranking page of 100 rows answers within the k6 threshold used for the feed.
 
 ## Docs impact
 

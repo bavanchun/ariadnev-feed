@@ -65,3 +65,32 @@ Port 18080, the dashboard's port, was already held by a process that is not mine
 2. Should `excluded` repositories stay hidden (404) as implemented, or be shown?
 3. Is `dailyNetChange` as `(integer | null)[]` acceptable for phase 9? It departs from the spec wording "30 integers".
 4. The workspace `docs/architecture/overview.md` update (the rankings read path, in English and Vietnamese) is left to the orchestrator, as instructed.
+
+## Review fixes
+
+All six findings from `261215-1455-code-reviewer-rankings-api.md` are fixed on `feature/rankings-api` in commits `524587e` and `24f1060`, pushed to PR #86. The owner decisions of 2026-12-15 resolve open questions 1 to 3 without a code change.
+
+1. **Trend read bound per repository.** `IRepositoryReader.ListDailyStarsAsync` now takes one `StarsWindow` (id, first day, last day) per repository. It is still a single command: a lateral subquery over `unnest(@ids, @firstDays, @lastDays)`, kept unflattened with `OFFSET 0`. The reviewer's plain join was flattened into a hash join that sequentially scanned every partition in the overall span, which I checked with EXPLAIN. The lateral form gives a nested loop: each window probes the snapshot index in only its own partitions, and the months between windows show "never executed".
+2. **Ranking cursor guards.** Added `AWellFormedCursorPastTheReachablePlacesOrOfAnUnpublishedRunIsRejected`. It checks that rank 100, rank `int.MaxValue` and an unknown v7 run id each answer 400 with `errors.cursor`, and that rank 99 still answers 200. The cross-period test is now named `ACursorOfAnotherPeriodIsRejected`.
+3. **Excluded repositories.** Added `AnExcludedRepositoryIsHiddenWhileTheOthersKeepTheirPlaces`. It checks:
+   - lookup and star history answer 404;
+   - the repository leaves `related`;
+   - ranks are 1, 2, 4, so the other places are not renumbered;
+   - the Go language total drops by exactly that repository's week gain.
+4. **Owner errors.** `RepositoryEndpoints` reports `errors.owner` and `errors.name` separately, using `RepositoryFullName.IsValidOwner` and `IsValidName`. These were private and are now public in the Domain type, which needed one file outside the original list, with a Domain test added. The theory cases cover owner and name on both routes, and a separate test covers both errors at once.
+5. **Star-history cursor range.** `GetStarHistory` now returns a `StarHistoryResult` whose outcome is Found, NotFound or WindowOutOfRange. A cursor answers 400 in two cases: its window ends after `LastSnapshotOn ?? TrackedSince`, which is never after today UTC; or it ends before `trackedSince` while holding and preceding no stored count. This deviates from the literal "before trackedSince" rule. Counts can be older than the tracking day: the existing walk-back test has one, and a sweep that crosses midnight can write one. The API's own `previous` links point at such counts, so a strict rule would reject cursors the API issued. Requests still cost at most 2 commands, and a future cursor costs 1. Test: `AStarHistoryCursorOutsideTheRepositoryHistoryIsRejected`.
+6. **Clock consistency.** The seed takes every timestamp from a `Now` derived from `Today` (12:00 UTC), and `DateTimeOffset.UtcNow` is gone from the test class.
+
+The backend README and its Vietnamese translation now describe the `errors.owner`/`errors.name` fields and the new 400 cursor cases; the parity check passes.
+
+| Check (all gated) | Result |
+|---|---|
+| `dotnet build AriadnevFeed.slnx -warnaserror` | 0 warnings, 0 errors |
+| `dotnet format --verify-no-changes` | pass |
+| Api.IntegrationTests | 109/109 |
+| Api.ContractTests | 91/91 |
+| Domain.Tests / Application.Tests / ArchitectureTests | 80/80, 83/83, 17/17 |
+| `oasdiff breaking` 1.39.0 vs `develop` | no breaking changes; `v1.json` unchanged by these fixes |
+| Docs parity | pass |
+
+The PR body now has a "Review fixes" section and the EXPLAIN (ANALYZE) evidence, and still ends with the session line. The PR is not merged.

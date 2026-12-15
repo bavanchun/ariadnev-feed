@@ -32,7 +32,7 @@ What already exists, verified on 2026-12-14:
 | 3 | [GitHub client, token and development stand-in](./phase-03-github-client-token-and-stand-in.md) | backend | Done | 2d |
 | 4 | [Candidate discovery and star snapshot collection](./phase-04-discovery-and-snapshot-collection.md) | backend | Done | 3d |
 | 5 | [Ranking computation and backend release 0.5.0](./phase-05-ranking-computation-and-release.md) | backend | Released, not deployed | 2d |
-| 6 | [Rankings, repository and star-history API](./phase-06-rankings-and-repository-api.md) | backend | In review ([backend #86](https://github.com/bavanchun/ariadnev-feed-backend/pull/86)) | 2.5d |
+| 6 | [Rankings, repository and star-history API](./phase-06-rankings-and-repository-api.md) | backend | Done ([backend #86](https://github.com/bavanchun/ariadnev-feed-backend/pull/86)) | 2.5d |
 | 7 | [Ranking changes over SSE and backend release 0.6.0](./phase-07-ranking-changes-over-sse.md) | backend | Pending | 2d |
 | 8 | [Frontend view models for measurable data](./phase-08-frontend-view-models.md) | frontend | Pending | 1d |
 | 9 | [Frontend sources, contract sync and live updates](./phase-09-frontend-sources-and-live-updates.md) | frontend | Pending | 2.5d |
