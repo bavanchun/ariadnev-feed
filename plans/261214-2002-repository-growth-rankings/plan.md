@@ -33,7 +33,7 @@ What already exists, verified on 2026-12-14:
 | 4 | [Candidate discovery and star snapshot collection](./phase-04-discovery-and-snapshot-collection.md) | backend | Done | 3d |
 | 5 | [Ranking computation and backend release 0.5.0](./phase-05-ranking-computation-and-release.md) | backend | Released, not deployed | 2d |
 | 6 | [Rankings, repository and star-history API](./phase-06-rankings-and-repository-api.md) | backend | Done ([backend #86](https://github.com/bavanchun/ariadnev-feed-backend/pull/86)) | 2.5d |
-| 7 | [Ranking changes over SSE and backend release 0.6.0](./phase-07-ranking-changes-over-sse.md) | backend | Code merged ([backend #87](https://github.com/bavanchun/ariadnev-feed-backend/pull/87)); release 0.6.0 pending | 2d |
+| 7 | [Ranking changes over SSE and backend release 0.6.0](./phase-07-ranking-changes-over-sse.md) | backend | Released `v0.6.0`, not deployed ([evidence](../../docs/roadmap/evidence/backend-release-0-6-0.md)) | 2d |
 | 8 | [Frontend view models for measurable data](./phase-08-frontend-view-models.md) | frontend | Pending | 1d |
 | 9 | [Frontend sources, contract sync and live updates](./phase-09-frontend-sources-and-live-updates.md) | frontend | Pending | 2.5d |
 | 10 | [End-to-end checks, evidence and Stage 2 closure](./phase-10-end-to-end-evidence-and-closure.md) | all | Pending | 1d + wait |
@@ -208,5 +208,14 @@ This settles item 3 of "Kept for the owner" in session 1 for `v0.5.0` only. Item
 | Problem type address for an unpublished ranking | "Giữ nguyên (Recommended)": keep `https://feed.ariadnev.com/problems/ranking-not-published`, and make `https://feed.ariadnev.com/problems/<slug>` the convention for every API problem type, recorded in `docs/rules/api-contract.md` |
 | `excluded` repositories on the public API | "Giữ: ẩn, trả 404 (Recommended)": treated like `gone`; answer 404 and are left out of ranking pages, language totals and related repositories; other ranks are not renumbered |
 | Unknown days in `dailyNetChange` | "Chấp nhận null (Recommended)": a day without a stored count is null, never 0; phases 8 and 9 draw a gap |
+
+### Session 6 (2026-12-15, release R2)
+
+| Item | Owner's answer |
+|---|---|
+| Cut backend `v0.6.0` now | "Release ngay (Recommended)", then: "Release ngay bản backend v0.6.0 (smoke test, nhánh release kèm changelog, gắn tag). Chưa deploy. Trước khi merge vào main thì hỏi tôi." |
+| Merge into `main`, tag and merge back | "Đồng ý merge v0.6.0 (Recommended)", with API-09 left to the frontend sync of phase 9. Released through backend #88, tagged `v0.6.0`, merged back through #89 ([evidence](../../docs/roadmap/evidence/backend-release-0-6-0.md)) |
+
+The Cloudflare stream check of phase 7 waits for the deployment.
 
 <!-- slug: repository-growth-rankings -->
