@@ -1,6 +1,6 @@
 ---
 source: docs/architecture/overview.md
-source_sha256: 41b09db4774040227cfe0a6f1bbb5797fd6d93ad8ef400ba72aee159e25455d4
+source_sha256: 581af27bf70d96ac7d484123d05af659b4f94f65a512ad414db027e11b2e86aa
 ---
 
 # Tổng quan kiến trúc
@@ -80,6 +80,8 @@ Frontend là ứng dụng TanStack Start render phía máy chủ cho Cloudflare 
 **Kho phiên.** Mỗi mã phiên có một Durable Object riêng dùng SQLite, giữ token, thông tin tóm tắt người dùng và token CSRF. Trình duyệt chỉ giữ mã phiên trong cookie `__Host-av-session` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`). Phiên kết thúc sau 14 ngày không dùng hoặc tối đa 30 ngày. Cùng kho đó giữ mỗi lần đăng nhập đang dở (state, nonce, PKCE verifier và đường dẫn quay về), chỉ được đọc một lần và hết hạn sau 10 phút. Object xếp tuần tự việc làm mới token, nên các request đồng thời chỉ đổi refresh token một lần; chỉ `invalid_grant` mới kết thúc phiên. Request thay đổi trạng thái phải qua kiểm tra origin và mang token CSRF của phiên; bước bắt đầu đăng nhập (`POST /auth/github`) chỉ cần kiểm tra origin. Khi đăng xuất, BFF thử thu hồi refresh token, rồi huỷ phiên và xoá cookie kể cả khi thu hồi thất bại.
 
 **Tính năng khả dụng.** Một tính năng phụ thuộc API được bật khi tài nguyên gốc (`GET /v1`) có link relation của nó. Một số tên relation mới chỉ là dự kiến vì backend chưa công bố; `src/lib/api/features.ts` trong frontend đánh dấu chúng. Đăng nhập còn cần `OIDC_ISSUER`, `OIDC_CLIENT_ID` và tài liệu discovery trả lời tại một link cùng origin với issuer. Với mỗi tính năng, máy chủ báo `available`, `unavailable` hoặc `unreachable`; khi chưa cấu hình URL gốc của API, mọi tính năng là `unavailable`. Máy chủ giữ tài liệu gốc ẩn danh trong bộ nhớ 60 giây, và request mang token không bao giờ dùng bản đó.
+
+**Xếp hạng trong ứng dụng web.** Ứng dụng web định nghĩa các relation `rankings`, `repositories` và `liveUpdates` trong `features.ts`. Backend hiện công bố cả ba. Ứng dụng web đọc xếp hạng, trang kho lưu trữ và màn hình so sánh qua server function của BFF, với cache ETag công khai. Route BFF `GET /api/live/rankings` truyền relation `liveUpdates` của API (`/v1/rankings/events`) tới trình duyệt dưới dạng stream. Route này ẩn danh. Nó chỉ chuyển tiếp header `Last-Event-ID`, lấy từ giá trị truy vấn `lastEventId` mà client gửi khi kết nối lại. Route trả `404` khi API không cung cấp relation, chuyển phản hồi upstream `503` và `429` thành một event `unavailable` ngắn với status `200` và `Content-Type: text/event-stream`; event mang giá trị `Retry-After` dạng số nguyên hợp lệ tính theo giây. Các lỗi upstream khác trả `502` không có body. API đóng mỗi stream sau 13,5 đến 15 phút. Cloudflare Workers cho phép stream dài như vậy: một response HTTP đang stream không có giới hạn thời gian thực, và thời gian chờ I/O không được tính là thời gian CPU. Khi nhận mỗi thông báo `rankings-published`, trình duyệt tải lại xếp hạng và dữ liệu kho lưu trữ đang hiển thị. Khi stream mở lại sau lỗi hoặc sau khi tab ẩn quá lâu, trình duyệt kiểm tra lại các view đó một lần để lấy publication bị lỡ lúc mất kết nối. Kết nối lại dùng backoff bắt đầu từ 10 giây; hạn chờ trong event `unavailable` được ưu tiên, jitter không ngắn hơn hạn đó.
 
 ## Hướng phụ thuộc giữa các project backend
 
@@ -247,7 +249,7 @@ sequenceDiagram
     Stream-->>Client: Kết thúc sau 13,5 đến 15 phút hoặc khi host dừng
 ```
 
-Một luồng mở hàng đợi trước khi đọc danh sách, rồi so mỗi thông báo với những gì client đã có, nên publication commit đúng lúc client đang kết nối không bị lỡ và không bị gửi hai lần. Cho tới khi lần đọc đầu tiên của watcher thành công, luồng mới chờ tối đa một chu kỳ thăm dò, không quá 10 giây, rồi trả 503 kèm `Retry-After: 30` và trả lại chỗ của nó. Khi không có gì để phát lại, frame mở đầu mang ngày mới nhất làm `id`, nên client chưa nhận sự kiện nào vẫn kết nối lại với `Last-Event-ID`. Mỗi instance giữ tối đa 1.000 luồng (`Repositories:Live:MaxConnections`); luồng kết thúc sớm hơn thời hạn 15 phút tối đa 10%, ngẫu nhiên, để các lần kết nối lại không dồn cùng lúc. Heartbeat 20 giây giữ kết nối trong giới hạn đọc 125 giây của proxy Cloudflare. Ứng dụng web sẽ tới luồng này qua BFF; phần chuyển tiếp đó chưa được xây.
+Một luồng mở hàng đợi trước khi đọc danh sách, rồi so mỗi thông báo với những gì client đã có, nên publication commit đúng lúc client đang kết nối không bị lỡ và không bị gửi hai lần. Cho tới khi lần đọc đầu tiên của watcher thành công, luồng mới chờ tối đa một chu kỳ thăm dò, không quá 10 giây, rồi trả 503 kèm `Retry-After: 30` và trả lại chỗ của nó. Khi không có gì để phát lại, frame mở đầu mang ngày mới nhất làm `id`, nên client chưa nhận sự kiện nào vẫn kết nối lại với `Last-Event-ID`. Mỗi instance giữ tối đa 1.000 luồng (`Repositories:Live:MaxConnections`); luồng kết thúc sớm hơn thời hạn 15 phút tối đa 10%, ngẫu nhiên, để các lần kết nối lại không dồn cùng lúc. Heartbeat 20 giây giữ kết nối trong giới hạn đọc 125 giây của proxy Cloudflare. Ứng dụng web kết nối tới luồng qua route BFF `GET /api/live/rankings` được mô tả ở trên.
 
 ### Đăng nhập GitHub và cấp token cho BFF
 

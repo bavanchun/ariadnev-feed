@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Phase 8: Frontend view models for measurable data"
-status: pending
+status: done
 priority: P2
 effort: 1d
 dependencies: [1]
@@ -67,10 +67,10 @@ D6 (the order comes from the API), D9 (previous rank per period), D10 (unstars a
 
 ## Acceptance criteria
 
-- [ ] The existing prototype comparisons pass with no change to snapshots or tolerances.
-- [ ] With `unstars` absent, the rankings row shows the net gain only. With `added` and `removed` absent, the repository page draws net-change bars.
-- [ ] The collecting state renders in both locales, and every string comes from the catalogue.
-- [ ] The rank column follows the view's `rank`, never a client recount.
+- [x] The existing prototype comparisons pass with no change to snapshots or tolerances.
+- [x] With `unstars` absent, the rankings row shows the net gain only. With `added` and `removed` absent, the repository page draws net-change bars.
+- [x] The collecting state renders in both locales, and every string comes from the catalogue.
+- [x] The rank column follows the view's `rank`, never a client recount.
 
 ## Docs impact
 
